@@ -28,7 +28,7 @@ Contributors can work directly on development branches if they have write access
 ### 2. Clone Your Fork
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/1337-ai-arcade.git
+git clone git@github.com:YOUR_USERNAME/1337-ai-arcade.git
 cd 1337-ai-arcade
 ```
 
@@ -37,7 +37,7 @@ cd 1337-ai-arcade
 Connect your fork to the original club repository:
 
 ```bash
-git remote add upstream https://github.com/CLUB_ORG/1337-ai-arcade.git
+git remote add upstream git@github.com:1337-Artificial-Intelligence/1337-ai-arcade.git
 ```
 
 ### 4. Create a Development Branch
