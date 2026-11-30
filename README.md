@@ -1,3 +1,35 @@
+# Project Assignments
+
+Club members interested in working on a project should add
+their name or GitHub username to the corresponding row.
+
+Multiple members may work on the same project, and members
+may contribute to more than one project.
+
+If you have a new project idea you'd like to implement, add it to the table below and create a corresponding directory under `projects/`.
+
+| Project | Full name | login | Status |
+|---|---|---|---|
+| Chess Arena | khalil sohail | ksohail- | Testing |
+| Snake Duel | khalil sohail | ksohail- | Testing |
+| Pose Challenge | — | — | Planned |
+| Drawing Challenge | — | — | Planned |
+| Hack the AI | — | — | Planned |
+| Flappy Bird | khalil sohail | ksohail- | Planned |
+| Human or AI | — | — | Planned |
+| AI Fruit Ninja | — | — | Planned |
+| Arcade Launcher | khalil sohail | ksohail- | Planned |
+| Leaderboard | khalil sohail | ksohail- | Planned |
+
+## Project Status
+
+- **Planned:** Project has been proposed.
+- **In Progress:** Active development has started.
+- **Testing:** Core functionality is ready for testing.
+- **Ready:** Project is ready for the event.
+- **On Hold:** Development is temporarily paused.
+
+
 # 1337 AI Arcade
 
 > Beat the Machine.
@@ -33,35 +65,6 @@ artificial intelligence.
 |---|---|
 | [Arcade Launcher](launcher) | Centralized interface for accessing arcade projects |
 | [Leaderboard](leaderboard) | Participant registration, scoring, and competition rankings |
-
-## Project Assignments
-
-Club members interested in working on a project should add
-their name or GitHub username to the corresponding row.
-
-Multiple members may work on the same project, and members
-may contribute to more than one project.
-
-| Project | Members | Status |
-|---|---|---|
-| Chess Arena | — | Planned |
-| Snake Duel | — | Planned |
-| Pose Challenge | — | Planned |
-| Drawing Challenge | — | Planned |
-| Hack the AI | — | Planned |
-| Flappy Bird | — | Planned |
-| Human or AI | — | Planned |
-| AI Fruit Ninja | — | Planned |
-| Arcade Launcher | — | Planned |
-| Leaderboard | — | Planned |
-
-### Project Status
-
-- **Planned:** Project has been proposed.
-- **In Progress:** Active development has started.
-- **Testing:** Core functionality is ready for testing.
-- **Ready:** Project is ready for the event.
-- **On Hold:** Development is temporarily paused.
 
 ## Repository Structure
 
