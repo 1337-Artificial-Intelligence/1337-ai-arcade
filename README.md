@@ -127,7 +127,7 @@ Multiple members are welcome to work on the same project.
 
 If you have a new project idea you'd like to implement, add it to the **Project Assignments** table and create a corresponding directory under `projects/` with a `README.md` describing the idea, its objectives, and how it is expected to work.
 
-# Project Assignments
+## Project Assignments
 
 Club members interested in working on a project should add
 full name and/or login to the corresponding row.
@@ -150,7 +150,7 @@ If you have a new project idea you'd like to implement, add it to the table belo
 | Arcade Launcher | khalil sohail | ksohail- | Planned |
 | Leaderboard | khalil sohail | ksohail- | Planned |
 
-## Project Status
+### Project Status
 
 - **Planned:** Project has been proposed.
 - **In Progress:** Active development has started.
