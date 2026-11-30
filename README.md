@@ -1,4 +1,4 @@
-## Project Rules
+# Project Rules
 
 To maintain a clean, stable, and collaborative repository, all contributors must follow these rules:
 
@@ -7,94 +7,125 @@ To maintain a clean, stable, and collaborative repository, all contributors must
 - Always work on a separate development branch.
 - Use clear and descriptive branch names and commit messages.
 - Submit changes through a pull request targeting `main`.
-- Request a review and wait for approval before merging.
-- Only designated maintainers should merge pull requests into `main`.
-- Coordinate with other members working on the same project to avoid conflicts and duplicated work.
-- Keep your branch up to date with the latest changes from `main`.
+- Request a review and wait for approval.
+- Only designated maintainers are allowed to merge pull requests into `main`.
+- Coordinate with members working on the same project to avoid conflicts and duplicated work.
+- Keep your development branch up to date with the latest changes from `main`.
 - Never commit credentials, API keys, secrets, or unnecessary generated files.
 - Document your project's dependencies, installation process, and execution instructions in its `README.md`.
 
 ## Contribution Workflow
 
-Contributors can work directly on development branches if they have write access, or through their own private forks.
+All contributors work directly within the shared repository using separate development branches. Forking the repository is not required.
 
-### 1. Fork the Repository
+### 1. Clone the Repository
 
-- Open the original repository on GitHub.
-- Click **Fork** in the top-right corner.
-- Select your personal GitHub account.
-- Click **Create fork**.
-
-### 2. Clone Your Fork
+Once you have accepted the repository invitation, clone it using SSH:
 
 ```bash
-git clone git@github.com:YOUR_USERNAME/1337-ai-arcade.git
+git clone git@github.com:1337-Artificial-Intelligence/1337-ai-arcade.git
 cd 1337-ai-arcade
 ```
 
-### 3. Configure the Upstream Repository
+### 2. Create a Development Branch
 
-Connect your fork to the original club repository:
-
-```bash
-git remote add upstream git@github.com:1337-Artificial-Intelligence/1337-ai-arcade.git
-```
-
-### 4. Create a Development Branch
+Make sure your local `main` branch is up to date before creating a new branch:
 
 ```bash
+git switch main
+git pull --ff-only origin main
 git switch -c feature/project-name
 ```
 
-Use descriptive branch names, such as:
+Use descriptive, lowercase branch names, such as:
 
-- `feature/Flappy-Bird`
+- `feature/flappy-bird`
 - `feature/leaderboard/admin-dashboard`
-- `fix/Hack-The-Ai/prompt`
+- `fix/hack-the-ai/prompt`
 - `docs/project-assignments`
 
-### 5. Implement and Commit Your Changes
+If a development branch already exists for your task, coordinate with its contributors before creating another one.
+
+To work on an existing branch:
 
 ```bash
-git add .
+git fetch origin
+git switch --track origin/feature/project-name
+```
+
+### 3. Implement and Commit Your Changes
+
+Work within the directory corresponding to your project.
+
+```bash
+git add projects/project-name/
 git commit -m "feat: implement project functionality"
 ```
 
-### 6. Push Your Branch
+Keep commits focused, meaningful, and related to the task being implemented.
+
+### 4. Push Your Development Branch
 
 ```bash
 git push -u origin feature/project-name
 ```
 
-### 7. Open a Pull Request
+For subsequent commits on the same branch:
 
-- Open your fork on GitHub.
-- Create a new pull request.
-- Select the original club repository as the base repository.
+```bash
+git push
+```
+
+### 5. Keep Your Branch Updated
+
+Regularly synchronize your development branch with the latest changes from `main`:
+
+```bash
+git fetch origin
+git merge origin/main
+```
+
+Resolve any merge conflicts before continuing development or submitting a pull request.
+
+### 6. Open a Pull Request
+
+Once your changes are ready for review:
+
+- Open the repository on GitHub.
+- Navigate to **Pull requests** and click **New pull request**.
 - Select `main` as the base branch.
 - Select your development branch as the compare branch.
 - Provide a clear title and description of your changes.
 - Request a review from a maintainer.
-- Address any requested changes and wait for approval.
+- Address any requested changes.
+- Wait for a designated maintainer to approve and merge your pull request.
 
-### 8. Keep Your Fork Updated
+Do not merge your own pull request into `main`.
 
-Regularly synchronize your fork with the original repository:
+### 7. Synchronize After Merging
+
+Once your pull request has been merged, update your local repository:
 
 ```bash
 git switch main
-git pull --ff-only upstream main
-git push origin main
+git pull --ff-only origin main
 ```
 
-You can also use the **Sync fork** option on GitHub.
+If your development branch is no longer needed and is not being used by other contributors, you may delete it.
 
 ## Collaboration Guidelines
 
-Multiple members are welcome to work on the same project. Coordinate responsibilities, communicate progress, and avoid making unrelated changes to other projects without consulting their contributors.
+Multiple members are welcome to work on the same project.
 
-If you have a new project idea you'd like to implement, add it to the Project Assignments table and create a corresponding directory under `projects/`.
+- Add your name to the **Project Assignments** table before starting development.
+- Coordinate responsibilities and communicate progress with your teammates.
+- Use shared development branches or separate task-specific branches depending on your team's needs.
+- Avoid modifying unrelated projects without consulting their contributors.
+- Keep project-specific dependencies, configurations, models, and assets within their respective project directories.
+- Ensure your project can be installed and executed independently.
+- Test your changes before submitting a pull request.
 
+If you have a new project idea you'd like to implement, add it to the **Project Assignments** table and create a corresponding directory under `projects/` with a `README.md` describing the idea, its objectives, and how it is expected to work.
 
 # Project Assignments
 
