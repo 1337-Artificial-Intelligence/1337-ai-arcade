@@ -1,7 +1,105 @@
+## Project Rules
+
+To maintain a clean, stable, and collaborative repository, all contributors must follow these rules:
+
+- Never push directly to `main`.
+- Never force-push to `main`.
+- Always work on a separate development branch.
+- Use clear and descriptive branch names and commit messages.
+- Submit changes through a pull request targeting `main`.
+- Request a review and wait for approval before merging.
+- Only designated maintainers should merge pull requests into `main`.
+- Coordinate with other members working on the same project to avoid conflicts and duplicated work.
+- Keep your branch up to date with the latest changes from `main`.
+- Never commit credentials, API keys, secrets, or unnecessary generated files.
+- Document your project's dependencies, installation process, and execution instructions in its `README.md`.
+
+## Contribution Workflow
+
+Contributors can work directly on development branches if they have write access, or through their own private forks.
+
+### 1. Fork the Repository
+
+- Open the original repository on GitHub.
+- Click **Fork** in the top-right corner.
+- Select your personal GitHub account.
+- Click **Create fork**.
+
+### 2. Clone Your Fork
+
+```bash
+git clone https://github.com/YOUR_USERNAME/1337-ai-arcade.git
+cd 1337-ai-arcade
+```
+
+### 3. Configure the Upstream Repository
+
+Connect your fork to the original club repository:
+
+```bash
+git remote add upstream https://github.com/CLUB_ORG/1337-ai-arcade.git
+```
+
+### 4. Create a Development Branch
+
+```bash
+git switch -c feature/project-name
+```
+
+Use descriptive branch names, such as:
+
+- `feature/Flappy-Bird`
+- `feature/leaderboard/admin-dashboard`
+- `fix/Hack-The-Ai/prompt`
+- `docs/project-assignments`
+
+### 5. Implement and Commit Your Changes
+
+```bash
+git add .
+git commit -m "feat: implement project functionality"
+```
+
+### 6. Push Your Branch
+
+```bash
+git push -u origin feature/project-name
+```
+
+### 7. Open a Pull Request
+
+- Open your fork on GitHub.
+- Create a new pull request.
+- Select the original club repository as the base repository.
+- Select `main` as the base branch.
+- Select your development branch as the compare branch.
+- Provide a clear title and description of your changes.
+- Request a review from a maintainer.
+- Address any requested changes and wait for approval.
+
+### 8. Keep Your Fork Updated
+
+Regularly synchronize your fork with the original repository:
+
+```bash
+git switch main
+git pull --ff-only upstream main
+git push origin main
+```
+
+You can also use the **Sync fork** option on GitHub.
+
+## Collaboration Guidelines
+
+Multiple members are welcome to work on the same project. Coordinate responsibilities, communicate progress, and avoid making unrelated changes to other projects without consulting their contributors.
+
+If you have a new project idea you'd like to implement, add it to the Project Assignments table and create a corresponding directory under `projects/`.
+
+
 # Project Assignments
 
 Club members interested in working on a project should add
-their name or GitHub username to the corresponding row.
+full name and/or login to the corresponding row.
 
 Multiple members may work on the same project, and members
 may contribute to more than one project.
@@ -28,7 +126,6 @@ If you have a new project idea you'd like to implement, add it to the table belo
 - **Testing:** Core functionality is ready for testing.
 - **Ready:** Project is ready for the event.
 - **On Hold:** Development is temporarily paused.
-
 
 # 1337 AI Arcade
 
