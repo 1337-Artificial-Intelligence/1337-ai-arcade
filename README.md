@@ -2,7 +2,7 @@
 
 To maintain a clean, stable, and collaborative repository, all contributors must follow these rules:
 
-- Never push directly to `main`.
+- Never push directly to `main` (except the `Project Assignments` part in the README).
 - Never force-push to `main`.
 - Always work on a separate development branch.
 - Use clear and descriptive branch names and commit messages.
@@ -143,7 +143,7 @@ If you have a new project idea you'd like to implement, add it to the table belo
 | Snake Duel | khalil sohail | ksohail- | Testing |
 | Pose Challenge | — | — | Planned |
 | Drawing Challenge | — | — | Planned |
-| Hack the AI | — | — | Planned |
+| Hack the AI | Abderrahmane Chahid | abchahid | Planned |
 | Flappy Bird | khalil sohail | ksohail- | Planned |
 | Human or AI | — | — | Planned |
 | AI Fruit Ninja | — | — | Planned |
