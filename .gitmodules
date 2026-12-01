@@ -1,0 +1,6 @@
+[submodule "projects/chess-arena/source"]
+	path = projects/chess-arena/source
+	url = https://github.com/khalil-sohail/BitBoard.git
+[submodule "projects/snake-duel/source"]
+	path = projects/snake-duel/source
+	url = https://github.com/khalil-sohail/Learn2Slither.git
