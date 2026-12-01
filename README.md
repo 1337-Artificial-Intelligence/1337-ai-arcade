@@ -259,3 +259,21 @@ This repository is licensed under the [MIT License](LICENSE).
 
 Third-party dependencies, datasets, models, and imported
 projects may be subject to their own licenses.
+
+
+git submodule add \
+    https://github.com/khalil-sohail/BitBoard.git \
+    projects/chess-arena/source
+
+git submodule add \
+    https://github.com/khalil-sohail/Learn2Slither.git \
+    projects/snake-duel/source
+
+
+git -C projects/chess-arena/source switch -c club-fair
+git -C projects/chess-arena/source push -u origin club-fair
+
+git submodule set-url projects/snake-duel/source \
+    git@github.com:khalil-sohail/Learn2Slither.git
+git submodule set-url projects/chess-arena/source \
+    git@github.com:khalil-sohail/chess-engine.git
