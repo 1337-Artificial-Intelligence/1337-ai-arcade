@@ -140,7 +140,7 @@ If you have a new project idea you'd like to implement, add it to the table belo
 | Project | Full name | login | Status |
 |---|---|---|---|
 | Chess Arena | khalil sohail | ksohail- | Testing |
-| Snake Duel | khalil sohail | ksohail- | Testing |
+| Snake Duel | khalil sohail | ksohail- | Ready |
 | Pose Challenge | — | — | Planned |
 | Drawing Challenge | — | — | Planned |
 | Hack the AI | Abderrahmane Chahid | abchahid | Planned |
