@@ -1,0 +1,749 @@
+"""Central configuration for Ghost Chase."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from enum import Enum
+
+import math
+
+
+# Validation helpers
+def _positive(name: str, value: float) -> None:
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be finite and positive.")
+
+def _non_negative(name: str, value: float) -> None:
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be finite and non-negative.")
+
+def _positive_int(name: str, value: int) -> None:
+    if type(value) is not int or value <= 0:
+        raise ValueError(f"{name} must be a positive integer.")
+
+def _probability(name: str, value: float) -> None:
+    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        raise ValueError(f"{name} must be between 0 and 1.")
+
+def _validate_range(
+    name: str,
+    minimum: float,
+    maximum: float,
+) -> None:
+    _positive(f"{name}.minimum", minimum)
+    _positive(f"{name}.maximum", maximum)
+
+    if minimum > maximum:
+        raise ValueError(f"{name}: minimum cannot exceed maximum.")
+
+
+# Difficulty
+class Difficulty(str, Enum):
+    EASY = "easy"
+    NORMAL = "normal"
+    HARD = "hard"
+
+
+# Game configuration
+@dataclass(frozen=True, slots=True)
+class GameConfig:
+    """Match lifecycle and simulation timing."""
+
+    simulation_hz: int = 60
+    agent_decision_hz: int = 15
+
+    match_duration_seconds: int = 60
+    countdown_seconds: int = 3
+
+    initial_ghost_distance: float = 300.0
+
+    ghost_spawn_x: float = 100.0
+    runner_spawn_vertical_separation: float = 100.0
+
+    def __post_init__(self) -> None:
+        _positive_int("simulation_hz", self.simulation_hz)
+        _positive_int(
+            "agent_decision_hz",
+            self.agent_decision_hz,
+        )
+        _positive_int(
+            "match_duration_seconds",
+            self.match_duration_seconds,
+        )
+
+        _non_negative(
+            "countdown_seconds",
+            self.countdown_seconds,
+        )
+        _positive(
+            "initial_ghost_distance",
+            self.initial_ghost_distance,
+        )
+        _non_negative("ghost_spawn_x", self.ghost_spawn_x)
+        _non_negative(
+            "runner_spawn_vertical_separation",
+            self.runner_spawn_vertical_separation,
+        )
+
+        if self.simulation_hz % self.agent_decision_hz != 0:
+            raise ValueError(
+                "simulation_hz must be divisible by "
+                "agent_decision_hz."
+            )
+
+    @property
+    def delta_time(self) -> float:
+        """Duration of one simulation tick in seconds."""
+
+        return 1.0 / self.simulation_hz
+
+    @property
+    def ticks_per_decision(self) -> int:
+        """Simulation ticks executed per agent action."""
+
+        return self.simulation_hz // self.agent_decision_hz
+
+    @property
+    def match_duration_ticks(self) -> int:
+        return self.match_duration_seconds * self.simulation_hz
+
+    @property
+    def countdown_ticks(self) -> int:
+        return self.seconds_to_ticks(self.countdown_seconds)
+
+    @property
+    def runner_spawn_x(self) -> float:
+        return self.ghost_spawn_x + self.initial_ghost_distance
+
+    def seconds_to_ticks(self, seconds: float) -> int:
+        """Convert a duration to whole simulation ticks."""
+
+        _non_negative("seconds", seconds)
+
+        return math.ceil(seconds * self.simulation_hz)
+
+
+# Physics configuration
+@dataclass(frozen=True, slots=True)
+class PhysicsConfig:
+    """Movement, collision and speed modifier parameters."""
+
+    runner_base_speed: float = 250.0
+    ghost_base_speed: float = 235.0
+
+    runner_vertical_speed: float = 300.0
+    ghost_vertical_speed: float = 300.0
+
+    runner_radius: float = 16.0
+    ghost_radius: float = 18.0
+    apple_radius: float = 10.0
+
+    # Capture uses this radius around the ghost, plus
+    # the radius of the runner.
+    ghost_capture_radius: float = 18.0
+
+    apple_speed_multiplier: float = 1.35
+    apple_boost_duration: float = 2.5
+
+    obstacle_speed_multiplier: float = 0.60
+    obstacle_penalty_duration: float = 1.5
+
+    obstacle_collision_cooldown: float = 0.25
+
+    min_speed_multiplier: float = 0.35
+    max_speed_multiplier: float = 1.50
+
+    def __post_init__(self) -> None:
+        for name in (
+            "runner_base_speed",
+            "ghost_base_speed",
+            "runner_vertical_speed",
+            "ghost_vertical_speed",
+            "runner_radius",
+            "ghost_radius",
+            "apple_radius",
+            "ghost_capture_radius",
+            "apple_boost_duration",
+            "obstacle_penalty_duration",
+        ):
+            _positive(name, getattr(self, name))
+
+        _non_negative(
+            "obstacle_collision_cooldown",
+            self.obstacle_collision_cooldown,
+        )
+
+        _positive(
+            "apple_speed_multiplier",
+            self.apple_speed_multiplier,
+        )
+        _positive(
+            "obstacle_speed_multiplier",
+            self.obstacle_speed_multiplier,
+        )
+
+        if self.apple_speed_multiplier <= 1.0:
+            raise ValueError(
+                "Apple speed multiplier must exceed 1."
+            )
+
+        if not 0.0 < self.obstacle_speed_multiplier < 1.0:
+            raise ValueError(
+                "Obstacle speed multiplier must be between 0 and 1."
+            )
+
+        _validate_range(
+            "speed_multiplier",
+            self.min_speed_multiplier,
+            self.max_speed_multiplier,
+        )
+
+        if not (
+            self.min_speed_multiplier
+            <= 1.0
+            <= self.max_speed_multiplier
+        ):
+            raise ValueError(
+                "Speed limits must include the normal multiplier 1.0."
+            )
+
+        if self.apple_speed_multiplier > self.max_speed_multiplier:
+            raise ValueError(
+                "Apple multiplier exceeds the maximum speed multiplier."
+            )
+
+        if self.obstacle_speed_multiplier < self.min_speed_multiplier:
+            raise ValueError(
+                "Obstacle multiplier is below the minimum speed multiplier."
+            )
+
+
+# World configuration
+@dataclass(frozen=True, slots=True)
+class WorldConfig:
+    """Procedural obstacle and apple generation parameters."""
+
+    height: float = 720.0
+
+    # Horizontal distance between obstacle sections.
+    section_spacing_min: float = 260.0
+    section_spacing_max: float = 420.0
+
+    obstacle_width_min: float = 24.0
+    obstacle_width_max: float = 44.0
+
+    min_obstacle_height: float = 24.0
+
+    min_passages: int = 2
+    max_passages: int = 3
+
+    min_passage_height: float = 100.0
+
+    # No obstacles may appear before this world coordinate.
+    safe_spawn_distance: float = 800.0
+
+    # Generate objects ahead of the leading entity.
+    generation_lookahead: float = 1600.0
+
+    # Remove objects behind all active entities.
+    cleanup_distance: float = 300.0
+
+    apple_probability: float = 0.65
+    max_apples_per_section: int = 2
+
+    apple_obstacle_clearance: float = 12.0
+
+    def __post_init__(self) -> None:
+        _positive("height", self.height)
+
+        _validate_range(
+            "section_spacing",
+            self.section_spacing_min,
+            self.section_spacing_max,
+        )
+        _validate_range(
+            "obstacle_width",
+            self.obstacle_width_min,
+            self.obstacle_width_max,
+        )
+
+        _positive(
+            "min_obstacle_height",
+            self.min_obstacle_height,
+        )
+        _positive(
+            "min_passage_height",
+            self.min_passage_height,
+        )
+        _positive(
+            "generation_lookahead",
+            self.generation_lookahead,
+        )
+
+        _non_negative(
+            "safe_spawn_distance",
+            self.safe_spawn_distance,
+        )
+        _non_negative(
+            "cleanup_distance",
+            self.cleanup_distance,
+        )
+        _non_negative(
+            "apple_obstacle_clearance",
+            self.apple_obstacle_clearance,
+        )
+
+        _positive_int("min_passages", self.min_passages)
+        _positive_int("max_passages", self.max_passages)
+
+        if self.min_passages < 2:
+            raise ValueError(
+                "Every obstacle section must provide at least two passages."
+            )
+
+        if self.min_passages > self.max_passages:
+            raise ValueError(
+                "min_passages cannot exceed max_passages."
+            )
+
+        required_height = (
+            self.max_passages * self.min_passage_height
+            + (self.max_passages - 1) * self.min_obstacle_height
+        )
+
+        if required_height > self.height:
+            raise ValueError(
+                "World height cannot accommodate the configured passages."
+            )
+
+        if self.obstacle_width_max >= self.section_spacing_min:
+            raise ValueError(
+                "Obstacle sections must have horizontal separation."
+            )
+
+        _probability(
+            "apple_probability",
+            self.apple_probability,
+        )
+        _positive_int(
+            "max_apples_per_section",
+            self.max_apples_per_section,
+        )
+
+
+# Reward configuration
+@dataclass(frozen=True, slots=True)
+class RewardConfig:
+    """Initial reward values for both learning objectives."""
+
+    # Runner rewards
+    runner_survival_reward: float = 0.01
+    runner_apple_reward: float = 1.0
+    runner_obstacle_penalty: float = -1.0
+    runner_capture_penalty: float = -20.0
+    runner_timeout_reward: float = 20.0
+    runner_opponent_captured_reward: float = 20.0
+
+    # Ghost rewards
+    ghost_time_penalty: float = -0.01
+    ghost_apple_reward: float = 1.0
+    ghost_capture_reward: float = 20.0
+    ghost_timeout_penalty: float = -20.0
+
+    # Simultaneous capture
+    runner_draw_reward: float = 0.0
+
+    # Distance-based reward shaping
+    runner_distance_weight: float = 0.10
+    ghost_distance_weight: float = 0.10
+
+    distance_normalization: float = 100.0
+    distance_reward_clip: float = 0.25
+
+    def __post_init__(self) -> None:
+        for name in self.__dataclass_fields__:
+            if not math.isfinite(getattr(self, name)):
+                raise ValueError(
+                    f"{name} must be finite."
+                )
+
+        for name in (
+            "runner_survival_reward",
+            "runner_apple_reward",
+            "runner_timeout_reward",
+            "runner_opponent_captured_reward",
+            "ghost_apple_reward",
+            "ghost_capture_reward",
+            "runner_distance_weight",
+            "ghost_distance_weight",
+            "distance_reward_clip",
+        ):
+            _non_negative(name, getattr(self, name))
+
+        for name in (
+            "runner_obstacle_penalty",
+            "runner_capture_penalty",
+            "ghost_time_penalty",
+            "ghost_timeout_penalty",
+        ):
+            if getattr(self, name) > 0:
+                raise ValueError(
+                    f"{name} cannot be positive."
+                )
+
+        _positive(
+            "distance_normalization",
+            self.distance_normalization,
+        )
+
+
+# Training configuration
+@dataclass(frozen=True, slots=True)
+class TrainingConfig:
+    """Shared DQN and training hyperparameters."""
+
+    hidden_layers: tuple[int, ...] = (128, 128)
+
+    learning_rate: float = 0.0003
+    gamma: float = 0.99
+
+    batch_size: int = 128
+    replay_capacity: int = 100_000
+    warmup_steps: int = 5_000
+
+    epsilon_start: float = 1.0
+    epsilon_min: float = 0.05
+    epsilon_decay_steps: int = 100_000
+
+    target_update_interval: int = 1_000
+    optimization_interval: int = 4
+
+    gradient_clip: float = 10.0
+
+    double_dqn: bool = True
+
+    total_episodes: int = 10_000
+
+    evaluation_interval: int = 100
+    evaluation_episodes: int = 50
+
+    checkpoint_interval: int = 100
+
+    def __post_init__(self) -> None:
+        if not self.hidden_layers:
+            raise ValueError(
+                "At least one hidden layer is required."
+            )
+
+        for size in self.hidden_layers:
+            _positive_int("hidden_layer_size", size)
+
+        _positive("learning_rate", self.learning_rate)
+        _positive("gradient_clip", self.gradient_clip)
+
+        _probability("gamma", self.gamma)
+        _probability("epsilon_start", self.epsilon_start)
+        _probability("epsilon_min", self.epsilon_min)
+
+        if self.epsilon_min > self.epsilon_start:
+            raise ValueError(
+                "epsilon_min cannot exceed epsilon_start."
+            )
+
+        for name in (
+            "batch_size",
+            "replay_capacity",
+            "epsilon_decay_steps",
+            "target_update_interval",
+            "optimization_interval",
+            "total_episodes",
+            "evaluation_interval",
+            "evaluation_episodes",
+            "checkpoint_interval",
+        ):
+            _positive_int(name, getattr(self, name))
+
+        if type(self.warmup_steps) is not int or self.warmup_steps < 0:
+            raise ValueError(
+                "warmup_steps must be a non-negative integer."
+            )
+
+        if self.batch_size > self.replay_capacity:
+            raise ValueError(
+                "Batch size cannot exceed replay capacity."
+            )
+
+        if self.warmup_steps > self.replay_capacity:
+            raise ValueError(
+                "Warm-up steps cannot exceed replay capacity."
+            )
+
+
+# Graphics configuration
+Color = tuple[int, int, int]
+
+@dataclass(frozen=True, slots=True)
+class GraphicsConfig:
+    """Window dimensions, rendering settings and visual identity."""
+
+    logical_width: int = 1280
+    logical_height: int = 720
+
+    fps: int = 60
+
+    window_screen_ratio: float = 0.85
+
+    fullscreen: bool = False
+    resizable: bool = True
+    vsync: bool = True
+
+    camera_smoothing: float = 0.12
+    camera_lookahead: float = 0.25
+
+    show_fps: bool = False
+    show_debug_overlay: bool = False
+
+    background_color: Color = (17, 17, 27)
+    surface_color: Color = (30, 30, 46)
+
+    grid_color: Color = (49, 50, 68)
+
+    human_color: Color = (137, 180, 250)
+    runner_color: Color = (166, 227, 161)
+    ghost_color: Color = (203, 166, 247)
+
+    obstacle_color: Color = (88, 91, 112)
+    apple_color: Color = (249, 226, 175)
+
+    text_color: Color = (205, 214, 244)
+    secondary_text_color: Color = (166, 173, 200)
+
+    success_color: Color = (166, 227, 161)
+    danger_color: Color = (243, 139, 168)
+
+    def __post_init__(self) -> None:
+        _positive_int("logical_width", self.logical_width)
+        _positive_int("logical_height", self.logical_height)
+        _positive_int("fps", self.fps)
+
+        _probability(
+            "window_screen_ratio",
+            self.window_screen_ratio,
+        )
+        _probability(
+            "camera_smoothing",
+            self.camera_smoothing,
+        )
+        _probability(
+            "camera_lookahead",
+            self.camera_lookahead,
+        )
+
+        if self.window_screen_ratio == 0:
+            raise ValueError(
+                "window_screen_ratio must be positive."
+            )
+
+        for name in self.__dataclass_fields__:
+            if not name.endswith("_color"):
+                continue
+
+            color = getattr(self, name)
+
+            if (
+                not isinstance(color, tuple)
+                or len(color) != 3
+                or any(
+                    type(channel) is not int
+                    or not 0 <= channel <= 255
+                    for channel in color
+                )
+            ):
+                raise ValueError(
+                    f"{name} must be a valid RGB tuple."
+                )
+
+
+# Computer vision configuration
+@dataclass(frozen=True, slots=True)
+class CameraConfig:
+    """Webcam capture and head movement calibration settings."""
+
+    device_index: int = 0
+
+    capture_width: int = 640
+    capture_height: int = 480
+    capture_fps: int = 30
+
+    calibration_duration_seconds: float = 2.0
+    calibration_min_samples: int = 30
+
+    # Normalized vertical head displacement.
+    dead_zone: float = 0.08
+
+    sensitivity: float = 1.0
+    smoothing_factor: float = 0.25
+
+    min_detection_confidence: float = 0.60
+    min_tracking_confidence: float = 0.60
+
+    tracking_loss_timeout: float = 0.75
+
+    mirror_image: bool = True
+    show_camera_preview: bool = False
+
+    model_path: str = "assets/face_landmarker.task"
+
+    def __post_init__(self) -> None:
+        if type(self.device_index) is not int or self.device_index < 0:
+            raise ValueError(
+                "device_index must be a non-negative integer."
+            )
+
+        for name in (
+            "capture_width",
+            "capture_height",
+            "capture_fps",
+            "calibration_min_samples",
+        ):
+            _positive_int(name, getattr(self, name))
+
+        for name in (
+            "calibration_duration_seconds",
+            "sensitivity",
+            "tracking_loss_timeout",
+        ):
+            _positive(name, getattr(self, name))
+
+        for name in (
+            "dead_zone",
+            "smoothing_factor",
+            "min_detection_confidence",
+            "min_tracking_confidence",
+        ):
+            _probability(name, getattr(self, name))
+
+        if self.dead_zone >= 1.0:
+            raise ValueError(
+                "dead_zone must be smaller than 1."
+            )
+
+        if self.smoothing_factor == 0:
+            raise ValueError(
+                "smoothing_factor must be positive."
+            )
+
+        if not self.model_path.strip():
+            raise ValueError(
+                "Computer vision model path cannot be empty."
+            )
+
+
+# Aggregate configuration
+@dataclass(frozen=True, slots=True)
+class Config:
+    """Complete application configuration."""
+
+    difficulty: Difficulty = Difficulty.NORMAL
+
+    game: GameConfig = field(default_factory=GameConfig)
+    physics: PhysicsConfig = field(default_factory=PhysicsConfig)
+    world: WorldConfig = field(default_factory=WorldConfig)
+    rewards: RewardConfig = field(default_factory=RewardConfig)
+    training: TrainingConfig = field(default_factory=TrainingConfig)
+    graphics: GraphicsConfig = field(default_factory=GraphicsConfig)
+    camera: CameraConfig = field(default_factory=CameraConfig)
+
+    def __post_init__(self) -> None:
+        runner_diameter = self.physics.runner_radius * 2.0
+
+        if self.world.min_passage_height <= runner_diameter:
+            raise ValueError(
+                "Passages must be wider than the runner diameter."
+            )
+
+        required_spawn_height = (
+            self.game.runner_spawn_vertical_separation
+            + runner_diameter
+        )
+
+        if required_spawn_height > self.world.height:
+            raise ValueError(
+                "World cannot accommodate both starting runners."
+            )
+
+        if self.physics.ghost_radius * 2.0 > self.world.height:
+            raise ValueError(
+                "Ghost does not fit inside the world."
+            )
+
+        if self.game.initial_ghost_distance <= (
+            self.physics.ghost_capture_radius
+            + self.physics.runner_radius
+        ):
+            raise ValueError(
+                "Ghost starts too close to the runners."
+            )
+
+        if self.world.safe_spawn_distance <= (
+            self.game.runner_spawn_x
+            + self.physics.runner_radius
+        ):
+            raise ValueError(
+                "The safe spawn area must extend beyond the runners."
+            )
+
+
+# Difficulty presets
+def create_config(
+    difficulty: Difficulty | str = Difficulty.NORMAL,
+) -> Config:
+    """Create an independent configuration for a difficulty level."""
+
+    difficulty = Difficulty(difficulty)
+
+    config = Config(difficulty=difficulty)
+
+    if difficulty is Difficulty.EASY:
+        return replace(
+            config,
+            game=replace(
+                config.game,
+                match_duration_seconds=30,
+                initial_ghost_distance=400.0,
+            ),
+            physics=replace(
+                config.physics,
+                ghost_base_speed=215.0,
+            ),
+            world=replace(
+                config.world,
+                section_spacing_min=340.0,
+                section_spacing_max=500.0,
+                apple_probability=0.80,
+            ),
+        )
+
+    if difficulty is Difficulty.HARD:
+        return replace(
+            config,
+            game=replace(
+                config.game,
+                match_duration_seconds=90,
+                initial_ghost_distance=200.0,
+            ),
+            physics=replace(
+                config.physics,
+                ghost_base_speed=245.0,
+            ),
+            world=replace(
+                config.world,
+                section_spacing_min=220.0,
+                section_spacing_max=320.0,
+                apple_probability=0.45,
+            ),
+        )
+
+    return config
+
+DEFAULT_CONFIG = create_config()
