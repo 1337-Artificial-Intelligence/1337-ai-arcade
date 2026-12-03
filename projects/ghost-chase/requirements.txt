@@ -1,0 +1,19 @@
+# Game and simulation
+pygame
+numpy
+
+# Reinforcement learning
+torch
+gymnasium
+pettingzoo
+
+# Computer vision
+opencv-python
+mediapipe
+
+# Training monitoring
+tensorboard
+tqdm
+
+# Testing
+pytest

@@ -1,4 +1,0 @@
-pygame
-numpy
-torch
-gymnasium

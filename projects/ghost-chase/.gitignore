@@ -2,22 +2,43 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
 
 # Virtual environments
 .venv/
 venv/
 
-# Testing and tooling
+# Testing and development tools
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
+htmlcov/
 
 # Training outputs
 runs/
 logs/
 checkpoints/
+training_results/
+
+# Temporary models
+*.tmp.pth
+*.tmp.pt
+
+# Computer vision
+recordings/
+captures/
+*.task
+*.tflite
 
 # Environment variables
 .env
 .env.local
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
