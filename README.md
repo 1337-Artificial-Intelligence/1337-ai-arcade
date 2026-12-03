@@ -23,7 +23,7 @@ All contributors work directly within the shared repository using separate devel
 Once you have accepted the repository invitation, clone it using SSH:
 
 ```bash
-git clone git@github.com:1337-Artificial-Intelligence/1337-ai-arcade.git
+git clone --recurse-submodules git@github.com:1337-Artificial-Intelligence/1337-ai-arcade.git
 cd 1337-ai-arcade
 ```
 
