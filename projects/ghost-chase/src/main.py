@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import argparse
 import logging
+
 from collections.abc import Sequence
 
 from src import __version__
+
+from src.config import Difficulty
+
 from src.runtime import (
     DEFAULT_SEED,
     DeviceUnavailableError,
@@ -27,9 +31,13 @@ def parse_seed(value: str) -> int:
 
     try:
         seed = int(value)
+
         validate_seed(seed)
+
     except (TypeError, ValueError) as exc:
-        raise argparse.ArgumentTypeError(str(exc)) from exc
+        raise argparse.ArgumentTypeError(
+            str(exc)
+        ) from exc
 
     return seed
 
@@ -40,8 +48,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ghost-chase",
         description=(
-            "Ghost Chase — a competitive survival game combining "
-            "multi-agent reinforcement learning and computer vision."
+            "Ghost Chase — a competitive survival game "
+            "combining multi-agent reinforcement learning "
+            "and computer vision."
         ),
     )
 
@@ -49,6 +58,22 @@ def build_parser() -> argparse.ArgumentParser:
         "--version",
         action="version",
         version=f"Ghost Chase {__version__}",
+    )
+
+    parser.add_argument(
+        "--play",
+        action="store_true",
+        help="Launch the graphical gameplay application.",
+    )
+
+    parser.add_argument(
+        "--difficulty",
+        choices=tuple(
+            difficulty.value
+            for difficulty in Difficulty
+        ),
+        default=Difficulty.NORMAL.value,
+        help="Initial game difficulty. Default: normal.",
     )
 
     parser.add_argument(
@@ -85,15 +110,21 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Initialize the Ghost Chase application."""
+def main(
+    argv: Sequence[str] | None = None,
+) -> int:
+    """Initialize or launch the Ghost Chase application."""
 
     parser = build_parser()
+
     args = parser.parse_args(argv)
 
     configure_logging(args.log_level)
 
-    LOGGER.info("Initializing Ghost Chase v%s", __version__)
+    LOGGER.info(
+        "Initializing Ghost Chase v%s",
+        __version__,
+    )
 
     try:
         device = resolve_device(args.device)
@@ -110,27 +141,78 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     except ImportError as exc:
-        LOGGER.error("Required dependency unavailable: %s", exc)
+        LOGGER.error(
+            "Required dependency unavailable: %s",
+            exc,
+        )
+
         LOGGER.error(
             "Install dependencies using: "
             "python -m pip install -r requirements.txt"
         )
+
         return 1
 
     except (RuntimeError, OSError) as exc:
-        LOGGER.error("Runtime initialization failed: %s", exc)
+        LOGGER.error(
+            "Runtime initialization failed: %s",
+            exc,
+        )
+
         return 1
 
     log_runtime_info(runtime_info)
 
-    LOGGER.info("Random seed: %d", args.seed)
-    LOGGER.info("Initialization completed successfully.")
     LOGGER.info(
-        "Gameplay is not implemented yet. "
-        "Current milestone: M00 — Project Initialization."
+        "Random seed: %d",
+        args.seed,
     )
 
-    return 0
+    LOGGER.info(
+        "Initialization completed successfully."
+    )
+
+    if not args.play:
+        LOGGER.info(
+            "Use --play to launch graphical gameplay."
+        )
+
+        return 0
+
+    try:
+        # Import the graphical application only when
+        # interactive execution is explicitly requested.
+        from src.game_modes.human_playing import run_game
+
+        LOGGER.info(
+            "Launching Ghost Chase gameplay."
+        )
+
+        LOGGER.info(
+            "Current milestone: M05 - Keyboard Gameplay"
+        )
+
+        LOGGER.info(
+            "Opponents currently use scripted controllers."
+        )
+
+        return run_game(
+            difficulty=args.difficulty,
+            seed=args.seed,
+        )
+
+    except (ImportError, RuntimeError, OSError) as exc:
+        LOGGER.error(
+            "Unable to launch graphical gameplay: %s",
+            exc,
+        )
+
+        return 1
+
+    except KeyboardInterrupt:
+        LOGGER.info("Application interrupted.")
+
+        return 130
 
 
 if __name__ == "__main__":

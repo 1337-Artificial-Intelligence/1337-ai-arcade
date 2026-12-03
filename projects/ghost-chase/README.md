@@ -22,6 +22,41 @@ speed boosts.
 All characters automatically move forward. Their vertical
 movement is controlled by either a human or an AI policy.
 
+## Graphical Gameplay
+
+Launch Ghost Chase:
+
+```bash
+python -m src.main --play
+```
+
+Launch with a specific difficulty and seed:
+
+```bash
+python -m src.main --play --difficulty hard --seed 1337
+```
+
+### Available Modes
+
+- Competitive Chase: Human runner versus a scripted runner,
+  with both pursued by a scripted ghost.
+- Solo Survival: Human runner versus a scripted ghost.
+
+### Controls
+
+| Key | Action |
+|---|---|
+| W / Up Arrow | Move upward |
+| S / Down Arrow | Move downward |
+| P | Pause or resume |
+| R | Restart paused or completed match |
+| ESC | Return to menu |
+| Enter | Start or replay match |
+
+The current gameplay implementation uses scripted opponents.
+Trained reinforcement learning policies and webcam-based
+head tracking will be introduced in later milestones.
+
 ### Human Runner
 
 The human controls their character using head movements
