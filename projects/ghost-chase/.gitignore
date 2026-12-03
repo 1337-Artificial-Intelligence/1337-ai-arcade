@@ -1,40 +1,52 @@
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
+.eggs/
 build/
 dist/
 
 # Virtual environments
 .venv/
 venv/
+env/
 
-# Testing and development tools
+# Testing
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Development tools
 .ruff_cache/
 .mypy_cache/
-.coverage
-htmlcov/
+.pyright/
 
 # Training outputs
 runs/
 logs/
 checkpoints/
 training_results/
+experiments/
 
-# Temporary models
+# Temporary model checkpoints
 *.tmp.pth
 *.tmp.pt
+*.ckpt.tmp
 
-# Computer vision
-recordings/
-captures/
+# Downloaded computer vision models
 *.task
 *.tflite
 
-# Environment variables
+# Camera recordings
+recordings/
+captures/
+
+# Environment variables and secrets
 .env
-.env.local
+.env.*
+!.env.example
 
 # IDE
 .vscode/
@@ -42,3 +54,10 @@ captures/
 
 # System files
 .DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*.swo

@@ -1,0 +1,137 @@
+"""Ghost Chase application entry point."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from collections.abc import Sequence
+
+from src import __version__
+from src.runtime import (
+    DEFAULT_SEED,
+    DeviceUnavailableError,
+    configure_logging,
+    get_runtime_info,
+    log_runtime_info,
+    resolve_device,
+    seed_everything,
+    validate_seed,
+)
+
+
+LOGGER = logging.getLogger(__name__)
+
+
+def parse_seed(value: str) -> int:
+    """Convert and validate a command-line seed."""
+
+    try:
+        seed = int(value)
+        validate_seed(seed)
+    except (TypeError, ValueError) as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+    return seed
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Create the application argument parser."""
+
+    parser = argparse.ArgumentParser(
+        prog="ghost-chase",
+        description=(
+            "Ghost Chase — a competitive survival game combining "
+            "multi-agent reinforcement learning and computer vision."
+        ),
+    )
+
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"Ghost Chase {__version__}",
+    )
+
+    parser.add_argument(
+        "--device",
+        choices=("auto", "cpu", "cuda"),
+        default="auto",
+        help=(
+            "Compute device used by AI agents. "
+            "Default: auto."
+        ),
+    )
+
+    parser.add_argument(
+        "--seed",
+        type=parse_seed,
+        default=DEFAULT_SEED,
+        help=f"Random seed. Default: {DEFAULT_SEED}.",
+    )
+
+    parser.add_argument(
+        "--log-level",
+        choices=(
+            "DEBUG",
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "CRITICAL",
+        ),
+        type=str.upper,
+        default="INFO",
+        help="Application logging verbosity. Default: INFO.",
+    )
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Initialize the Ghost Chase application."""
+
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    configure_logging(args.log_level)
+
+    LOGGER.info("Initializing Ghost Chase v%s", __version__)
+
+    try:
+        device = resolve_device(args.device)
+
+        seed_everything(
+            seed=args.seed,
+            device=device,
+        )
+
+        runtime_info = get_runtime_info(device)
+
+    except DeviceUnavailableError as exc:
+        LOGGER.error("%s", exc)
+        return 1
+
+    except ImportError as exc:
+        LOGGER.error("Required dependency unavailable: %s", exc)
+        LOGGER.error(
+            "Install dependencies using: "
+            "python -m pip install -r requirements.txt"
+        )
+        return 1
+
+    except (RuntimeError, OSError) as exc:
+        LOGGER.error("Runtime initialization failed: %s", exc)
+        return 1
+
+    log_runtime_info(runtime_info)
+
+    LOGGER.info("Random seed: %d", args.seed)
+    LOGGER.info("Initialization completed successfully.")
+    LOGGER.info(
+        "Gameplay is not implemented yet. "
+        "Current milestone: M00 — Project Initialization."
+    )
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
