@@ -1,6 +1,6 @@
 """Unit tests for the Ghost Chase physics engine."""
 
-from daaclasses import replace
+from dataclasses import replace
 
 from src.config import DEFAULT_CONFIG
 from src.environment import (

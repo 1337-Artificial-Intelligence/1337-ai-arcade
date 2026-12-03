@@ -37,6 +37,21 @@ from .physics import (
     try_apply_obstacle_penalty,
 )
 
+from .obstacle_generator import (
+    ObstacleSection,
+    Passage,
+    WorldGenerator,
+)
+
+from .environment import (
+    CONTACT_TIME_TOLERANCE,
+    ContactEvent,
+    EntityObservation,
+    GhostChaseEnvironment,
+    ModifierExpired,
+    StepEvents,
+)
+
 
 __all__ = [
     # Entities
@@ -73,4 +88,17 @@ __all__ = [
     "swept_circle_circle_contact_time",
     "swept_circle_obstacle_contact_time",
     "try_apply_obstacle_penalty",
+
+    # Procedural generation
+    "ObstacleSection",
+    "Passage",
+    "WorldGenerator",
+
+    # Simulation
+    "CONTACT_TIME_TOLERANCE",
+    "ContactEvent",
+    "EntityObservation",
+    "GhostChaseEnvironment",
+    "ModifierExpired",
+    "StepEvents",
 ]
