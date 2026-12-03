@@ -365,6 +365,32 @@ sys.meta_path.insert(0, BlockHardwareImports())
 
 import src
 
+# Phase 1: Verify that the core simulation remains
+# independent of external dependencies.
+CORE_MODULES = (
+    "src.config",
+    "src.environment",
+    "src.environment.entities",
+    "src.environment.physics",
+    "src.environment.obstacle_generator",
+    "src.environment.environment",
+    "src.environment.observations",
+    "src.environment.rewards",
+)
+
+for module_name in CORE_MODULES:
+    importlib.import_module(module_name)
+
+# Phase 2: Allow numerical and reinforcement learning
+# dependencies required by the M07 wrappers.
+BLOCKED.difference_update({
+    "numpy",
+    "gymnasium",
+    "pettingzoo",
+})
+
+# Verify that all project modules can be imported without
+# loading graphical, computer vision or PyTorch libraries.
 for module in pkgutil.walk_packages(
     src.__path__,
     prefix="src.",

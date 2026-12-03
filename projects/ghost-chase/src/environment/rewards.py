@@ -1,0 +1,366 @@
+"""Reward calculation for Ghost Chase reinforcement learning."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from src.config import Config, DEFAULT_CONFIG
+from .environment import StepEvents
+from .physics import clamp
+from .entities import (
+    GameState,
+    RunnerOutcome,
+    TerminationReason,
+)
+
+
+# Reward representation
+@dataclass(frozen=True, slots=True)
+class RewardBreakdown:
+    """
+    Individual reward components for debugging and evaluation.
+    """
+
+    time: float = 0.0
+    apples: float = 0.0
+    obstacles: float = 0.0
+    distance: float = 0.0
+    terminal: float = 0.0
+
+    @property
+    def total(self) -> float:
+        return (
+            self.time
+            + self.apples
+            + self.obstacles
+            + self.distance
+            + self.terminal
+        )
+
+    def as_dict(self) -> dict[str, float]:
+        return {
+            "time": self.time,
+            "apples": self.apples,
+            "obstacles": self.obstacles,
+            "distance": self.distance,
+            "terminal": self.terminal,
+            "total": self.total,
+        }
+
+
+# Distance shaping
+def _distance_reward(
+    distance_change: float,
+    weight: float,
+    config: Config,
+) -> float:
+    rewards = config.rewards
+
+    value = (
+        weight
+        * distance_change
+        / rewards.distance_normalization
+    )
+
+    return clamp(
+        value,
+        -rewards.distance_reward_clip,
+        rewards.distance_reward_clip,
+    )
+
+
+def runner_distance_reward(
+    previous: GameState,
+    current: GameState,
+    runner_id: str,
+    config: Config = DEFAULT_CONFIG,
+) -> float:
+    """Reward increasing distance from the ghost."""
+
+    if previous.ghost is None or current.ghost is None:
+        return 0.0
+
+    old_runner = previous.get_runner(runner_id)
+    new_runner = current.get_runner(runner_id)
+
+    old_distance = old_runner.position.distance_to(
+        previous.ghost.position
+    )
+
+    new_distance = new_runner.position.distance_to(
+        current.ghost.position
+    )
+
+    return _distance_reward(
+        new_distance - old_distance,
+        config.rewards.runner_distance_weight,
+        config,
+    )
+
+
+def ghost_distance_reward(
+    previous: GameState,
+    current: GameState,
+    config: Config = DEFAULT_CONFIG,
+) -> float:
+    """
+    Reward reducing distance to the nearest runner.
+
+    Use the same runner set before and after the decision.
+    A captured runner remains relevant to the final
+    distance calculation.
+    """
+
+    if previous.ghost is None or current.ghost is None:
+        return 0.0
+
+    runner_ids = tuple(
+        runner.entity_id
+        for runner in previous.active_runners
+    )
+
+    if not runner_ids:
+        return 0.0
+
+    old_distance = min(
+        previous.ghost.position.distance_to(
+            previous.get_runner(runner_id).position
+        )
+        for runner_id in runner_ids
+    )
+
+    new_distance = min(
+        current.ghost.position.distance_to(
+            current.get_runner(runner_id).position
+        )
+        for runner_id in runner_ids
+    )
+
+    return _distance_reward(
+        old_distance - new_distance,
+        config.rewards.ghost_distance_weight,
+        config,
+    )
+
+
+# Terminal rewards
+def runner_terminal_reward(
+    state: GameState,
+    runner_id: str,
+    config: Config = DEFAULT_CONFIG,
+) -> float:
+    """Calculate the runner's terminal objective reward."""
+
+    result = state.result
+
+    if result is None:
+        return 0.0
+
+    outcome = result.outcome_for_runner(runner_id)
+
+    if outcome is RunnerOutcome.ABORTED:
+        return 0.0
+
+    if outcome is RunnerOutcome.DRAW:
+        return config.rewards.runner_draw_reward
+
+    if outcome is RunnerOutcome.LOSS:
+        return config.rewards.runner_capture_penalty
+
+    if result.reason is TerminationReason.TIMEOUT:
+        return config.rewards.runner_timeout_reward
+
+    if result.reason is TerminationReason.CAPTURE:
+        return config.rewards.runner_opponent_captured_reward
+
+    return 0.0
+
+
+def ghost_terminal_reward(
+    state: GameState,
+    config: Config = DEFAULT_CONFIG,
+) -> float:
+    """Calculate the ghost's terminal objective reward."""
+
+    if state.ghost is None or state.result is None:
+        return 0.0
+
+    if state.result.reason is TerminationReason.CAPTURE:
+        # Award a capture reward once, even if both
+        # runners were captured simultaneously.
+        return config.rewards.ghost_capture_reward
+
+    if state.result.reason is TerminationReason.TIMEOUT:
+        return config.rewards.ghost_timeout_penalty
+
+    return 0.0
+
+
+# Reward aggregation
+def calculate_reward_breakdowns(
+    previous: GameState,
+    current: GameState,
+    events: Sequence[StepEvents],
+    config: Config = DEFAULT_CONFIG,
+) -> dict[str, RewardBreakdown]:
+    """
+    Calculate rewards for one agent decision.
+
+    A decision may contain multiple simulation ticks.
+
+    Time rewards are proportional to executed ticks.
+    Collision events are counted exactly once.
+    Distance shaping is applied once per decision.
+    Terminal rewards are applied once at episode completion.
+    """
+
+    if previous.is_finished:
+        raise ValueError(
+            "Cannot calculate a transition from a finished match."
+        )
+
+    elapsed_ticks = current.tick - previous.tick
+
+    if elapsed_ticks <= 0:
+        raise ValueError(
+            "A reward transition must advance simulation time."
+        )
+
+    if previous.simulation_hz != current.simulation_hz:
+        raise ValueError(
+            "Simulation frequency changed during transition."
+        )
+
+    if previous.simulation_hz != config.game.simulation_hz:
+        raise ValueError(
+            "Simulation frequency does not match configuration."
+        )
+
+    expected_ticks = tuple(
+        range(previous.tick + 1, current.tick + 1)
+    )
+
+    actual_ticks = tuple(
+        event.tick
+        for event in events
+    )
+
+    if actual_ticks != expected_ticks:
+        raise ValueError(
+            "Reward events must cover every executed tick "
+            "exactly once and in chronological order."
+        )
+
+    decision_fraction = (
+        elapsed_ticks
+        / config.game.ticks_per_decision
+    )
+
+    apple_counts: dict[str, int] = {}
+    obstacle_counts: dict[str, int] = {}
+
+    for step_events in events:
+        for event in step_events.collected_apples:
+            apple_counts[event.entity_id] = (
+                apple_counts.get(event.entity_id, 0) + 1
+            )
+
+        for event in step_events.obstacle_collisions:
+            obstacle_counts[event.entity_id] = (
+                obstacle_counts.get(event.entity_id, 0) + 1
+            )
+
+    breakdowns: dict[str, RewardBreakdown] = {}
+
+    # --------------------------------------------------------
+    # Runner rewards
+    # --------------------------------------------------------
+
+    for runner in previous.active_runners:
+        entity_id = runner.entity_id
+
+        breakdowns[entity_id] = RewardBreakdown(
+            time=(
+                config.rewards.runner_survival_reward
+                * decision_fraction
+            ),
+
+            apples=(
+                apple_counts.get(entity_id, 0)
+                * config.rewards.runner_apple_reward
+            ),
+
+            obstacles=(
+                obstacle_counts.get(entity_id, 0)
+                * config.rewards.runner_obstacle_penalty
+            ),
+
+            distance=runner_distance_reward(
+                previous,
+                current,
+                entity_id,
+                config,
+            ),
+
+            terminal=runner_terminal_reward(
+                current,
+                entity_id,
+                config,
+            ),
+        )
+
+    # --------------------------------------------------------
+    # Ghost reward
+    # --------------------------------------------------------
+
+    if previous.ghost is not None:
+        entity_id = previous.ghost.entity_id
+
+        breakdowns[entity_id] = RewardBreakdown(
+            time=(
+                config.rewards.ghost_time_penalty
+                * decision_fraction
+            ),
+
+            apples=(
+                apple_counts.get(entity_id, 0)
+                * config.rewards.ghost_apple_reward
+            ),
+
+            obstacles=0.0,
+
+            distance=ghost_distance_reward(
+                previous,
+                current,
+                config,
+            ),
+
+            terminal=ghost_terminal_reward(
+                current,
+                config,
+            ),
+        )
+
+    return breakdowns
+
+
+def calculate_rewards(
+    previous: GameState,
+    current: GameState,
+    events: Sequence[StepEvents],
+    config: Config = DEFAULT_CONFIG,
+) -> dict[str, float]:
+    """Return the total scalar reward for each agent."""
+
+    breakdowns = calculate_reward_breakdowns(
+        previous,
+        current,
+        events,
+        config,
+    )
+
+    return {
+        entity_id: breakdown.total
+        for entity_id, breakdown in breakdowns.items()
+    }
