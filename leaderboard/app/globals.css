@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #0B010A;
+  --surface: #1C1826;
+  --foreground: #F5F0F6;
+  --primary: #D003D2;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, sans-serif;
+}
+
+.shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+h1 { font-size: 28px; font-weight: 600; }
+h2 { font-size: 20px; font-weight: 500; margin-bottom: 12px; }
+section { margin-top: 32px; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #382039; }
