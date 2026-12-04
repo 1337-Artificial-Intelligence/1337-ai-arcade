@@ -10,7 +10,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "seed": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/seed.ts"
   },
   "dependencies": {
     "next": "^16.0.0",
