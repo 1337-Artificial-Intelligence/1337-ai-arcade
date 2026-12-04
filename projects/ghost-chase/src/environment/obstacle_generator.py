@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from dataclasses import dataclass
 
-from src.config import Config, DEFAULT_CONFIG
+from src.config import DEFAULT_CONFIG, Config, waypoints_connected
 
 from .entities import Apple, Obstacle, Vector2
 
 
 @dataclass(frozen=True, slots=True)
 class Passage:
-    """A vertically navigable interval within a section."""
+    """A vertical interval. Section passages contain valid runner centers."""
 
     top: float
     bottom: float
@@ -46,32 +47,20 @@ class ObstacleSection:
 
 
 class WorldGenerator:
-    """
-    Incrementally generate deterministic world sections.
+    """Generate one section at a time with a certified next fallback."""
 
-    Randomness is isolated from the simulation's other
-    random decisions.
-
-    Guaranteed corridors remain open across every section.
-    Individual obstacles vary within the separating bands.
-    """
-
-    def __init__(
-        self,
-        config: Config = DEFAULT_CONFIG,
-        seed: int | None = None,
-    ) -> None:
+    def __init__(self, config: Config = DEFAULT_CONFIG, seed: int | None = None):
         self.config = config
-
         self._rng = random.Random(seed)
-
         self._next_x = config.world.safe_spawn_distance
         self._section_index = 0
-
-        (
-            self._guaranteed_passages,
-            self._obstacle_bands,
-        ) = self._create_layout()
+        self._previous = None
+        self._orientation = self._rng.choice((-1, 1))
+        self._fallback_budget = config.travel_budget(
+            config.world.section_spacing_min
+            - config.world.obstacle_width_max
+            - 2 * config.physics.runner_radius
+        )
 
     @property
     def next_x(self) -> float:
@@ -81,259 +70,160 @@ class WorldGenerator:
     def generated_sections(self) -> int:
         return self._section_index
 
-    @property
-    def guaranteed_passages(self) -> tuple[Passage, ...]:
-        return self._guaranteed_passages
-
-    def _create_layout(
-        self,
-    ) -> tuple[
-        tuple[Passage, ...],
-        tuple[Passage, ...],
-    ]:
-        """
-        Create persistent safe corridors and obstacle bands.
-
-        Every generated obstacle must remain inside one
-        of the separating bands.
-        """
-
-        world = self.config.world
-
-        passage_count = self._rng.randint(
-            world.min_passages,
-            world.max_passages,
+    def _fallback(self, phase):
+        w = self.config.world
+        direction = {0: -1, 1: 1}.get(phase, 0) * self._orientation
+        centers = self.config.fallback_centers(direction)
+        return tuple(
+            Passage(y - w.min_passage_height / 2, y + w.min_passage_height / 2)
+            for y in centers
         )
 
-        band_count = passage_count - 1
-
-        required_height = (
-            passage_count * world.min_passage_height
-            + band_count * world.min_obstacle_height
-        )
-
-        spare_height = max(
-            0.0,
-            world.height - required_height,
-        )
-
-        passage_height = (
-            world.min_passage_height
-            + spare_height * 0.5 / passage_count
-        )
-
-        band_height = (
-            world.min_obstacle_height
-            + spare_height * 0.5 / band_count
-        )
-
-        passages: list[Passage] = []
-        bands: list[Passage] = []
-
-        cursor = 0.0
-
-        for index in range(passage_count):
-            passage_top = cursor
-
-            if index == passage_count - 1:
-                passage_bottom = world.height
-            else:
-                passage_bottom = cursor + passage_height
-
-            passages.append(
-                Passage(
-                    top=passage_top,
-                    bottom=passage_bottom,
-                )
-            )
-
-            cursor = passage_bottom
-
-            if index < band_count:
-                band = Passage(
-                    top=cursor,
-                    bottom=cursor + band_height,
-                )
-
-                bands.append(band)
-                cursor = band.bottom
-
-        return tuple(passages), tuple(bands)
-
-    def _generate_obstacles(
-        self,
-        section_x: float,
-        section_width: float,
-    ) -> tuple[Obstacle, ...]:
-        """Generate rectangular obstacles inside reserved bands."""
-
-        world = self.config.world
-
-        obstacles: list[Obstacle] = []
-
-        for index, band in enumerate(self._obstacle_bands):
-            height = self._rng.uniform(
-                world.min_obstacle_height,
-                band.height,
-            )
-
-            y = self._rng.uniform(
-                band.top,
-                max(band.top, band.bottom - height),
-            )
-
-            obstacles.append(
-                Obstacle(
-                    entity_id=(
-                        f"obstacle_{self._section_index}_{index}"
-                    ),
-                    position=Vector2(section_x, y),
-                    width=section_width,
-                    height=height,
-                )
-            )
-
-        return tuple(obstacles)
-
-    def _extract_passages(
-        self,
-        obstacles: tuple[Obstacle, ...],
-    ) -> tuple[Passage, ...]:
-        """Find the actual open intervals between obstacles."""
-
-        passages: list[Passage] = []
-
-        cursor = 0.0
-
-        for obstacle in sorted(
-            obstacles,
-            key=lambda item: item.top,
-        ):
-            if obstacle.top > cursor:
-                passages.append(
-                    Passage(
-                        top=cursor,
-                        bottom=obstacle.top,
-                    )
-                )
-
-            cursor = obstacle.bottom
-
-        if cursor < self.config.world.height:
-            passages.append(
-                Passage(
-                    top=cursor,
-                    bottom=self.config.world.height,
-                )
-            )
-
-        return tuple(passages)
-
-    def _generate_apples(
-        self,
-        section_x: float,
-        section_width: float,
-        passages: tuple[Passage, ...],
-    ) -> tuple[Apple, ...]:
-        """Place apples inside passages with obstacle clearance."""
-
-        world = self.config.world
-        radius = self.config.physics.apple_radius
-
-        if self._rng.random() >= world.apple_probability:
+    def _random_gaps(self):
+        """Partition the full height into alternating positive obstacles and gaps."""
+        w = self.config.world
+        n = self._rng.randint(w.min_passages, w.max_passages)
+        top, bottom = (self._rng.random() < w.boundary_probability for _ in range(2))
+        blocks = n - 1 + top + bottom
+        spare = w.height - n * w.min_passage_height - blocks * w.min_obstacle_height
+        if spare < 0:
             return ()
+        weights = [self._rng.expovariate(1) for _ in range(n + blocks)]
+        scale = spare / sum(weights)
+        extras = iter(t * scale for t in weights)
+        y = w.min_obstacle_height + next(extras) if top else 0
+        gaps = []
+        for i in range(n):
+            end = y + w.min_passage_height + next(extras)
+            gaps.append(Passage(y, w.height if i == n - 1 and not bottom else end))
+            if i < n - 1:
+                y = end + w.min_obstacle_height + next(extras)
+        return tuple(gaps)
 
-        clearance = (
-            radius + world.apple_obstacle_clearance
+    def _centers(self, gaps):
+        inset = self.config.physics.runner_radius + self.config.world.runner_clearance
+        return tuple(Passage(g.top + inset, g.bottom - inset) for g in gaps)
+
+    def _disjoint(self, gaps, others):
+        # Only the physical radius counts here. Planning margins are traversable.
+        diameter = 2 * self.config.physics.runner_radius
+        return all(
+            min(a.bottom, b.bottom) - max(a.top, b.top) < diameter
+            for a in gaps
+            for b in others
         )
-
-        eligible = [
-            passage
-            for passage in passages
-            if passage.height >= clearance * 2.0
-        ]
-
-        if not eligible:
-            return ()
-
-        count = self._rng.randint(
-            1,
-            min(
-                world.max_apples_per_section,
-                len(eligible),
-            ),
-        )
-
-        selected = self._rng.sample(
-            eligible,
-            k=count,
-        )
-
-        apples: list[Apple] = []
-
-        for index, passage in enumerate(selected):
-            y = self._rng.uniform(
-                passage.top + clearance,
-                passage.bottom - clearance,
-            )
-
-            apples.append(
-                Apple(
-                    entity_id=(
-                        f"apple_{self._section_index}_{index}"
-                    ),
-                    position=Vector2(
-                        section_x + section_width / 2.0,
-                        y,
-                    ),
-                    radius=radius,
-                )
-            )
-
-        return tuple(apples)
 
     def generate_section(self) -> ObstacleSection:
-        """Generate the next world section."""
+        c, rng = self.config, self._rng
+        w, r = c.world, c.physics.runner_radius
+        # Any window contains an adjacent phase 0/1 pair. Their physical gaps
+        # must be disjoint even if the random sampler exhausts its attempts.
+        period = w.stationary_window - 1
+        phase = self._section_index % period
+        fallback = self._fallback(phase)
+        following = self._fallback((phase + 1) % period)
+        next_centers = tuple(g.center for g in following)
+        previous = self._previous
+        if previous is None:
+            sources = c.spawn_groups
+            free = self._next_x - r - c.game.runner_spawn_x
+        else:
+            sources = (tuple(p.center for p in previous.passages),)
+            free = self._next_x - previous.right - 2 * r
+        budget = c.travel_budget(free)
 
-        world = self.config.world
+        def valid(gaps):
+            centers = tuple(g.center for g in gaps)
+            if not centers or not all(
+                waypoints_connected(src, centers, budget) for src in sources
+            ):
+                return False
+            if not waypoints_connected(centers, next_centers, self._fallback_budget):
+                return False
+            if phase == 0:
+                return self._disjoint(gaps, following)
+            if phase == 1:
+                # Restore raw gap bounds before checking physical clearance.
+                inset = r + w.runner_clearance
+                raw = [
+                    Passage(p.top - inset, p.bottom + inset) for p in previous.passages
+                ]
+                return self._disjoint(gaps, raw)
+            return True
 
-        section_x = self._next_x
+        for _ in range(w.generation_attempts):
+            if phase in (0, 1) and rng.random() < 0.5:
+                # Perturb each anchor independently, including the outside walls.
+                ends = []
+                for gap in fallback:
+                    shift = rng.uniform(-1, 1) * self._fallback_budget / 2
+                    top = max(w.min_obstacle_height, gap.top + shift)
+                    bottom = min(
+                        w.height - w.min_obstacle_height,
+                        top
+                        + w.min_passage_height
+                        + rng.uniform(0, self.config.layout_shift / 2),
+                    )
+                    if bottom - top < w.min_passage_height:
+                        break
+                    ends.append(Passage(top, bottom))
+                if len(ends) != len(fallback) or any(
+                    b.top - a.bottom < w.min_obstacle_height
+                    for a, b in itertools.pairwise(ends)
+                ):
+                    continue
+                gaps = tuple(ends)
+            else:
+                gaps = self._random_gaps()
+            if valid(gaps):
+                break
+        else:
+            gaps = fallback
+            if not valid(gaps):
+                raise ValueError("No certified fallback for obstacle section.")
 
-        width = self._rng.uniform(
-            world.obstacle_width_min,
-            world.obstacle_width_max,
-        )
-
-        obstacles = self._generate_obstacles(
-            section_x,
-            width,
-        )
-
-        passages = self._extract_passages(obstacles)
-
-        apples = self._generate_apples(
-            section_x,
-            width,
-            passages,
-        )
-
+        x = self._next_x
+        width = rng.uniform(w.obstacle_width_min, w.obstacle_width_max)
+        obstacles = []
+        start = 0
+        for end, following_start in [(g.top, g.bottom) for g in gaps] + [
+            (w.height, w.height)
+        ]:
+            if end > start:
+                obstacles.append(
+                    Obstacle(
+                        entity_id=f"obstacle_{self._section_index}_{len(obstacles)}",
+                        position=Vector2(x, start),
+                        width=width,
+                        height=end - start,
+                    )
+                )
+            start = following_start
+        passages = self._centers(gaps)
+        apples = ()
+        if rng.random() < w.apple_probability:
+            count = rng.randint(1, min(w.max_apples_per_section, len(passages)))
+            selected = rng.sample(passages, len(passages))
+            if rng.random() < w.apple_detour_probability:
+                # Shuffling first keeps equally costly routes exchangeable.
+                selected.sort(
+                    key=lambda p: min(abs(p.center - y) for y in sources[0]),
+                    reverse=True,
+                )
+            apples = tuple(
+                Apple(
+                    entity_id=f"apple_{self._section_index}_{i}",
+                    position=Vector2(x + width / 2, p.center),
+                    radius=c.physics.apple_radius,
+                )
+                for i, p in enumerate(selected[:count])
+            )
         section = ObstacleSection(
-            index=self._section_index,
-            x=section_x,
-            width=width,
-            obstacles=obstacles,
-            passages=passages,
-            apples=apples,
+            self._section_index, x, width, tuple(obstacles), passages, apples
         )
-
-        spacing = self._rng.uniform(
-            world.section_spacing_min,
-            world.section_spacing_max,
-        )
-
-        self._next_x += spacing
         self._section_index += 1
-
+        self._next_x += rng.uniform(w.section_spacing_min, w.section_spacing_max)
+        self._previous = section
         return section
 
     def generate_until(
@@ -347,9 +237,7 @@ class WorldGenerator:
         """
 
         if not math.isfinite(world_x):
-            raise ValueError(
-                "Generation boundary must be finite."
-            )
+            raise ValueError("Generation boundary must be finite.")
 
         sections: list[ObstacleSection] = []
 

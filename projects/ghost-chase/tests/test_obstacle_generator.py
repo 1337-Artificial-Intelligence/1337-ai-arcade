@@ -113,7 +113,7 @@ class TestWorldGenerator:
 
             for passage in section.passages:
                 assert passage.height >= (
-                    CONFIG.world.min_passage_height - 1e-9
+                    CONFIG.world.min_passage_height - 2*(CONFIG.physics.runner_radius+CONFIG.world.runner_clearance) - 1e-9
                 )
 
                 assert passage.height > (
@@ -137,20 +137,72 @@ class TestWorldGenerator:
             ):
                 assert first.bottom <= second.top
 
-    def test_safe_corridors_remain_open(self) -> None:
-        generator = WorldGenerator(CONFIG, seed=42)
+    def test_fallback_and_stationary_lanes(self):
+        config = replace(CONFIG, world=replace(CONFIG.world, generation_attempts=0))
+        self.check_sequence(config, 42, 500)
 
-        guaranteed = generator.guaranteed_passages
-
-        for _ in range(500):
+    @staticmethod
+    def check_sequence(config, seed, count):
+        generator = WorldGenerator(config, seed=seed)
+        history = []
+        center = config.world.height / 2
+        half = config.game.runner_spawn_vertical_separation / 2
+        sources = [[center], [center - half, center + half]]
+        right = config.game.runner_spawn_x
+        radius = config.physics.runner_radius
+        for _ in range(count):
             section = generator.generate_section()
+            free = section.x - right - radius
+            seconds = free / (
+                config.physics.runner_base_speed * config.physics.max_speed_multiplier
+            )
+            steps = int(seconds * config.game.agent_decision_hz) - 1
+            budget = (
+                steps
+                * config.physics.runner_vertical_speed
+                / config.game.agent_decision_hz
+            )
+            targets = [p.center for p in section.passages]
+            for src in sources:
+                assert all(min(abs(y - t) for t in targets) <= budget for y in src)
+                assert all(min(abs(y - t) for y in src) <= budget for t in targets)
+            sources = [targets]
+            right = section.right + radius
 
-            for corridor in guaranteed:
-                assert any(
-                    passage.top <= corridor.top + 1e-9
-                    and passage.bottom >= corridor.bottom - 1e-9
-                    for passage in section.passages
+            # Derive physical free space from rectangles, including the walls.
+            edges = (
+                [0]
+                + [v for o in section.obstacles for v in (o.top, o.bottom)]
+                + [config.world.height]
+            )
+            intervals = [
+                (a + radius, b - radius)
+                for a, b in zip(edges[::2], edges[1::2])
+                if b - a >= 2 * radius
+            ]
+            assert len(intervals) == len(section.passages) >= 2
+            for (a, b), p in zip(intervals, section.passages):
+                assert p.top == pytest.approx(a + config.world.runner_clearance)
+                assert p.bottom == pytest.approx(b - config.world.runner_clearance)
+                assert b - a + 2 * radius >= config.world.min_passage_height - 1e-9
+            for i, apple in enumerate(section.apples):
+                assert apple.y in targets
+                assert all(
+                    apple.position.distance_to(b.position) > apple.radius + b.radius
+                    for b in section.apples[:i]
                 )
+            history.append(intervals)
+            if len(history) == config.world.stationary_window:
+                common = history[0]
+                for row in history[1:]:
+                    common = [
+                        (max(a, c), min(b, d))
+                        for a, b in common
+                        for c, d in row
+                        if max(a, c) <= min(b, d)
+                    ]
+                assert not common
+                history.pop(0)
 
     def test_apples_do_not_overlap_obstacles(self) -> None:
         generator = WorldGenerator(CONFIG, seed=42)
@@ -337,34 +389,13 @@ class TestWorldGenerator:
     ) -> None:
         config = create_config(difficulty)
 
-        generator = WorldGenerator(
-            config,
-            seed=seed,
-        )
+        self.check_sequence(config, seed, 200)
 
-        for _ in range(200):
-            section = generator.generate_section()
-
-            assert len(section.passages) >= 2
-
-            for passage in section.passages:
-                assert passage.height >= (
-                    config.world.min_passage_height - 1e-9
-                )
-
-            for corridor in generator.guaranteed_passages:
-                assert any(
-                    passage.top <= corridor.top + 1e-9
-                    and passage.bottom >= corridor.bottom - 1e-9
-                    for passage in section.passages
-                )
-
-            for apple in section.apples:
-                assert all(
-                    not circle_overlaps_obstacle(
-                        apple.position,
-                        apple.radius,
-                        obstacle,
-                    )
-                    for obstacle in section.obstacles
-                )
+    def test_layout_variety(self):
+        sections = WorldGenerator(seed=19).generate_until(100_000)
+        obstacles = [o for s in sections for o in s.obstacles]
+        assert any(o.top == 0 for o in obstacles)
+        assert any(o.bottom == CONFIG.world.height for o in obstacles)
+        assert any(0 < o.top < o.bottom < CONFIG.world.height for o in obstacles)
+        assert len({len(s.obstacles) for s in sections}) > 1
+        assert len({s.passages for s in sections}) > 100

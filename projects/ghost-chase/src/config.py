@@ -37,6 +37,15 @@ def _validate_range(
         raise ValueError(f"{name}: minimum cannot exceed maximum.")
 
 
+def waypoints_connected(
+    sources: tuple[float, ...], targets: tuple[float, ...], budget: float
+) -> bool:
+    """Each source can continue and every target has a reachable predecessor."""
+    return all(any(abs(y - t) <= budget for t in targets) for y in sources) and all(
+        any(abs(y - t) <= budget for y in sources) for t in targets
+    )
+
+
 # Difficulty
 class Difficulty(str, Enum):
     EASY = "easy"
@@ -55,7 +64,7 @@ class GameConfig:
     match_duration_seconds: int = 60
     countdown_seconds: int = 3
 
-    initial_ghost_distance: float = 300.0
+    initial_ghost_distance: float = 250.0
 
     ghost_spawn_x: float = 100.0
     runner_spawn_vertical_separation: float = 100.0
@@ -129,7 +138,10 @@ class PhysicsConfig:
     """Movement, collision and speed modifier parameters."""
 
     runner_base_speed: float = 250.0
-    ghost_base_speed: float = 235.0
+    ghost_base_speed: float = 259.0
+
+    recovery_speed_fraction: float = 0.75
+    recovery_release_gap: float = 40.0
 
     runner_vertical_speed: float = 300.0
     ghost_vertical_speed: float = 300.0
@@ -167,6 +179,10 @@ class PhysicsConfig:
             "obstacle_penalty_duration",
         ):
             _positive(name, getattr(self, name))
+
+        if not 0 < self.recovery_speed_fraction < 1:
+            raise ValueError("Recovery fraction must be strictly between zero and one.")
+        _positive("recovery_release_gap", self.recovery_release_gap)
 
         _non_negative(
             "obstacle_collision_cooldown",
@@ -227,7 +243,7 @@ class WorldConfig:
 
     # Horizontal distance between obstacle sections.
     section_spacing_min: float = 260.0
-    section_spacing_max: float = 420.0
+    section_spacing_max: float = 380.0
 
     obstacle_width_min: float = 24.0
     obstacle_width_max: float = 44.0
@@ -251,10 +267,24 @@ class WorldConfig:
     apple_probability: float = 0.65
     max_apples_per_section: int = 2
 
+    stationary_window: int = 6
+    generation_attempts: int = 24
+    boundary_probability: float = 0.65
+    apple_detour_probability: float = 0.25
+    runner_clearance: float = 3.0
+
     apple_obstacle_clearance: float = 12.0
 
     def __post_init__(self) -> None:
         _positive("height", self.height)
+        _positive_int("stationary_window", self.stationary_window)
+        if self.stationary_window < 3:
+            raise ValueError("stationary_window must be at least three.")
+        if type(self.generation_attempts) is not int or self.generation_attempts < 0:
+            raise ValueError("generation_attempts must be a non-negative integer.")
+        _probability("boundary_probability", self.boundary_probability)
+        _probability("apple_detour_probability", self.apple_detour_probability)
+        _positive("runner_clearance", self.runner_clearance)
 
         _validate_range(
             "section_spacing",
@@ -346,7 +376,7 @@ class RewardConfig:
 
     # Ghost rewards
     ghost_time_penalty: float = -0.01
-    ghost_apple_reward: float = 1.0
+    ghost_apple_reward: float = 0.03
     ghost_capture_reward: float = 20.0
     ghost_timeout_penalty: float = -20.0
 
@@ -678,20 +708,96 @@ class Config:
             )
 
         if self.game.initial_ghost_distance <= (
-            self.physics.ghost_capture_radius
-            + self.physics.runner_radius
+            self.physics.ghost_capture_radius + self.physics.runner_radius
         ):
-            raise ValueError(
-                "Ghost starts too close to the runners."
-            )
+            raise ValueError("Ghost starts too close to the runners.")
 
         if self.world.safe_spawn_distance <= (
-            self.game.runner_spawn_x
-            + self.physics.runner_radius
+            self.game.runner_spawn_x + self.physics.runner_radius
+        ):
+            raise ValueError("The safe spawn area must extend beyond the runners.")
+
+        world, physics = self.world, self.physics
+        quantum = physics.runner_vertical_speed / self.game.agent_decision_hz
+        if quantum / 2 > physics.runner_radius + physics.apple_radius:
+            raise ValueError(
+                "Decision steps are too large to guarantee collection at a waypoint."
+            )
+        if (
+            world.min_passage_height
+            < 2 * (physics.runner_radius + world.runner_clearance) + quantum
         ):
             raise ValueError(
-                "The safe spawn area must extend beyond the runners."
+                "Passages need radius, clearance and a decision step of tolerance."
             )
+        if world.min_passage_height < 2 * (
+            physics.apple_radius + world.apple_obstacle_clearance
+        ):
+            raise ValueError("An apple with clearance must fit in a passage.")
+        if (
+            world.section_spacing_min - world.obstacle_width_max
+            < 2 * physics.apple_radius
+        ):
+            raise ValueError("Adjacent sections need apple separation.")
+        cell = world.height / world.min_passages
+        if (
+            cell
+            < world.min_passage_height
+            + self.layout_shift
+            + 2 * world.min_obstacle_height
+        ):
+            raise ValueError(
+                "World height cannot accommodate alternating fallback passages."
+            )
+        if (
+            self.travel_budget(
+                world.section_spacing_min
+                - world.obstacle_width_max
+                - 2 * physics.runner_radius
+            )
+            < self.layout_shift
+        ):
+            raise ValueError(
+                "Section spacing provides insufficient decision time for fallback transitions."
+            )
+        budget = self.travel_budget(
+            world.safe_spawn_distance - self.game.runner_spawn_x - physics.runner_radius
+        )
+        for direction in (-1, 1):
+            targets = self.fallback_centers(direction)
+            if not all(
+                waypoints_connected(group, targets, budget)
+                for group in self.spawn_groups
+            ):
+                raise ValueError("First section is unreachable from runner spawns.")
+
+    @property
+    def spawn_groups(self) -> tuple[tuple[float, ...], ...]:
+        center = self.world.height / 2
+        half = self.game.runner_spawn_vertical_separation / 2
+        return ((center,), (center - half, center + half))
+
+    def fallback_centers(self, direction: int) -> tuple[float, ...]:
+        cell = self.world.height / self.world.min_passages
+        return tuple(
+            (i + 0.5) * cell + direction * self.layout_shift / 2
+            for i in range(self.world.min_passages)
+        )
+
+    @property
+    def layout_shift(self) -> float:
+        # Two fallback layouts have disjoint collision-free center intervals.
+        return self.world.min_passage_height - 2 * self.physics.runner_radius + 4
+
+    def travel_budget(self, clear_distance: float) -> float:
+        """Certified waypoint displacement after reserving a decision for alignment."""
+        hz = self.game.agent_decision_hz
+        fastest = self.physics.runner_base_speed * self.physics.max_speed_multiplier
+        # The policy can start steering once both the old section is clear
+        # and the approaching face is within its observation horizon.
+        visible_distance = self.world.generation_lookahead - self.physics.runner_radius
+        steps = math.floor(min(clear_distance, visible_distance) * hz / fastest) - 1
+        return max(0, steps) * self.physics.runner_vertical_speed / hz
 
 
 # Difficulty presets
@@ -710,17 +816,22 @@ def create_config(
             game=replace(
                 config.game,
                 match_duration_seconds=30,
-                initial_ghost_distance=400.0,
+                initial_ghost_distance=350.0,
             ),
             physics=replace(
                 config.physics,
-                ghost_base_speed=215.0,
+                ghost_base_speed=235.0,
+                apple_boost_duration=1.25,
             ),
             world=replace(
                 config.world,
                 section_spacing_min=340.0,
                 section_spacing_max=500.0,
+                min_passage_height=140,
+                stationary_window=8,
+                boundary_probability=0.45,
                 apple_probability=0.80,
+                apple_detour_probability=0.15,
             ),
         )
 
@@ -734,16 +845,22 @@ def create_config(
             ),
             physics=replace(
                 config.physics,
-                ghost_base_speed=245.0,
+                ghost_base_speed=273.0,
+                apple_boost_duration=1.15,
             ),
             world=replace(
                 config.world,
                 section_spacing_min=220.0,
-                section_spacing_max=320.0,
-                apple_probability=0.45,
+                section_spacing_max=300.0,
+                min_passage_height=80,
+                stationary_window=4,
+                boundary_probability=0.85,
+                apple_probability=0.60,
+                apple_detour_probability=0.40,
             ),
         )
 
     return config
+
 
 DEFAULT_CONFIG = create_config()

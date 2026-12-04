@@ -45,7 +45,7 @@ class TestGameConfig:
         assert GameConfig().countdown_ticks == 180
 
     def test_runner_spawn_position(self) -> None:
-        assert GameConfig().runner_spawn_x == 400.0
+        assert GameConfig().runner_spawn_x == 350.0
 
     @pytest.mark.parametrize(
         ("seconds", "expected"),
@@ -99,10 +99,10 @@ class TestPhysicsConfig:
         config = PhysicsConfig()
 
         assert config.runner_base_speed == 250.0
-        assert config.ghost_base_speed == 235.0
+        assert config.ghost_base_speed == 259.0
         assert (
             config.runner_base_speed
-            > config.ghost_base_speed
+            < config.ghost_base_speed
         )
 
     def test_default_modifiers(self) -> None:

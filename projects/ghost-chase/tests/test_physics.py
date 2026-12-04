@@ -211,7 +211,7 @@ class TestEffectiveSpeed:
             boosted,
             0,
             PHYSICS,
-        ) == pytest.approx(317.25)
+        ) == pytest.approx(PHYSICS.ghost_base_speed * 1.35)
 
     def test_slowed_runner_speed(
         self,

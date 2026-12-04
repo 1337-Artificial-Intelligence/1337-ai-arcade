@@ -99,11 +99,13 @@ def get_effective_speed(
     if not _is_active_entity(entity):
         return 0.0
 
-    return entity.base_speed * get_speed_multiplier(
-        entity,
-        current_tick,
-        physics,
-    )
+    speed = entity.base_speed * get_speed_multiplier(entity, current_tick, physics)
+    if isinstance(entity, Ghost) and entity.recovering:
+        # Even an active boost must leave room for a penalized runner to catch up.
+        cap = physics.runner_base_speed * physics.min_speed_multiplier * physics.recovery_speed_fraction
+        return min(speed, cap)
+    return speed
+
 
 def expire_modifiers(
     entity: EntityT,

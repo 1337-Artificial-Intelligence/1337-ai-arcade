@@ -305,6 +305,7 @@ class Ghost(MovingEntity):
     """Physical state of the ghost pursuing the runners."""
 
     capture_radius: float
+    recovering: bool = False
 
     def __post_init__(self) -> None:
         MovingEntity.__post_init__(self)

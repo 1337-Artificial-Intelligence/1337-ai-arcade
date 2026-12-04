@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     import numpy as np
 
 # Observation layout
-OBSERVATION_VERSION = 1
+OBSERVATION_VERSION = 2
 
 OWN_FEATURES = 9
 
@@ -130,8 +130,8 @@ def _penalty_fraction(
     tick: int,
     config: Config,
 ) -> float:
-    if not isinstance(entity, Runner):
-        return 0.0
+    if isinstance(entity, Ghost):
+        return float(entity.recovering)
 
     return _modifier_fraction(
         entity.penalty,
@@ -211,7 +211,7 @@ def _encode_own_state(
         # 4: Remaining apple boost.
         _boost_fraction(entity, tick, config),
 
-        # 5: Remaining obstacle penalty.
+        # 5: Remaining runner obstacle penalty or ghost recovery flag.
         _penalty_fraction(entity, tick, config),
 
         # 6: Remaining obstacle collision cooldown.
@@ -273,7 +273,7 @@ def _encode_opponent(
         # 5: Remaining apple boost.
         _boost_fraction(opponent, tick, config),
 
-        # 6: Remaining obstacle penalty.
+        # 6: Remaining runner obstacle penalty or ghost recovery flag.
         _penalty_fraction(opponent, tick, config),
 
         # 7: Remaining collision cooldown.

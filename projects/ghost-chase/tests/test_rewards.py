@@ -212,7 +212,7 @@ def test_apple_rewards(initial_state):
 
     assert breakdowns["runner_0"].apples == 2.0
     assert breakdowns["runner_1"].apples == 0.0
-    assert breakdowns["ghost_0"].apples == 1.0
+    assert breakdowns["ghost_0"].apples == CONFIG.rewards.ghost_apple_reward
 
 
 def test_obstacle_penalties(initial_state):

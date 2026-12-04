@@ -903,6 +903,9 @@ class GraphicsEngine:
             and entity.has_active_penalty(tick)
         )
 
+        if isinstance(entity, Ghost) and entity.recovering:
+            return "RECOVERY + BOOST" if boosted else "RECOVERY"
+
         if boosted and slowed:
             return "BOOSTED + SLOWED"
 

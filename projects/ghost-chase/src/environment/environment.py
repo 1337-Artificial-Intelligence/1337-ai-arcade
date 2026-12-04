@@ -77,6 +77,9 @@ class StepEvents:
     captures: tuple[ContactEvent, ...] = ()
 
     expired_modifiers: tuple[ModifierExpired, ...] = ()
+    runners_overtaken: int = 0
+    recovery_started: bool = False
+    recovery_tick_fraction: float = 0.0
 
     @property
     def captured_runner_ids(self) -> tuple[str, ...]:
@@ -627,7 +630,10 @@ class GhostChaseEnvironment:
                 previous.entity_id
             ]
 
+            left, right = previous.left, current.right
             for obstacle in obstacles:
+                if obstacle.left > right or obstacle.right < left:
+                    continue
                 if (
                     obstacle.entity_id
                     in previous.penalized_obstacle_ids
@@ -732,6 +738,9 @@ class GhostChaseEnvironment:
                 current = updated_entities[
                     previous.entity_id
                 ]
+
+                if apple.x - apple.radius > current.right or apple.x + apple.radius < previous.left:
+                    continue
 
                 fraction = apple_contact_time(
                     previous,
@@ -1047,16 +1056,21 @@ class GhostChaseEnvironment:
         # ----------------------------------------------------
 
         runners = tuple(
-            updated_entities[runner.entity_id]
-            for runner in previous_state.runners
+            updated_entities[runner.entity_id] for runner in previous_state.runners
         )
 
         ghost = None
 
         if previous_state.ghost is not None:
-            ghost = updated_entities[
-                previous_state.ghost.entity_id
-            ]
+            ghost = updated_entities[previous_state.ghost.entity_id]
+
+        if ghost is not None and not captures:
+            lead = max(r.x for r in runners if r.alive) - ghost.x
+            recovering = lead < (
+                self.config.physics.recovery_release_gap if ghost.recovering else 0
+            )
+            if recovering != ghost.recovering:
+                ghost = replace(ghost, recovering=recovering)
 
         # ----------------------------------------------------
         # 7. Determine termination.
@@ -1114,6 +1128,20 @@ class GhostChaseEnvironment:
             obstacle_collisions=obstacle_events,
             captures=captures,
             expired_modifiers=expired_modifiers,
+            runners_overtaken=sum(
+                old.alive and previous_state.ghost.x <= old.x and ghost.x > new.x
+                for old, new in zip(previous_state.runners, runners)
+            )
+            if ghost
+            else 0,
+            recovery_started=bool(
+                ghost and ghost.recovering and not previous_state.ghost.recovering
+            ),
+            recovery_tick_fraction=(
+                (1.0 if capture_fraction is None else capture_fraction)
+                if ghost and previous_state.ghost.recovering
+                else 0.0
+            ),
         )
 
         self._state = new_state

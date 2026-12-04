@@ -841,7 +841,7 @@ class TestCaptureResolution:
 
         expected_x = (
             previous.ghost.x
-            + 317.25
+            + CONFIG.physics.ghost_base_speed * CONFIG.physics.apple_speed_multiplier
             * CONFIG.game.delta_time
             * fraction
         )
