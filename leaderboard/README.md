@@ -152,4 +152,4 @@ Club members must always be able to register and manage results
 manually.
 
 The system should remain reusable for future club events,
-competitions, and exhibitions.
+competitions, and exhibitions.git 

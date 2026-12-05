@@ -85,7 +85,7 @@ export function RankingTable({ players, totalPlayers, maxPoints, changedIds, emp
       </Table>
       <div className="table-footer">
         <span>{players.length} of {totalPlayers} players</span>
-        <span><RefreshCw size={13} strokeWidth={1.5} /> Refresh page for latest scores</span>
+        <span><RefreshCw size={13} strokeWidth={1.5} /> Refreshes every 5s</span>
       </div>
     </Card>
   );
