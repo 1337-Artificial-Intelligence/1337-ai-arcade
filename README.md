@@ -148,7 +148,7 @@ If you have a new project idea you'd like to implement, add it to the table belo
 | Human or AI | — | — | Planned |
 | AI Fruit Ninja | — | — | Planned |
 | Arcade Launcher | khalil sohail | ksohail- | Planned |
-| Leaderboard | ayoub soudani | asoudani | In Progress |
+| Leaderboard | ayoub soudani | asoudani | Testing |
 | Rock, Paper, Scissors | Youssef Ennajar | yousenna | Planned |
 
 ### Project Status
