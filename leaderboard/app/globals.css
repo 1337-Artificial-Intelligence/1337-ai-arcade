@@ -1814,3 +1814,15 @@ progress.score-track.leading-bar::-moz-progress-bar {
   background: var(--primary);
   opacity: 1;
 }
+
+.club-logo {
+  width: auto;
+  height: 36px;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .club-logo {
+    height: 28px;
+  }
+}

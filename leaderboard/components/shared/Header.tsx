@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 
 interface HeaderProps {
   admin?: boolean;
@@ -16,8 +17,13 @@ export function Header({ admin = false, action }: HeaderProps) {
     <header className="topbar">
       <div className="top-inner">
         <Link className="brand" href="/">
-          <span className="brandmark" aria-hidden="true">AI</span>
-          <span><b>1337 AI</b><small>Arcade</small></span>
+          <Image 
+              src="/darkModeLogo.svg"
+               alt="1337 AI"
+               width={128}
+               height={40}
+               className="club-logo"
+          />
         </Link>
         <nav aria-label="Main navigation">
           <Link className={leaderboardClass} href="/">Leaderboard</Link>
