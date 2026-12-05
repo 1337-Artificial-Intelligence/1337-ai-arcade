@@ -1,3 +1,28 @@
+# 1337 AI Arcade — Leaderboard
+
+Responsive arcade layout using the club-inspired dark and magenta palette, shadcn/ui primitives, a top-three podium, competition statistics, relative score bars and individual participant profiles. Protected administration and persistent scoring from the previous milestone remain unchanged.
+
+## Run locally
+
+Requires Node.js 22.13+.
+
+```sh
+npm ci
+cp .env.example .env.local
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
+
+Set `SESSION_SECRET` to the generated value and configure `ADMIN_ACCOUNTS` with a password of at least 12 characters. Keep `.env.local` private. SQLite creates its database automatically.
+
+```sh
+npm run dev
+```
+
+Public: http://localhost:3000 · Admin: http://localhost:3000/admin
+
+Optional demo data: `npm run seed` on an empty database. Backend tests: `npm test`.
+
+Click a player to open their individual challenge results. Public leaderboard updates still require a page refresh.
 # Arcade Leaderboard
 
 A centralized scoring and ranking platform for 1337 AI Arcade,
