@@ -91,6 +91,8 @@ def setup_capture(
     ghost = replace(
         state.ghost,
         position=Vector2(100.0, 360.0),
+        # Already cruising under boost as this contact-order fixture begins.
+        velocity=Vector2(state.ghost.base_speed * 1.35, 0.0),
         boost=SpeedModifier(
             1.35,
             tick + 100,

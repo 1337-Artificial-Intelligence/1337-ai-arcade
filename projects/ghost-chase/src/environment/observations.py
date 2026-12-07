@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .physics import clamp, get_effective_speed
+from .physics import PursuitPlan, clamp, get_effective_speed, plan_pursuit
 from src.config import Config, DEFAULT_CONFIG
 from .environment import EntityObservation
 from .entities import (
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     import numpy as np
 
 # Observation layout
-OBSERVATION_VERSION = 2
+OBSERVATION_VERSION = 3
 
 OWN_FEATURES = 9
 
@@ -85,6 +85,7 @@ def _horizontal_speed_scale(config: Config) -> float:
     return max(
         config.physics.runner_base_speed,
         config.physics.ghost_base_speed,
+        config.physics.ghost_reverse_speed,
     ) * config.physics.max_speed_multiplier
 
 
@@ -131,7 +132,7 @@ def _penalty_fraction(
     config: Config,
 ) -> float:
     if isinstance(entity, Ghost):
-        return float(entity.recovering)
+        return 0.0
 
     return _modifier_fraction(
         entity.penalty,
@@ -167,21 +168,22 @@ def _cooldown_fraction(
 def _encode_own_state(
     observation: EntityObservation,
     config: Config,
+    plan: PursuitPlan | None,
 ) -> list[float]:
     entity = observation.entity
     tick = observation.tick
 
-    alive = (
-        entity.alive
-        if isinstance(entity, Runner)
-        else True
-    )
-
-    speed = get_effective_speed(
-        entity,
-        tick,
-        config.physics,
-    )
+    scale = _horizontal_speed_scale(config)
+    next_vx = get_effective_speed(entity, tick, config.physics)
+    modifier = _penalty_fraction(entity, tick, config)
+    if isinstance(entity, Ghost):
+        status = 0.0
+        if plan:
+            next_vx = plan.next_vx
+            modifier = _signed(plan.desired_vx, scale)
+            status = _unsigned(plan.reverse_room, config.world.generation_lookahead)
+    else:
+        status = float(entity.alive)
 
     return [
         # 0: Normalized vertical position.
@@ -191,16 +193,10 @@ def _encode_own_state(
         ),
 
         # 1: Effective horizontal speed for the next tick.
-        _unsigned(
-            speed,
-            _horizontal_speed_scale(config),
-        ),
+        _signed(next_vx, scale),
 
         # 2: Actual horizontal velocity from the previous tick.
-        _signed(
-            entity.velocity.x,
-            _horizontal_speed_scale(config),
-        ),
+        _signed(entity.velocity.x, scale),
 
         # 3: Actual vertical velocity.
         _signed(
@@ -211,10 +207,10 @@ def _encode_own_state(
         # 4: Remaining apple boost.
         _boost_fraction(entity, tick, config),
 
-        # 5: Remaining runner obstacle penalty or ghost recovery flag.
-        _penalty_fraction(entity, tick, config),
+        # 5: Runner penalty duration or ghost requested signed velocity.
+        modifier,
 
-        # 6: Remaining obstacle collision cooldown.
+        # 6: Runner cooldown. The encoder sets this to the selected slot for a ghost.
         _cooldown_fraction(entity, tick, config),
 
         # 7: Remaining match duration.
@@ -223,8 +219,8 @@ def _encode_own_state(
             config.game.match_duration_seconds,
         ),
 
-        # 8: Alive flag.
-        float(alive),
+        # 8: Runner alive flag or available ghost reverse distance.
+        status,
     ]
 
 
@@ -234,9 +230,17 @@ def _encode_opponent(
     opponent: MovingEntity | None,
     tick: int,
     config: Config,
+    plan: PursuitPlan | None,
 ) -> list[float]:
     if opponent is None:
         return [0.0] * OPPONENT_FEATURES
+
+    modifier = _penalty_fraction(opponent, tick, config)
+    target_or_cooldown = _cooldown_fraction(opponent, tick, config)
+    if isinstance(opponent, Ghost) and plan:
+        modifier = _signed(plan.desired_vx, _horizontal_speed_scale(config))
+        if plan.target_id is not None:
+            target_or_cooldown = 1.0 if plan.target_id == observer.entity_id else -1.0
 
     return [
         # 0: Presence flag.
@@ -254,8 +258,8 @@ def _encode_opponent(
             config.world.height,
         ),
 
-        # 3: Effective horizontal speed.
-        _unsigned(
+        # 3: Current signed horizontal velocity, including active runner modifiers.
+        _signed(
             get_effective_speed(
                 opponent,
                 tick,
@@ -273,18 +277,19 @@ def _encode_opponent(
         # 5: Remaining apple boost.
         _boost_fraction(opponent, tick, config),
 
-        # 6: Remaining runner obstacle penalty or ghost recovery flag.
-        _penalty_fraction(opponent, tick, config),
+        # 6: Runner penalty duration or ghost requested signed velocity.
+        modifier,
 
-        # 7: Remaining collision cooldown.
-        _cooldown_fraction(opponent, tick, config),
+        # 7: Runner cooldown or whether the ghost targets self (+1), other (-1), neither (0).
+        target_or_cooldown,
     ]
 
 
 def _encode_opponents(
     observation: EntityObservation,
     config: Config,
-) -> list[float]:
+    plan: PursuitPlan | None,
+) -> tuple[list[float], float]:
     observer = observation.entity
 
     slots: list[MovingEntity | None]
@@ -302,7 +307,9 @@ def _encode_opponents(
                     runner,
                     observation.tick,
                     config,
+                    plan,
                 ),
+                runner,
             )
             for runner in observation.other_runners
             if runner.alive
@@ -317,7 +324,7 @@ def _encode_opponents(
 
         encoded = [
             features
-            for _, features in candidates[:MAX_OPPONENTS]
+            for _, features, _ in candidates[:MAX_OPPONENTS]
         ]
 
         while len(encoded) < MAX_OPPONENTS:
@@ -325,11 +332,16 @@ def _encode_opponents(
                 [0.0] * OPPONENT_FEATURES
             )
 
+        target_slot = next(
+            (1.0 if i == 0 else -1.0 for i, (_, _, runner) in enumerate(candidates)
+             if plan and runner.entity_id == plan.target_id),
+            0.0,
+        )
         return [
             value
             for features in encoded
             for value in features
-        ]
+        ], target_slot
 
     else:
         other_runner = next(
@@ -356,8 +368,9 @@ def _encode_opponents(
             opponent,
             observation.tick,
             config,
+            plan,
         )
-    ]
+    ], 0.0
 
 
 # Obstacle features
@@ -455,7 +468,7 @@ def _encode_apples(
         for apple in observation.apples
         if (
             not apple.consumed
-            and apple.x + apple.radius >= entity.left
+            and apple.x + apple.radius >= (entity.x - lookahead if isinstance(entity, Ghost) else entity.left)
             and apple.x - apple.radius
             <= entity.x + lookahead
         )
@@ -463,8 +476,8 @@ def _encode_apples(
 
     nearby.sort(
         key=lambda apple: (
-            apple.x,
-            apple.y,
+            abs(apple.x - entity.x) if isinstance(entity, Ghost) else apple.x,
+            apple.x, apple.y,
         )
     )
 
@@ -504,6 +517,8 @@ def _encode_apples(
 def encode_observation(
     observation: EntityObservation,
     config: Config = DEFAULT_CONFIG,
+    *,
+    pursuit: PursuitPlan | None = None,
 ) -> np.ndarray:
     """
     Convert a structured observation into a fixed-size array.
@@ -516,9 +531,20 @@ def encode_observation(
 
     import numpy as np
 
+    entity = observation.entity
+    ghost = entity if isinstance(entity, Ghost) else observation.ghost
+    runners = observation.other_runners
+    if isinstance(entity, Runner) and entity.alive:
+        runners = (*runners, entity)
+    if pursuit is None and ghost and runners:
+        pursuit = plan_pursuit(ghost, runners, observation.tick, config)
+    own = _encode_own_state(observation, config, pursuit)
+    opponents, target_slot = _encode_opponents(observation, config, pursuit)
+    if isinstance(entity, Ghost):
+        own[6] = target_slot
     features = [
-        *_encode_own_state(observation, config),
-        *_encode_opponents(observation, config),
+        *own,
+        *opponents,
         *_encode_obstacles(observation, config),
         *_encode_apples(observation, config),
     ]

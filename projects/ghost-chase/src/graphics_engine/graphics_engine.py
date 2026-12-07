@@ -6,6 +6,7 @@ import math
 
 from dataclasses import dataclass
 
+from src.environment.physics import plan_pursuit
 from src.config import Config, DEFAULT_CONFIG
 
 from src.environment import (
@@ -892,6 +893,7 @@ class GraphicsEngine:
         self,
         entity: MovingEntity,
         tick: int,
+        pursuit_mode: str = "",
     ) -> str:
         if isinstance(entity, Runner) and not entity.alive:
             return "CAPTURED"
@@ -903,8 +905,8 @@ class GraphicsEngine:
             and entity.has_active_penalty(tick)
         )
 
-        if isinstance(entity, Ghost) and entity.recovering:
-            return "RECOVERY + BOOST" if boosted else "RECOVERY"
+        if isinstance(entity, Ghost) and pursuit_mode:
+            return pursuit_mode + (" + BOOST" if boosted else "")
 
         if boosted and slowed:
             return "BOOSTED + SLOWED"
@@ -988,6 +990,8 @@ class GraphicsEngine:
             status = self._entity_status(
                 entity,
                 state.tick,
+                plan_pursuit(entity, state.active_runners, state.tick, self.config).mode
+                if isinstance(entity, Ghost) and not state.is_finished else "",
             )
 
             self._text(
@@ -998,7 +1002,7 @@ class GraphicsEngine:
             )
 
             self._text(
-                f"{speed:.0f} u/s",
+                f"{speed:+.0f} u/s",
                 (left + 10, rect.centery + 7),
                 color=color,
                 font="medium",

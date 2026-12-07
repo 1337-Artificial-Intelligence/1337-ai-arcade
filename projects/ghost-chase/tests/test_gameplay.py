@@ -896,6 +896,31 @@ class TestRendering:
 
         assert bottom == graphics.play_height
 
+    def test_reverse_hud_trail_and_offscreen_indicators(self, graphics, monkeypatch):
+        state = MatchSession(CONFIG, GameMode.SOLO, seed=42).state
+        ghost = replace(state.ghost, position=Vector2(580, 400), velocity=Vector2(-120, 0))
+        state = replace(state, ghost=ghost)
+        labels = []
+        monkeypatch.setattr(graphics, "_text", lambda label, *args, **kwargs: labels.append(label))
+        graphics._draw_footer(state, "runner_0")
+        assert "-120 u/s" in labels
+        assert "REVERSE" in labels
+
+        circles = []
+        monkeypatch.setattr(graphics.pg.draw, "circle",
+                            lambda surface, color, center, *args: circles.append(center))
+        graphics._draw_entity(graphics.canvas, ghost, state, "runner_0")
+        x, _ = graphics.world_to_screen(ghost.x, ghost.y)
+        assert all(trail_x > x for trail_x, _ in circles[:4])
+        assert len(circles) >= 4
+        tips = []
+        monkeypatch.setattr(graphics.pg.draw, "polygon",
+                            lambda surface, color, points: tips.append(points[0][0]))
+        for offscreen_x in (-100, 10000):
+            offscreen = replace(ghost, position=Vector2(offscreen_x, ghost.y))
+            graphics._draw_entity(graphics.canvas, offscreen, state, "runner_0")
+        assert tips == [5, graphics.width - 5]
+
     def test_rendering_does_not_modify_simulation(
         self,
         graphics,

@@ -14,7 +14,6 @@ from src.environment import (
     Vector2,
     get_effective_speed,
 )
-from src.environment.observations import OBSERVATION_VERSION, encode_observation
 from src.game_modes.controllers import ScriptedGhostController, ScriptedRunnerController
 
 
@@ -27,79 +26,57 @@ def test_boosted_recovery_and_hysteresis(count):
     env = GhostChaseEnvironment(runner_count=count)
     state = env.reset(31)
     runners = tuple(
-        replace(r, position=Vector2(350 - i * 3, 50), penalty=SpeedModifier(0.6, 200))
+        replace(r, position=Vector2(350 - i * 30, 50), penalty=SpeedModifier(0.6, 200))
         for i, r in enumerate(state.runners)
     )
-    ghost = replace(
-        state.ghost, position=Vector2(349, 600), boost=SpeedModifier(1.35, 200)
-    )
+    ghost = replace(state.ghost, position=Vector2(600, 600), boost=SpeedModifier(1.35, 200))
     env._state = replace(state, runners=runners, ghost=ghost)
-    state, event = step(env)
-    assert event.recovery_started and event.runners_overtaken == 1
-    assert state.ghost.recovering
     physics = env.config.physics
-    speed = get_effective_speed(state.ghost, state.tick, physics)
-    assert 0 < speed < get_effective_speed(state.runners[0], state.tick, physics)
-    scale = (
-        max(physics.runner_base_speed, physics.ghost_base_speed)
-        * physics.max_speed_multiplier
-    )
-    own = encode_observation(env.get_observation("ghost_0"))
-    runner_view = encode_observation(env.get_observation("runner_0"))
-    assert OBSERVATION_VERSION == 2
-    assert own[1] * scale == pytest.approx(speed)
-    assert own[2] * scale == pytest.approx(state.ghost.velocity.x)
-    assert own[5] == runner_view[9 + 6] == 1
-    assert runner_view[9 + 3] * scale == pytest.approx(speed)
-    for _ in range(80):
-        old_x = state.ghost.x
+    velocities, positions = [], []
+    for _ in range(120):
+        previous = env.state.ghost
         state, event = step(env)
-        assert not event.recovery_started and event.recovery_tick_fraction == 1
-        assert state.ghost.x - old_x == pytest.approx(
-            speed / env.config.game.simulation_hz
-        )
-        lead = max(r.x for r in state.runners) - state.ghost.x
-        if lead >= physics.recovery_release_gap:
-            assert not state.ghost.recovering
-            assert (
-                get_effective_speed(state.ghost, state.tick, physics)
-                == physics.ghost_base_speed * 1.35
-            )
-            break
-        assert state.ghost.recovering
-    else:
-        pytest.fail("Recovery never released the brake")
+        speed = get_effective_speed(state.ghost, state.tick, physics)
+        velocities.append(speed)
+        positions.append(state.ghost.x - previous.x)
+        assert positions[-1] == pytest.approx(speed * env.config.game.delta_time)
+        assert abs(speed - previous.velocity.x) <= physics.ghost_braking / 60 + 1e-7
+    assert min(velocities) == pytest.approx(-physics.ghost_reverse_speed * 1.35)
+    assert velocities[-1] > 0
+    assert state.ghost.has_active_boost(state.tick)
+    assert state.ghost.target_id in state.runner_ids
+    assert sum(a * b < 0 for a, b in zip(velocities, velocities[1:])) <= 2
 
 
-def test_passing_one_runner_continues_pursuit():
+def test_passing_one_runner_can_continue_pursuit_of_front_runner():
     env = GhostChaseEnvironment()
     state = env.reset(7)
     first, second = state.runners
     env._state = replace(
         state,
         runners=(
-            replace(first, position=Vector2(350, 50)),
-            replace(second, position=Vector2(410, 50)),
+            replace(first, position=Vector2(350, 50), penalty=SpeedModifier(.6, 200)),
+            replace(second, position=Vector2(390, 490)),
         ),
-        ghost=replace(
-            state.ghost, position=Vector2(349, 600), boost=SpeedModifier(1.35, 20)
-        ),
+        ghost=replace(state.ghost, position=Vector2(349, 600), boost=SpeedModifier(1.35, 100)),
     )
     state, event = step(env)
-    assert event.runners_overtaken == 1
-    assert not state.ghost.recovering
+    assert tuple(c.object_id for c in event.overtakes) == (first.entity_id,)
+    assert state.ghost.target_id == second.entity_id
+    assert event.ghost_vx > 0
 
 
 def test_capture_during_recovery_uses_swept_fraction():
     env = GhostChaseEnvironment(runner_count=1)
     state = env.reset(1)
     env._state = replace(
-        state, ghost=replace(state.ghost, position=Vector2(385, 360), recovering=True)
+        state, ghost=replace(state.ghost, position=Vector2(385, 360), velocity=Vector2(-100, 0))
     )
     state, event = step(env)
     assert state.result.captured_runner_ids == ("runner_0",)
     assert 0 < event.capture_fraction < 1
-    assert event.recovery_tick_fraction == event.capture_fraction
+    assert event.ghost_vx < 0
+    assert state.ghost.x == pytest.approx(385 + event.ghost_vx / 60 * event.capture_fraction)
 
 
 @pytest.mark.parametrize("difficulty", list(Difficulty))
@@ -258,7 +235,7 @@ def test_distance_shaping_through_recovery_is_reversible():
     env = GhostChaseEnvironment(runner_count=1)
     state = env.reset(19)
     env._state = start = replace(
-        state, ghost=replace(state.ghost, position=Vector2(390, 270), recovering=True)
+        state, ghost=replace(state.ghost, position=Vector2(390, 270), velocity=Vector2(-90, 0))
     )
     end, _ = step(env)
     assert ghost_distance_reward(start, end) > 0

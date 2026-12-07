@@ -140,8 +140,11 @@ class PhysicsConfig:
     runner_base_speed: float = 250.0
     ghost_base_speed: float = 259.0
 
-    recovery_speed_fraction: float = 0.75
-    recovery_release_gap: float = 40.0
+    ghost_reverse_speed: float = 120.0
+    ghost_acceleration: float = 400.0
+    ghost_braking: float = 600.0
+    pursuit_response_seconds: float = 0.24
+    pursuit_switch_margin_seconds: float = 0.30
 
     runner_vertical_speed: float = 300.0
     ghost_vertical_speed: float = 300.0
@@ -171,6 +174,10 @@ class PhysicsConfig:
             "ghost_base_speed",
             "runner_vertical_speed",
             "ghost_vertical_speed",
+            "ghost_reverse_speed",
+            "ghost_acceleration",
+            "ghost_braking",
+            "pursuit_response_seconds",
             "runner_radius",
             "ghost_radius",
             "apple_radius",
@@ -180,9 +187,7 @@ class PhysicsConfig:
         ):
             _positive(name, getattr(self, name))
 
-        if not 0 < self.recovery_speed_fraction < 1:
-            raise ValueError("Recovery fraction must be strictly between zero and one.")
-        _positive("recovery_release_gap", self.recovery_release_gap)
+        _non_negative("pursuit_switch_margin_seconds", self.pursuit_switch_margin_seconds)
 
         _non_negative(
             "obstacle_collision_cooldown",

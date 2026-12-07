@@ -3,13 +3,14 @@
 import argparse
 import json
 import random
+from dataclasses import replace
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean, median
 from time import perf_counter
 
 from src.config import Difficulty, create_config
-from src.environment import Action, GhostChaseEnvironment
+from src.environment import Action, Apple, GhostChaseEnvironment, SpeedModifier, Vector2
 from src.environment.multi_agent_wrapper import GhostChaseParallelEnv
 from src.game_modes.controllers import ScriptedGhostController, ScriptedRunnerController
 
@@ -21,7 +22,59 @@ SUITE = [(p, "scripted", 1) for p in POLICIES] + [
 ]
 
 
-def evaluate(difficulty, runner, ghost, runners, episodes, seed):
+class PursuitMetrics:
+    """Pool tick fractions. Pair each crossing with the same runner's return or capture."""
+
+    def __init__(self, hz):
+        self.hz = hz
+        self.totals = Counter()
+        self.reset_episode()
+
+    def reset_episode(self):
+        self.pending = {}
+        self.last_sign = 0
+        self.reversed = False
+
+    def record(self, event):
+        end = 1.0 if event.capture_fraction is None else event.capture_fraction
+        sign = (event.ghost_vx > 0) - (event.ghost_vx < 0)
+        if end > 0:
+            direction = {0: "stationary", 1: "forward", -1: "backward"}[sign]
+            self.totals[direction] += end / self.hz
+            if sign:
+                self.totals["changes"] += self.last_sign == -sign
+                self.last_sign = sign
+            self.reversed |= sign < 0
+
+        for contact in event.overtakes:
+            self.pending[contact.object_id] = event.tick - 1 + contact.fraction
+            self.totals["overshoots"] += 1
+        for contact in (*event.runners_passing_ghost, *event.captures):
+            start = self.pending.pop(contact.object_id, None)
+            if start is not None:
+                self.totals["recoveries"] += 1
+                self.totals["latency"] += (event.tick - 1 + contact.fraction - start) / self.hz
+        if event.captures and self.reversed:
+            self.totals["capture_after_reverse"] += 1
+
+    def report(self):
+        t = self.totals
+        minutes = (t["forward"] + t["backward"] + t["stationary"]) / 60
+        return {
+            "forward_seconds": t["forward"],
+            "backward_seconds": t["backward"],
+            "stationary_seconds": t["stationary"],
+            "direction_changes": t["changes"],
+            "overshoots": t["overshoots"],
+            "overshoots_per_minute": t["overshoots"] / minutes if minutes else 0.0,
+            "recoveries": t["recoveries"],
+            "recovery_rate": t["recoveries"] / t["overshoots"] if t["overshoots"] else None,
+            "mean_recovery_seconds": t["latency"] / t["recoveries"] if t["recoveries"] else None,
+            "captures_after_reversing": t["capture_after_reverse"],
+        }
+
+
+def evaluate(difficulty, runner, ghost, runners, episodes, seed, *, swap_slots=False):
     config = create_config(difficulty)
     env = GhostChaseParallelEnv(config, runner_count=runners)
     controllers = (ScriptedRunnerController(config), ScriptedGhostController(config))
@@ -31,12 +84,23 @@ def evaluate(difficulty, runner, ghost, runners, episodes, seed):
         Counter(),
         Counter(),
     )
+    pursuit = PursuitMetrics(config.game.simulation_hz)
     durations = []
     minimum = float("inf")
     start = perf_counter()
     for episode in range(episodes):
         env.reset(seed=seed + episode)
+        pursuit.reset_episode()
         streams = {a: random.Random(f"{seed + episode}/{a}") for a in env.agents}
+        if swap_slots:
+            # Exchange spawn position and policy stream as a pair. Preserve the
+            # seed, terrain, apple tie RNG, agent IDs and action dispatch order.
+            state = env.simulation.state
+            a, b = state.runners
+            env.simulation._state = replace(state, runners=(
+                replace(a, position=b.position), replace(b, position=a.position),
+            ))
+            streams[a.entity_id], streams[b.entity_id] = streams[b.entity_id], streams[a.entity_id]
         while env.agents:
             previous = env.simulation.state
             actions = {}
@@ -78,16 +142,8 @@ def evaluate(difficulty, runner, ghost, runners, episodes, seed):
             ]
             totals["distance"] += mean(distances) * ticks
             minimum = min(minimum, *distances)
-            if hasattr(env.last_events[0], "runners_overtaken"):
-                for event in env.last_events:
-                    totals["overshoots"] += event.runners_overtaken
-                    totals["recoveries"] += event.recovery_started
-                    totals["recovery_ticks"] += event.recovery_tick_fraction
-            else:
-                # M07 snapshots support decision-boundary measurements only.
-                was_ahead = all(previous.ghost.x > r.x for r in previous.runners)
-                now_ahead = all(state.ghost.x > r.x for r in state.runners)
-                totals["overshoots"] += now_ahead and not was_ahead
+            for event in env.last_events:
+                pursuit.record(event)
         durations.append(state.elapsed_seconds)
         captures.update(state.result.captured_runner_ids)
         totals["captures"] += bool(state.result.captured_runner_ids)
@@ -100,6 +156,7 @@ def evaluate(difficulty, runner, ghost, runners, episodes, seed):
         "runners": runners,
         "episodes": episodes,
         "seed": seed,
+        "slots_swapped": swap_slots,
         "capture": totals["captures"] / episodes,
         "timeout": 1 - totals["captures"] / episodes,
         "survival_mean": mean(durations),
@@ -115,15 +172,63 @@ def evaluate(difficulty, runner, ghost, runners, episodes, seed):
         "speed": {k: v / seconds for k, v in speeds.items()},
         "distance_mean": totals["distance"] / totals["ticks"],
         "distance_min": minimum,
-        "overshoots": totals["overshoots"],
-        "recoveries": totals["recoveries"],
-        "recovery_seconds": totals["recovery_ticks"] / config.game.simulation_hz,
+        **pursuit.report(),
         "reward": {
             a: {k: v / episodes for k, v in c.items()} for a, c in rewards.items()
         },
         "ticks_per_second": totals["ticks"] / elapsed,
         "decisions_per_second": totals["decisions"] / elapsed,
     }
+
+
+def controlled(difficulty, seed):
+    """Exercise shallow, deep and competitive overshoots at ordinary decision cadence."""
+    config = create_config(difficulty)
+    rows = []
+    game, physics = config.game, config.physics
+    for scenario in ("live_overtake", "deep_overshoot", "competitive_miss"):
+        paired = scenario == "competitive_miss"
+        lead = 200.0 if scenario == "deep_overshoot" else -1.0
+        sim = GhostChaseEnvironment(config, runner_count=2 if paired else 1)
+        state = sim.reset(seed=seed)
+        runner = replace(
+            state.runners[0], position=Vector2(350, 150),
+            penalty=SpeedModifier(physics.obstacle_speed_multiplier, game.seconds_to_ticks(1.5)),
+        )
+        ghost = replace(
+            state.ghost, position=Vector2(runner.x + lead, 360 if paired else 510),
+            velocity=Vector2(state.ghost.base_speed * physics.apple_speed_multiplier, 0),
+            boost=SpeedModifier(physics.apple_speed_multiplier, game.seconds_to_ticks(1)),
+        )
+        runners, apples = (runner,), ()
+        if paired:
+            leader = replace(state.runners[1], position=Vector2(378, 300))
+            runners = (runner, leader)
+            apples = (Apple(entity_id="drill_apple", position=Vector2(648, 300),
+                            radius=physics.apple_radius),)
+        sim._state = replace(state, runners=runners, ghost=ghost, obstacles=(), apples=apples)
+        controller = ScriptedGhostController(config)
+        metrics = PursuitMetrics(game.simulation_hz)
+        actions = {r.entity_id: Action.STAY for r in runners}
+        # Deliberately miss the first vertical interception in the paired drill.
+        delay = game.seconds_to_ticks(4 / 3) if paired else 0
+        while not sim.is_terminated():
+            if sim.state.tick % game.ticks_per_decision == 0:
+                actions[ghost.entity_id] = (
+                    controller.select_action(sim.get_observation(ghost.entity_id))
+                    if sim.state.tick >= delay else Action.STAY
+                )
+            state, event = sim.step(actions)
+            metrics.record(event)
+            if state.tick >= config.game.seconds_to_ticks(5):
+                break
+        captured = bool(state.result and runner.entity_id in state.result.captured_runner_ids)
+        fraction = 1.0 if event.capture_fraction is None else event.capture_fraction
+        elapsed = (state.tick - 1 + fraction) / state.simulation_hz
+        rows.append({"scenario": scenario, "difficulty": difficulty, "seed": seed,
+                     "initial_ghost_lead": lead, "captured": captured, "elapsed_seconds": elapsed,
+                     **metrics.report()})
+    return rows
 
 
 def throughput(difficulty, runners, episodes, seed):
@@ -181,6 +286,7 @@ def main():
     parser.add_argument("--difficulty", choices=["all", *Difficulty], default="normal")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--suite", action="store_true")
+    mode.add_argument("--controlled", action="store_true", help="run forced overshoot scenarios")
     mode.add_argument(
         "--throughput",
         action="store_true",
@@ -189,12 +295,19 @@ def main():
     parser.add_argument("--runner", choices=POLICIES, default="scripted")
     parser.add_argument("--ghost", choices=POLICIES, default="scripted")
     parser.add_argument("--runners", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--swap-slots", action="store_true",
+                        help="exchange paired runners’ spawns and policy RNG streams")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.episodes < 1:
         parser.error("--episodes must be positive")
+    if args.swap_slots and (args.runners != 2 or args.suite or args.throughput or args.controlled):
+        parser.error("--swap-slots requires a single matchup with --runners 2")
     difficulties = list(Difficulty) if args.difficulty == "all" else [args.difficulty]
-    if args.throughput:
+    if args.controlled:
+        rows = [row for d in difficulties for i in range(args.episodes)
+                for row in controlled(d, args.seed + i)]
+    elif args.throughput:
         rows = [
             row
             for d in difficulties
@@ -203,7 +316,7 @@ def main():
     else:
         matchups = SUITE if args.suite else [(args.runner, args.ghost, args.runners)]
         rows = [
-            evaluate(d, r, g, n, args.episodes, args.seed)
+            evaluate(d, r, g, n, args.episodes, args.seed, swap_slots=args.swap_slots)
             for d in difficulties
             for r, g, n in matchups
         ]

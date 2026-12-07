@@ -18,8 +18,9 @@ The game takes place in a horizontally scrolling environment
 containing obstacles, multiple passages, and collectible
 speed boosts.
 
-All characters automatically move forward. Their vertical
-movement is controlled by either a human or an AI policy.
+Both runners advance automatically. The ghost controls its own horizontal
+velocity and can reverse to intercept a runner. The keyboard or policy
+controls vertical movement for the full match.
 
 ## Graphical Gameplay
 
@@ -86,7 +87,7 @@ movement speed.
 
 | Mechanic | Runner | Ghost |
 |---|---|---|
-| Automatic forward movement | Yes | Yes |
+| Automatic horizontal movement | Forward | Forward, matching, braking or reverse |
 | Vertical movement | Controlled | Controlled |
 | Obstacle collision | Speed penalty | Ignored |
 | Apple collection | Speed boost | Speed boost |
@@ -107,7 +108,19 @@ Each window contains an adjacent pair with disjoint *physical* collision-free ce
 
 ### Pursuit and difficulty
 
-When the ghost passes the leading active runner, it brakes for the next tick. The recovery cap is 65.625 units/s across the presets, below a penalized runner’s 150 units/s. The ghost resumes pursuit when a runner leads by 40 units. Apple timers continue under braking and any remaining boost takes effect on release. The HUD displays the effective speed and recovery status.
+At each physics tick, the ghost estimates when it could reach each active runner's horizontal capture range. The estimate includes current signed velocity, time to brake and accelerate, both entities' boosts, the runner's penalty and their known expiration ticks. It also estimates the time to reach the runner vertically, projecting up to 0.45 seconds of observed vertical motion within the walls. The slower of the two axes determines the estimated interception time. The ghost keeps its previous target if its estimate is within 0.30 seconds of the best candidate. Ties use physical features. Two indistinguishable runners share an intercept until their trajectories diverge.
+
+The ghost requests the target's effective velocity plus a correction for signed horizontal separation. Stopping distance limits the correction far away. Near alignment it decreases in proportion to the gap, allowing the ghost to match a runner while steering vertically. A small overshoot can resolve by braking alone. A runner well behind can draw the ghost into reverse and then back into forward pursuit. The scripted controller steers toward that runner, accounts for passages the runner is about to enter, and considers forward apples when it has steering time to spare.
+
+| Shared pursuit setting | Value |
+|---|---:|
+| Maximum requested reverse speed, ordinary / boosted | 120 / 162 units/s |
+| Horizontal acceleration / braking | 400 / 600 units/s² |
+| Position response time | 0.24 s |
+| Target-switch margin | 0.30 s |
+| World cleanup distance | 300 units |
+
+These are `PhysicsConfig.ghost_reverse_speed`, `ghost_acceleration`, `ghost_braking`, `pursuit_response_seconds`, `pursuit_switch_margin_seconds` and `WorldConfig.cleanup_distance`. Boosts scale both speed limits by 1.35. On expiration, a ghost cruising above the new limit brakes toward it. Each fixed tick moves along one straight swept segment at the new signed velocity. The HUD shows the actual signed speed and pursuit phase. Trails follow that segment, and off-screen arrows point toward the entity's position.
 
 | Setting | Easy | Normal (default) | Hard |
 |---|---:|---:|---:|
@@ -123,13 +136,28 @@ When the ghost passes the leading active runner, it brakes for the next tick. Th
 
 All presets use a 720-unit world, 2–3 passages, 24–44-unit obstacle widths, a 24-unit minimum obstacle height, and up to two apples per section. Boundary probability controls proposals. Reachability and fallback selection affect the observed frequency.
 
+### Reverse travel and world retention
+
+Cleanup discards objects whose right edge is more than 300 units behind the rearmost participant's left edge. A reversing ghost can take its left edge back to the trailing runner's left edge minus that buffer, subject to the world origin. A ghost already behind this floor can brake in place or advance. The floor never pushes it forward. Runners advance monotonically, so every past cleanup cutoff stays behind both the runners and the ghost's reachable region.
+
+Generation continues beyond the leading participant using the existing seeded section cursor. A missed apple remains collectible on the way back. A consumed apple is removed once, and the cursor never reissues its section. Live geometry covers the participant spread, one cleanup buffer and the lookahead, plus sections intersecting the edges. Minimum section spacing, speed limits and the configured match duration bound the number of live sections. Widely separated participants require more memory than a tightly grouped chase.
+
 ### RL contract
 
-Observation version 2 retains 79 masked float32 features in [-1, 1]. Own slot 5 and opponent-record slot 6 encode the recovery bit for a ghost and remaining penalty duration for a runner. Own slots 1 and 2 distinguish next-tick effective speed from last-tick velocity. Opponent speed includes recovery. Other feature meanings and the three actions (up, stay, down) carry over from M07.
+Observation version **3** retains 79 masked `float32` features in `[-1, 1]` and three vertical actions, `MOVE_UP`, `STAY` and `MOVE_DOWN`. A version-2 checkpoint needs a compatible encoder or retraining. Indices below are zero-based and opponent indices are relative to the start of each eight-feature record.
 
-The runner considers the current and following sections, steering distance, apples, and nearby pursuit. The ghost compares predicted runner positions using relative effective speed and can intercept a runner or divert for a boost. Both operate on structured simulation observations and keep no episode memory.
+| Feature | Ghost or ghost opponent | Runner or runner opponent |
+|---|---|---|
+| Own 1 / 2 | Signed velocity for the next swept segment / actual last segment | Next effective forward speed / last velocity |
+| Own 5 | Requested signed velocity before acceleration and boundary limits | Remaining penalty |
+| Own 6 | Selected physical opponent slot, +1 first, −1 second, 0 shared or absent | Remaining collision cooldown |
+| Own 8 | Available reverse distance divided by lookahead, capped at 1 | Alive flag |
+| Opponent 3 | Current signed horizontal velocity | Effective forward speed |
+| Opponent 6 / 7 | Requested signed velocity / target relative to observer (+1 self, −1 competitor, 0 shared or absent) | Remaining penalty / cooldown |
 
-Distance shaping uses the change in Euclidean separation. Closing a gap from ahead also rewards the ghost. During Hard tuning the ghost collected 11.8 apples per simulated minute versus a time cost of 9 reward units/minute. Reducing its apple reward from 1 to 0.03 keeps even the long-run section supply bound below the time cost across presets. Capture, timeout, contested collection, and truncation use the existing event and result rules.
+The velocity scale is the largest configured runner, ghost-forward or ghost-reverse base speed times the maximum multiplier. Opponent records retain relative x/y, vertical velocity and boost time. Comparing current, next and requested velocities distinguishes braking from accelerating in either direction. Ghost apple slots include both sides, nearest horizontally first. Runners retain their forward object view.
+
+Distance shaping uses the change in Euclidean separation for each runner and the change in minimum separation for the ghost. The same set of runners participates at both ends of a decision, including capture. A target switch carries no reward. At the preset speeds a whole decision cannot reach the distance clip, so a closed pursuit loop earns zero net distance reward and still incurs the ghost's time cost. Collected apples pay once. The ghost receives 20 for capture, −0.15 per second and 0.03 per apple. A single pickup can offset 0.2 seconds of delay, but repeated crossings cannot regenerate that pickup. The evaluation gave no reason to change reward weights.
 
 ## Winning Conditions
 
@@ -354,61 +382,80 @@ python -m pytest -m "not gpu and not camera and not slow"
 
 ## Headless balance evaluation
 
-From the project directory, activate the virtual environment and run:
+### M07.2 results
+
+Both revisions used the same episode seeds and fixed action cadence. The full suite uses eight policy matchups per difficulty, 16 episodes each, seeds 42–57. The solo M07.1 comparison and both throughput runs were repeated from source on the same host. Per-matchup scores, timing, reward components, signed movement and slot outcomes are available in the [M07.2 measurements](docs/m072-evaluation.json) and the [M07.1 archive](docs/m071-evaluation.json).
+
+| Solo scripted runner and ghost | M07.1 captures | M07.2 captures | Mean survival, M07.1 → M07.2 | Mean distance, M07.1 → M07.2 | Minimum distance, M07.1 → M07.2 |
+|---|---:|---:|---:|---:|---:|
+| Easy | 0/16 (0%) | 0/16 (0%) | 30.0 → 30.0 s | 796.9 → 845.7 | 324.5 → 351.6 |
+| Normal | 5/16 (31.25%) | 3/16 (18.75%) | 49.5 → 53.4 s | 594.0 → 613.8 | 34.0 → 34.0 |
+| Hard | 14/16 (87.5%) | 13/16 (81.25%) | 39.8 → 43.8 s | 269.8 → 290.9 | 34.0 → 34.0 |
+
+Distances are center-to-center units sampled at decision endpoints. The mean averages over runners and weights by executed ticks. With two scripted runners the M07.2 ghost captured in 1/16, 8/16 and 7/16 matches on Easy, Normal and Hard. The M07.1 counts were 2, 8 and 7.
+
+Across the 384-match suite, individual overtakes fell from 119 to 3 (0.0235 per simulated minute in M07.2). M07.2 recorded 7,661.84 seconds of forward travel, zero seconds of backward travel and zero direction changes. Two of the three overtaken runners crossed back or were captured, averaging 0.136 seconds from overtake to recovery. The third encounter ended without recovery of that runner. Ordinary play in this sample primarily exercised braking and speed matching.
+
+### Controlled recovery
+
+Each preset also ran three short drills at the production decision cadence. The first starts one unit short of passing a penalized runner, vertically separated. The second starts 200 units beyond a missed intercept while moving forward under boost. The competitive drill starts one unit short of the trailing runner, lets the leader collect an apple and holds ghost steering level for the first 1⅓ seconds. The regular scripted ghost then takes over. All nine trials captured the designated runner.
+
+| Difficulty | Live overtake to capture | Deep overshoot to capture / time reversing | Competitive overtake to capture / time reversing |
+|---|---:|---:|---:|
+| Easy | 1.080 s | 1.251 / 0.734 s | 2.089 / 0.167 s |
+| Normal | 1.082 s | 1.339 / 0.772 s | 2.242 / 0.200 s |
+| Hard | 1.082 s | 1.399 / 0.799 s | 2.376 / 0.217 s |
+
+The shallow intercept resolved while moving forward. Each deep trial captured during reverse travel. Each competitive trial passed the runner, reversed, resumed forward movement and caught that same runner. The evaluator reads signed velocity and fractional crossing times from `StepEvents.ghost_vx`, `overtakes` and `runners_passing_ghost`. Movement durations include the fraction of the terminal tick actually traveled. A recovery pairs an observed overtake with the same runner crossing back or being captured. The pre-positioned deep drill reports elapsed time from its initial state because the crossing happened before the measurement window.
+
+### Runner slots and throughput
+
+The separate 512-seed check used two random runners, a scripted ghost and seeds 1000–1511. A simultaneous capture counts in both columns. Exchanging both initial positions and policy RNG streams measures whether the outcome follows the physical runner.
+
+| Difficulty | M07.1 slot 0 / 1 | M07.2 slot 0 / 1 | M07.2 with slots exchanged |
+|---|---:|---:|---:|
+| Easy | 53.9% / 46.5% | 52.1% / 48.4% | 48.6% / 52.0% |
+| Normal | 50.4% / 49.8% | 52.1% / 48.2% | 48.2% / 52.1% |
+| Hard | 51.6% / 49.0% | 52.5% / 49.0% | 49.2% / 52.3% |
+
+The exchanged rates track the other slot within one capture per 512 episodes. Exact simultaneous apple contacts still use the original seeded tie resolution. These samples measure scripted and random play. They leave human difficulty, learned-policy behavior and small slot effects open.
+
+The single-process throughput benchmark ran 100 Normal matches, two random runners and a random ghost, seeds 42–141, on Linux with CPython 3.12.16 and an Intel Core i7-13800H. Within each revision, raw and wrapped simulations used identical actions and reached the same capture and tick counts.
+
+| Revision | Physics ticks | Captures | Raw ticks/s | Wrapped ticks/s | Simultaneous RL decisions/s |
+|---|---:|---:|---:|---:|---:|
+| M07.1 | 70,844 | 99 | 10,168 | 5,887 | 1,474 |
+| M07.2 | 54,745 | 98 | 7,408 | 4,711 | 1,180 |
+
+The added interception calculation has a measurable cost. The wrapper reuses the current physics plan for each observer. Rates vary with host load and episode length.
+
+### Reproduction
+
+From the project directory with its virtual environment active, run
 
 ```bash
-python -m src.training.evaluate_balance --suite --difficulty all --episodes 16 --seed 42 --output /tmp/balance.json
-python -m src.training.evaluate_balance --difficulty all --runner random --ghost scripted --runners 2 --episodes 512 --seed 1000 --output /tmp/slots.json
-python -m src.training.evaluate_balance --throughput --difficulty normal --runners 2 --episodes 100 --seed 42
+python -m pytest -q
+python -m src.training.evaluate_balance --suite --difficulty all --episodes 16 --seed 42 --output /tmp/m072-suite.json
+python -m src.training.evaluate_balance --controlled --difficulty all --episodes 1 --seed 42 --output /tmp/m072-controlled.json
+python -m src.training.evaluate_balance --runner random --ghost scripted --runners 2 --difficulty all --episodes 512 --seed 1000 --output /tmp/m072-slots.json
+python -m src.training.evaluate_balance --runner random --ghost scripted --runners 2 --difficulty all --episodes 512 --seed 1000 --swap-slots --output /tmp/m072-exchanged.json
+python -m src.training.evaluate_balance --throughput --difficulty normal --runners 2 --episodes 100 --seed 42 --output /tmp/m072-throughput.json
 ```
 
-The suite compares eight matchups using the parallel RL wrapper and the same sixteen episode seeds per matchup and difficulty. Single-matchup runs accept `--runner` and `--ghost` with `stay`, `up`, `down`, `random`, or `scripted`. The utility prints JSON by default. The full M07 and M07.1 measurements include slot outcomes, sampled distances, speeds, recovery, all reward components, and throughput. [Recorded evaluation](docs/m071-evaluation.json)
+For the before measurements, export M07.1 to a temporary directory and use the same interpreter
 
-| Difficulty | Runners | Ghost | Captures out of 16, M07 → M07.1 | Final survival, mean / median (s) | Runner 0 hits / apples per minute |
-|---|---|---|---:|---:|---:|
-| Easy | 1 × stay | scripted | 9 → 16 | 5.4 / 4.8 | 22.0 / 0.0 |
-| Easy | 1 × up | scripted | 0 → 16 | 5.4 / 4.9 | 22.9 / 0.0 |
-| Easy | 1 × down | scripted | 0 → 16 | 5.7 / 4.9 | 22.5 / 0.0 |
-| Easy | 1 × random | scripted | 3 → 16 | 8.1 / 6.9 | 18.6 / 4.2 |
-| Easy | 1 × scripted | scripted | 0 → 0 | 30.0 / 30.0 | 0.0 / 24.0 |
-| Easy | 2 × random | scripted | 5 → 16 | 5.6 / 5.1 | 22.1 / 1.3 |
-| Easy | 2 × scripted | scripted | 0 → 2 | 27.9 / 30.0 | 0.0 / 17.9 |
-| Easy | 1 × scripted | random | 0 → 0 | 30.0 / 30.0 | 0.0 / 24.0 |
-| Normal | 1 × stay | scripted | 10 → 16 | 3.6 / 3.2 | 23.1 / 0.0 |
-| Normal | 1 × up | scripted | 0 → 16 | 3.6 / 3.4 | 24.2 / 0.0 |
-| Normal | 1 × down | scripted | 0 → 16 | 3.7 / 3.6 | 24.6 / 0.0 |
-| Normal | 1 × random | scripted | 16 → 16 | 4.1 / 3.9 | 20.2 / 2.8 |
-| Normal | 1 × scripted | scripted | 0 → 5 | 49.5 / 60.0 | 0.0 / 29.0 |
-| Normal | 2 × random | scripted | 16 → 16 | 4.1 / 3.9 | 24.1 / 0.9 |
-| Normal | 2 × scripted | scripted | 0 → 8 | 39.6 / 52.2 | 0.0 / 25.0 |
-| Normal | 1 × scripted | random | 0 → 0 | 60.0 / 60.0 | 0.0 / 28.4 |
-| Hard | 1 × stay | scripted | 11 → 16 | 3.0 / 3.0 | 21.0 / 0.0 |
-| Hard | 1 × up | scripted | 0 → 16 | 3.1 / 3.0 | 22.9 / 0.0 |
-| Hard | 1 × down | scripted | 3 → 16 | 3.0 / 3.0 | 21.3 / 0.0 |
-| Hard | 1 × random | scripted | 16 → 16 | 3.3 / 3.0 | 20.6 / 2.3 |
-| Hard | 1 × scripted | scripted | 0 → 14 | 39.8 / 35.6 | 0.0 / 28.6 |
-| Hard | 2 × random | scripted | 16 → 16 | 3.2 / 3.0 | 23.7 / 1.2 |
-| Hard | 2 × scripted | scripted | 0 → 7 | 54.0 / 90.0 | 0.0 / 29.8 |
-| Hard | 1 × scripted | random | 0 → 3 | 77.8 / 90.0 | 0.0 / 29.1 |
+```bash
+project_python="$PWD/.venv/bin/python"
+baseline_dir=$(mktemp -d)
+git -C ../.. archive c592a100a6b97036116d6153fb65b6d4df8ff221:projects/ghost-chase | tar -x -C "$baseline_dir"
+(
+  cd "$baseline_dir" || exit 1
+  "$project_python" -m src.training.evaluate_balance --runner scripted --ghost scripted --runners 1 --difficulty all --episodes 16 --seed 42 --output /tmp/m071-solo.json
+  "$project_python" -m src.training.evaluate_balance --throughput --difficulty normal --runners 2 --episodes 100 --seed 42 --output /tmp/m071-throughput.json
+)
+```
 
-Both boundary policies hit obstacles on every difficulty in aggregate. The scripted solo runner recorded zero penalties across all 48 matches and collected 24–29 apples/minute. Hard produced 14 captures with the scripted ghost and three with a random ghost. Across all 384 final matches, ghosts overtook individual runners 119 times and entered recovery 94 times, spending 20.6 simulated seconds braking.
-
-In the independent 512-seed random-competitive check, per-slot capture percentages were 53.9 / 46.5 on Easy, 50.4 / 49.8 on Normal and 51.6 / 49.0 on Hard. A draw counts toward both slots. These measurements leave uncertainty about small slot effects. Competitive scripted captures also vary with resource competition: Normal had eight and Hard had seven in the sixteen-seed sample.
-
-### Throughput and verification
-
-On an Intel Core i7-13800H with CPython 3.12.16 under Linux, 100 headless Normal matches used two random runners and a random ghost, seeds 42–141. The raw simulator and parallel wrapper consumed identical actions and reached identical tick counts within each revision.
-
-| Revision | Total ticks | Captures / timeouts | Raw ticks/s | Wrapped ticks/s | Simultaneous RL decisions/s |
-|---|---:|---:|---:|---:|---:|
-| M07 | 202,768 | 59 / 41 | 14,086 | 9,971 | 2,494 |
-| M07.1 | 70,844 | 99 / 1 | 23,696 | 13,713 | 3,434 |
-
-The earlier reported benchmarks were 3,537 raw ticks/s and 2,843 wrapped ticks/s (711 decisions/s). The same-host comparison above controls seeds, policies and entry points. Episode lengths and obstacle densities changed. Profiling two Hard scripted competitive matches before optimization found 1.24 million swept circle–rectangle calls. The simulation now checks horizontal bounds before running precise swept contact tests.
-
-Run `python -m pytest -q` for the full suite. M07.1 passed 703 tests, including the Gymnasium checker, three PettingZoo parallel checker configurations, and dummy-SDL keyboard and rendering tests. Generation checks cover 6,000 sections across 30 difficulty/seed combinations plus 500 forced-fallback sections. Separate trajectory tests drove 576 section crossings at maximum speed from solo and paired spawn heights, checking swept contacts and collectible waypoints.
-
-The section graph certifies center-to-center routes. Its conservative edges can exclude maneuvers a skilled player could execute near a corner. The recurring disjoint pair and fallback waypoints provide structure a learned policy might recognize. The fixed six obstacle slots can truncate the *following* section. Dense runner apple rewards, long-horizon credit assignment, and human accessibility still need evaluation with learned policies and keyboard players.
+The full suite passed **735 tests**, including the official Gymnasium checks for runner and ghost learners, three PettingZoo parallel configurations and dummy-SDL rendering. Generation tests still exercise 6,000 seeded sections, 500 forced-fallback sections and 576 swept maximum-speed waypoint crossings. Pursuit tests exercise 30, 60 and 120 Hz. Fixed-frequency runs replay exactly. The timestep affects the discretization of acceleration.
 
 ## Models and Assets
 
@@ -438,7 +485,7 @@ participant camera footage.
 
 ## Development Status
 
-M07.1 is implemented and evaluated headlessly.
+M07.2 is implemented and evaluated headlessly.
 
 - [x] Project directory structure
 - [x] M00 — Project initialization and verification
@@ -450,6 +497,7 @@ M07.1 is implemented and evaluated headlessly.
 - [ ] M06 — Computer vision controls (deferred)
 - [x] M07 — Multi-agent RL interface
 - [x] M07.1 — Environment complexity and gameplay balancing
+- [x] M07.2 — Bidirectional ghost pursuit and overshoot recovery
 - [ ] M08 — DQN infrastructure (pending)
 - [ ] M09 — Runner training
 - [ ] M10 — Ghost training

@@ -28,12 +28,14 @@ from .entities import (
 from .obstacle_generator import WorldGenerator
 
 from .physics import (
+    PursuitPlan,
     advance_entity,
     apple_contact_time,
     capture_contact_time,
     consume_apple,
     interpolate_position,
     obstacle_contact_time,
+    plan_pursuit,
     prune_obstacle_history,
     try_apply_obstacle_penalty,
 )
@@ -77,9 +79,13 @@ class StepEvents:
     captures: tuple[ContactEvent, ...] = ()
 
     expired_modifiers: tuple[ModifierExpired, ...] = ()
-    runners_overtaken: int = 0
-    recovery_started: bool = False
-    recovery_tick_fraction: float = 0.0
+    ghost_vx: float = 0.0
+    overtakes: tuple[ContactEvent, ...] = ()
+    runners_passing_ghost: tuple[ContactEvent, ...] = ()
+
+    @property
+    def runners_overtaken(self) -> int:
+        return len(self.overtakes)
 
     @property
     def captured_runner_ids(self) -> tuple[str, ...]:
@@ -173,6 +179,8 @@ class GhostChaseEnvironment:
         self.include_ghost = include_ghost
 
         self._state: GameState | None = None
+        self._planned_state: GameState | None = None
+        self._pursuit: PursuitPlan | None = None
 
         self._generator: WorldGenerator | None = None
 
@@ -187,6 +195,18 @@ class GhostChaseEnvironment:
     @property
     def state(self) -> GameState:
         return self.get_state()
+
+    @property
+    def pursuit(self) -> PursuitPlan | None:
+        """One plan per immutable snapshot, shared by all RL views and the next step."""
+        state = self.get_state()
+        if state is not self._planned_state:
+            self._pursuit = (
+                plan_pursuit(state.ghost, state.runners, state.tick, self.config)
+                if state.ghost and any(r.alive for r in state.runners) else None
+            )
+            self._planned_state = state
+        return self._pursuit
 
     @property
     def active_entity_ids(self) -> tuple[str, ...]:
@@ -409,8 +429,10 @@ class GhostChaseEnvironment:
         """
         Remove objects behind every active entity.
 
-        Objects needed by a slower runner or ghost must
-        remain in the simulation.
+        A past cleanup limit is below both the trailing runner's reverse
+        buffer and the ghost's left edge. Physics enforces that floor on
+        each reverse step. Runners advance monotonically, so removed
+        geometry can never be reached again.
         """
 
         active: tuple[MovingEntity, ...] = tuple(
@@ -728,18 +750,22 @@ class GhostChaseEnvironment:
             ]
         ] = []
 
+        sweeps = []
+        for previous in previous_entities:
+            current = updated_entities[previous.entity_id]
+            left = min(previous.x, current.x) - previous.radius
+            right = max(previous.x, current.x) + previous.radius
+            sweeps.append((previous, current, left, right))
+
         for apple in apples:
             if apple.consumed:
                 continue
 
             candidates: list[tuple[float, str]] = []
 
-            for previous in previous_entities:
-                current = updated_entities[
-                    previous.entity_id
-                ]
-
-                if apple.x - apple.radius > current.right or apple.x + apple.radius < previous.left:
+            apple_left, apple_right = apple.x - apple.radius, apple.x + apple.radius
+            for previous, current, left, right in sweeps:
+                if apple_left > right or apple_right < left:
                     continue
 
                 fraction = apple_contact_time(
@@ -941,12 +967,14 @@ class GhostChaseEnvironment:
         # 1. Advance all entities simultaneously.
         # ----------------------------------------------------
 
+        pursuit = self.pursuit
         updated_entities: dict[str, MovingEntity] = {
             entity.entity_id: advance_entity(
                 entity,
                 validated_actions[entity.entity_id],
                 current_tick,
                 self.config,
+                pursuit if isinstance(entity, Ghost) else None,
             )
             for entity in previous_entities
         }
@@ -1064,14 +1092,6 @@ class GhostChaseEnvironment:
         if previous_state.ghost is not None:
             ghost = updated_entities[previous_state.ghost.entity_id]
 
-        if ghost is not None and not captures:
-            lead = max(r.x for r in runners if r.alive) - ghost.x
-            recovering = lead < (
-                self.config.physics.recovery_release_gap if ghost.recovering else 0
-            )
-            if recovering != ghost.recovering:
-                ghost = replace(ghost, recovering=recovering)
-
         # ----------------------------------------------------
         # 7. Determine termination.
         # ----------------------------------------------------
@@ -1122,26 +1142,27 @@ class GhostChaseEnvironment:
             result=result,
         )
 
+        overtakes, passes = [], []
+        if ghost:
+            for old, new in zip(previous_state.runners, runners, strict=True):
+                before = old.x - previous_state.ghost.x
+                after = new.x - ghost.x
+                if (before >= 0 > after) or (before < 0 <= after):
+                    fraction = before / (before - after)
+                    if capture_fraction is not None:
+                        fraction *= capture_fraction
+                    event = ContactEvent(ghost.entity_id, old.entity_id, fraction)
+                    (overtakes if after < 0 else passes).append(event)
+
         events = StepEvents(
             tick=next_tick,
             collected_apples=apple_events,
             obstacle_collisions=obstacle_events,
             captures=captures,
             expired_modifiers=expired_modifiers,
-            runners_overtaken=sum(
-                old.alive and previous_state.ghost.x <= old.x and ghost.x > new.x
-                for old, new in zip(previous_state.runners, runners)
-            )
-            if ghost
-            else 0,
-            recovery_started=bool(
-                ghost and ghost.recovering and not previous_state.ghost.recovering
-            ),
-            recovery_tick_fraction=(
-                (1.0 if capture_fraction is None else capture_fraction)
-                if ghost and previous_state.ghost.recovering
-                else 0.0
-            ),
+            ghost_vx=ghost.velocity.x if ghost else 0.0,
+            overtakes=tuple(overtakes),
+            runners_passing_ghost=tuple(passes),
         )
 
         self._state = new_state

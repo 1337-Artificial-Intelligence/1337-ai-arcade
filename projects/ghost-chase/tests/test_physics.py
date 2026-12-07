@@ -207,11 +207,17 @@ class TestEffectiveSpeed:
             boost=SpeedModifier(1.35, 150),
         )
 
-        assert get_effective_speed(
-            boosted,
-            0,
-            PHYSICS,
-        ) == pytest.approx(PHYSICS.ghost_base_speed * 1.35)
+        assert get_effective_speed(boosted, 0, PHYSICS) == ghost.velocity.x
+        current = boosted
+        for tick in range(30):
+            previous = current
+            current = advance_entity(previous, Action.STAY, tick, CONFIG)
+            assert 0 <= current.velocity.x - previous.velocity.x <= (
+                PHYSICS.ghost_acceleration * DT + 1e-8
+            )
+        assert get_effective_speed(current, 30, PHYSICS) == pytest.approx(
+            PHYSICS.ghost_base_speed * 1.35
+        )
 
     def test_slowed_runner_speed(
         self,

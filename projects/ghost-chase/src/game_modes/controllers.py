@@ -10,7 +10,7 @@ from src.environment import (
     EntityObservation,
     Obstacle,
 )
-from src.environment.physics import get_effective_speed
+from src.environment.physics import get_effective_speed, plan_pursuit
 
 
 class Controller(Protocol):
@@ -44,8 +44,7 @@ class ScriptedGhostController:
     """
     Baseline pursuit controller.
 
-    Pursues the nearest runner and anticipates its
-    vertical movement.
+    Steers toward the same predicted intercept as horizontal physics.
 
     This controller does not identify human participants.
     """
@@ -67,34 +66,25 @@ class ScriptedGhostController:
         if not runners:
             return Action.STAY
 
-        speed = get_effective_speed(ghost, observation.tick, self.config.physics)
-
-        def intercept(runner):
-            dx = runner.x - ghost.x
-            vx = get_effective_speed(runner, observation.tick, self.config.physics)
-            closure = speed - vx
-            crossing = dx / closure if dx * closure > 0 else float("inf")
-            horizon = min(0.45, crossing)
-            y = runner.y + runner.velocity.y * horizon
-            section = ScriptedRunnerController._next_section(observation, runner)
-            if section and 0 < section[0].x - runner.right < vx * horizon:
-                intervals = ScriptedRunnerController._safe_intervals(
-                    section,
-                    observation.world_height,
-                    runner.radius,
-                    self.config.world.runner_clearance,
+        plan = plan_pursuit(ghost, runners, observation.tick, self.config)
+        target_y = plan.aim_y
+        # A runner about to enter a section must steer into one of its passages.
+        # Refine the vertical aim for the runner chosen by horizontal physics.
+        runner = plan.target
+        section = ScriptedRunnerController._next_section(observation, runner)
+        runner_vx = get_effective_speed(runner, observation.tick, self.config.physics)
+        if section and 0 < section[0].x - runner.right < runner_vx * plan.prediction_seconds:
+            intervals = ScriptedRunnerController._safe_intervals(
+                section, observation.world_height, runner.radius, self.config.world.runner_clearance,
+            )
+            if intervals:
+                target_y = min(
+                    (max(lo, min(target_y, hi)) for lo, hi in intervals),
+                    key=lambda y: abs(y - target_y),
                 )
-                if intervals:
-                    y = min(
-                        (max(lo, min(y, hi)) for lo, hi in intervals),
-                        key=lambda v: abs(v - y),
-                    )
-            score = abs(dx) + 0.65 * abs(y - ghost.y) + min(crossing, 2) * 25
-            return score, abs(dx), runner.x, runner.y, y
-
-        *_, target_y = min(intercept(r) for r in runners)
-        separation = min(abs(r.x - ghost.x) for r in runners)
-        if not ghost.recovering and separation > ghost.capture_radius * 3:
+        separation = runner.x - ghost.x
+        speed = plan.next_vx
+        if plan.mode == "FORWARD" and speed > 0 and separation > ghost.capture_radius * 3:
             # Spend spare steering time on a boost if contact isn't imminent.
             options = [
                 (a.x - ghost.x + abs(a.y - target_y) * 0.3, a.y)

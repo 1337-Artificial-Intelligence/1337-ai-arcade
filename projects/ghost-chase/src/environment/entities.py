@@ -305,7 +305,8 @@ class Ghost(MovingEntity):
     """Physical state of the ghost pursuing the runners."""
 
     capture_radius: float
-    recovering: bool = False
+    # Previous tick's target. Only used to retain a near-equal interception.
+    target_id: str | None = None
 
     def __post_init__(self) -> None:
         MovingEntity.__post_init__(self)

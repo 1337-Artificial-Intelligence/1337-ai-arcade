@@ -766,9 +766,14 @@ def test_pettingzoo_parallel_api(
         env.close()
 
 
-def test_gymnasium_api():
+@pytest.mark.parametrize("ghost_learner", [False, True])
+def test_gymnasium_api(ghost_learner):
+    config = short_config()
     env = GhostChaseSingleAgentEnv(
-        short_config(),
+        config, learner_id="ghost_0" if ghost_learner else "runner_0",
+        runner_count=2 if ghost_learner else 1, include_ghost=ghost_learner,
+        opponents={f"runner_{i}": ScriptedRunnerController(config) for i in range(2)}
+        if ghost_learner else {},
     )
 
     try:

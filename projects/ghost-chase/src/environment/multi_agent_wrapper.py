@@ -171,6 +171,7 @@ class GhostChaseParallelEnv(ParallelEnv):
         return encode_observation(
             self.simulation.get_observation(agent),
             self.config,
+            pursuit=self.simulation.pursuit,
         )
 
     # ========================================================

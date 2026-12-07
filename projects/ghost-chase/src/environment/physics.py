@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Iterable, TypeVar
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from src.config import Config, PhysicsConfig
 from .entities import (
@@ -92,19 +92,16 @@ def get_effective_speed(
     current_tick: int,
     physics: PhysicsConfig,
 ) -> float:
-    """Return the entity's effective horizontal movement speed."""
+    """Current signed horizontal speed. Ghost boosts affect its pursuit limits."""
 
     _validate_tick(current_tick)
 
     if not _is_active_entity(entity):
         return 0.0
 
-    speed = entity.base_speed * get_speed_multiplier(entity, current_tick, physics)
-    if isinstance(entity, Ghost) and entity.recovering:
-        # Even an active boost must leave room for a penalized runner to catch up.
-        cap = physics.runner_base_speed * physics.min_speed_multiplier * physics.recovery_speed_fraction
-        return min(speed, cap)
-    return speed
+    if isinstance(entity, Ghost):
+        return entity.velocity.x
+    return entity.base_speed * get_speed_multiplier(entity, current_tick, physics)
 
 
 def expire_modifiers(
@@ -134,6 +131,163 @@ def expire_modifiers(
 
 
 # Movement
+@dataclass(frozen=True, slots=True)
+class PursuitPlan:
+    target: Runner
+    # A physically indistinguishable pair shares the intercept without a slot lock.
+    target_id: str | None
+    aim_y: float
+    prediction_seconds: float
+    desired_vx: float
+    next_vx: float
+    reverse_room: float
+    mode: str
+
+
+def _slew(vx: float, goal: float, dt: float, physics: PhysicsConfig) -> float:
+    """Brake to zero before spending the remainder of the tick accelerating."""
+    if vx * goal < 0:
+        stop_time = abs(vx) / physics.ghost_braking
+        if dt <= stop_time:
+            return vx * (1 - dt / stop_time)
+        dt -= stop_time
+        vx = 0.0
+    rate = physics.ghost_braking if abs(goal) < abs(vx) else physics.ghost_acceleration
+    return vx + clamp(goal - vx, -rate * dt, rate * dt)
+
+
+def _ghost_velocity(ghost: Ghost, desired: float, reverse_room: float, config: Config) -> float:
+    dt = config.game.delta_time
+    return max(_slew(ghost.velocity.x, desired, dt, config.physics), -reverse_room / dt)
+
+
+def _contact_seconds(gap: float, closure: float, acceleration: float) -> float:
+    """First positive root of gap = closure*t + acceleration*t²/2."""
+    if acceleration == 0:
+        return gap / closure if closure > 0 else math.inf
+    discriminant = closure * closure + 2 * acceleration * gap
+    if discriminant >= 0:
+        denominator = closure + math.sqrt(discriminant)
+        if denominator > 0:
+            return 2 * gap / denominator
+    return math.inf
+
+
+def _axis_intercept(
+    ghost: Ghost, runner: Runner, dx: float, runner_vx: float,
+    tick: int, config: Config, forward: float, reverse: float,
+) -> float:
+    """Earliest horizontal contact under maximum pursuit of a coasting runner.
+
+    Integrate constant-acceleration phases analytically up to cruise, reversal,
+    and the known modifier expirations. No future steering or pickups are assumed.
+    """
+    side = 1 if dx >= 0 else -1
+    gap = abs(dx) - runner.radius - ghost.capture_radius
+    if gap <= 0:
+        return 0.0
+    physics = config.physics
+    speed = side * ghost.velocity.x
+    cap = forward if side > 0 else reverse
+    expiries = sorted({
+        m.expires_at_tick for m in (runner.boost, runner.penalty, ghost.boost)
+        if m is not None and m.expires_at_tick > tick
+    })
+    elapsed = 0.0
+    for expiry in [*expiries, None]:
+        until = (expiry - tick) / config.game.simulation_hz if expiry else math.inf
+        while elapsed < until:
+            goal = 0.0 if speed < 0 else cap
+            rate = physics.ghost_braking if speed < 0 or speed > cap else physics.ghost_acceleration
+            acceleration = math.copysign(rate, goal - speed) if goal != speed else 0.0
+            ramp = abs(goal - speed) / rate if acceleration else math.inf
+            remaining = until - elapsed
+            duration = min(ramp, remaining)
+            closure = speed - side * runner_vx
+            contact = _contact_seconds(gap, closure, acceleration)
+            if math.isfinite(contact) and contact <= duration:
+                return elapsed + contact
+            if math.isinf(duration):
+                # Rank unreachable intercepts after feasible ones within the match.
+                return elapsed + config.game.match_duration_seconds + gap / cap
+            gap -= (closure + 0.5 * acceleration * duration) * duration
+            speed = goal if duration == ramp else speed + acceleration * duration
+            elapsed = until if duration == remaining else elapsed + duration
+        if expiry is not None:
+            runner_vx = get_effective_speed(runner, expiry, physics)
+            base = ghost.base_speed if side > 0 else physics.ghost_reverse_speed
+            cap = base * get_speed_multiplier(ghost, expiry, physics)
+    raise AssertionError("unbounded final cruise must resolve interception")
+
+
+def plan_pursuit(
+    ghost: Ghost, runners: tuple[Runner, ...], tick: int, config: Config
+) -> PursuitPlan:
+    """Choose a physical intercept and the signed velocity of the next swept segment."""
+    physics = config.physics
+    multiplier = get_speed_multiplier(ghost, tick, physics)
+    forward = ghost.base_speed * multiplier
+    reverse = physics.ghost_reverse_speed * multiplier
+
+    def opportunity(runner):
+        vx = get_effective_speed(runner, tick, physics)
+        dx = runner.x - ghost.x
+        reach = runner.radius + ghost.capture_radius
+        tx = _axis_intercept(ghost, runner, dx, vx, tick, config, forward, reverse)
+        # Project only the observable, near-term vertical motion. A runner at a
+        # wall cannot continue at its last vertical velocity indefinitely.
+        horizon = min(0.45, tx)
+        aim_y = clamp(
+            runner.y + runner.velocity.y * horizon, runner.radius, config.world.height - runner.radius
+        )
+        ty = max(0, abs(aim_y - ghost.y) - reach) / ghost.vertical_speed
+        eta = max(tx, ty)
+        key = (
+            eta, abs(dx), abs(aim_y - ghost.y), runner.x, runner.y, vx, runner.velocity.y,
+            runner.boost.expires_at_tick if runner.boost else 0,
+            runner.penalty.expires_at_tick if runner.penalty else 0,
+        )
+        return key, runner, vx, aim_y, horizon
+
+    candidates = [opportunity(r) for r in runners if r.alive]
+    best = min(candidates, key=lambda item: item[0])
+    for candidate in candidates:
+        if (
+            candidate[1].entity_id == ghost.target_id
+            and candidate[0][0] <= best[0][0] + physics.pursuit_switch_margin_seconds
+        ):
+            best = candidate
+            break
+
+    key, target, vx, aim_y, horizon = best
+    target_id = target.entity_id
+    if any(other[0] == key and other[1] is not target for other in candidates):
+        target_id = None
+    dx = target.x - ghost.x
+    dt = config.game.delta_time
+    # Limit relative closing speed by stopping distance. The linear term
+    # smoothly matches runner velocity near alignment, including across zero.
+    stopping_rate = min(physics.ghost_braking, physics.ghost_acceleration)
+    correction = min(
+        abs(dx) / max(dt, physics.pursuit_response_seconds),
+        math.sqrt(2 * stopping_rate * abs(dx)),
+    )
+    desired = clamp(vx + math.copysign(correction, dx), -reverse, forward)
+
+    # Runners only move forward. Their trailing edge minus retention can
+    # never retreat. A ghost already behind it can always advance from rest.
+    rear_edge = min(r.left for r in runners if r.alive) - config.world.cleanup_distance
+    floor = min(ghost.x, max(ghost.radius, rear_edge + ghost.radius))
+    reverse_room = ghost.x - floor
+    next_vx = _ghost_velocity(ghost, desired, reverse_room, config)
+    mode = "FORWARD" if desired == forward else "INTERCEPT"
+    if desired < 0 and next_vx < 0:
+        mode = "REVERSE"
+    elif next_vx * desired < 0 or abs(next_vx) > abs(desired) + 1e-8:
+        mode = "BRAKING"
+    return PursuitPlan(target, target_id, aim_y, horizon, desired, next_vx, reverse_room, mode)
+
+
 def get_vertical_velocity(
     entity: MovingEntity,
     action: Action,
@@ -156,6 +310,7 @@ def advance_entity(
     action: Action,
     current_tick: int,
     config: Config,
+    pursuit: PursuitPlan | None = None,
 ) -> EntityT:
     """
     Advance an entity by exactly one simulation tick.
@@ -185,11 +340,14 @@ def advance_entity(
 
     dt = config.game.delta_time
 
-    horizontal_speed = get_effective_speed(
-        entity,
-        current_tick,
-        config.physics,
-    )
+    if isinstance(entity, Ghost):
+        if pursuit is None:
+            cruise = entity.base_speed * get_speed_multiplier(entity, current_tick, config.physics)
+            horizontal_speed = _ghost_velocity(entity, cruise, max(0, entity.left), config)
+        else:
+            horizontal_speed = pursuit.next_vx
+    else:
+        horizontal_speed = get_effective_speed(entity, current_tick, config.physics)
 
     vertical_velocity = get_vertical_velocity(
         entity,
@@ -228,6 +386,7 @@ def advance_entity(
         entity,
         position=Vector2(next_x, next_y),
         velocity=actual_velocity,
+        **({"target_id": pursuit.target_id} if pursuit is not None else {}),
     )
 
     return expire_modifiers(
