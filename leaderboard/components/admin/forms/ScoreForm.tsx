@@ -34,8 +34,7 @@ export function ScoreForm({ data, result, busy, error, onClose, save }: ScoreFor
     if (result) {
       const correction = {
         action: 'result.correct',
-        participant_id: result.participant_id,
-        challenge_id: challengeId,
+        id: result.id,
         status,
         points: Number(form.get('points')),
         reason: form.get('reason'),
