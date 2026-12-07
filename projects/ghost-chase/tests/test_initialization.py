@@ -328,7 +328,6 @@ class TestApplicationInitialization:
             "Initialization completed successfully."
             in result.stderr
         )
-
     def test_imports_without_hardware_or_heavy_dependencies(
         self,
     ) -> None:
@@ -381,21 +380,30 @@ CORE_MODULES = (
 for module_name in CORE_MODULES:
     importlib.import_module(module_name)
 
-# Phase 2: Allow numerical and reinforcement learning
-# dependencies required by the M07 wrappers.
+# Phase 2: Allow numerical, reinforcement learning,
+# and neural network dependencies required by M07 and M08.
 BLOCKED.difference_update({
     "numpy",
     "gymnasium",
     "pettingzoo",
+    "torch",
 })
 
 # Verify that all project modules can be imported without
-# loading graphical, computer vision or PyTorch libraries.
+# loading graphical or computer vision libraries.
 for module in pkgutil.walk_packages(
     src.__path__,
     prefix="src.",
 ):
     importlib.import_module(module.name)
+
+# PyTorch imports are allowed, but importing project
+# modules must not initialize CUDA.
+import torch
+
+assert not torch.cuda.is_initialized(), (
+    "CUDA initialized during imports"
+)
 
 print("Import safety verified.")
 """
