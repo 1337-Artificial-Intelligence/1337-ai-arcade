@@ -1,94 +1,125 @@
 # Chess Arena
 
-Chess Arena is an interactive chess challenge where participants
-compete against a custom chess engine developed from scratch in C++.
+Chess Arena is the human-versus-AI chess challenge of the **1337 AI Arcade**, powered by [Bitboard](https://github.com/khalil-sohail/chess-engine), a native chess engine and web-based analysis platform developed by [Khalil Sohail](https://github.com/khalil-sohail).
 
-The project is integrated into 1337 AI Arcade as part of the
-1337 AI Club Fair, allowing participants to challenge the engine
-and explore classical artificial intelligence.
+Challenge the engine in a timed game, practice with engine-assisted feedback, or analyze chess positions in an interactive browser interface.
 
-## Original Project
+## Game Modes
 
-This project was originally developed and is independently
-maintained by [@khalil-sohail](https://github.com/khalil-sohail).
+| Mode | Description |
+| --- | --- |
+| **Fair Play** | Play a timed game against the engine without hints, evaluation feedback, or takebacks. This is the mode intended for the arcade challenge. |
+| **Training** | Improve your play with move reviews, progressive hints, position evaluations, and takebacks. |
+| **Analysis** | Explore positions, import FEN or PGN, and inspect engine evaluations and principal variations. |
 
-- **Repository:** [Chess Engine](https://github.com/khalil-sohail/chess-engine)
-- **Integration:** Git submodule
-- **Integration branch:** `club-fair`
-- **Source directory:** [source/](source/)
+## Technology Stack
 
-The original repository remains the primary location for
-development, issues, documentation, and contributions.
+| Component | Technology |
+| --- | --- |
+| Chess engine | C++23, bitboards, UCI |
+| Frontend | Next.js, React, TypeScript |
+| Backend | Node.js, TypeScript, WebSocket |
+| Build and tooling | GNU Make, npm, Python 3 |
 
-## How It Works
+The engine uses legal move generation, tapered evaluation, alpha-beta search, iterative deepening, transposition tables, Polyglot opening books, and time management.
 
-The chess engine uses classical artificial intelligence techniques
-to evaluate board positions and determine the best available moves.
+The web application communicates with the native engine through a Node.js WebSocket session manager. The application and engine endpoint are served from the same port.
 
-The engine is based on several concepts:
+## Requirements
 
-- Bitboard-based board representation.
-- Legal move generation.
-- Game tree exploration.
-- Position evaluation.
-- Search algorithms and pruning techniques.
-- Move ordering and search optimization.
-- Time management.
-- Universal Chess Interface (UCI).
+- Linux or a compatible POSIX environment
+- GNU Make
+- A GCC-compatible C++23 compiler (`g++`) with pthread support
+- Python 3
+- Node.js (20.19+ on 20.x, 22.13+ on 22.x, or 24+)
+- npm
 
-The project also provides a web interface through which users
-can interact with the engine.
+## Run Locally
 
-Unlike neural network-based chess engines, this project primarily
-demonstrates search, evaluation, and optimization techniques.
-
-## Club Fair Challenge
-
-Participants compete against the chess engine under predefined
-game conditions.
-
-The event challenge include Human vs AI Time-limited game competitions.
-
-## Getting Started
-
-From the root of the arcade repository, initialize the submodule:
+From the root of `1337-ai-arcade`, initialize the Chess Arena submodule if needed:
 
 ```bash
-git submodule update --init --recursive projects/chess-arena/source
+git submodule update --init --recursive -- projects/chess-arena/source
 ```
 
-Navigate to the original project:
+Enter the source directory and install the dependencies:
 
 ```bash
 cd projects/chess-arena/source
+make setup
 ```
 
-Refer to the original project's README for dependencies, build
-instructions, configuration, and execution commands.
-
-## Updating the Submodule
-
-The arcade repository tracks a specific commit from the original
-project's `club-fair` branch.
-
-Maintainers can update the referenced version by running the
-following commands from the arcade repository root:
+Start the optimized application for the arcade demonstration:
 
 ```bash
-git submodule update --remote projects/chess-arena/source
-git add projects/chess-arena/source
-git commit -m "chore: update chess arena submodule"
-git push
+make prod
 ```
 
-Submit a pull request to `main` following the arcade contribution
-workflow.
+Open **[http://127.0.0.1:3000](http://127.0.0.1:3000)** and select **Fair Play** to challenge the engine.
 
-## Contributions and License
+Press `Ctrl+C` in the terminal to stop the application.
 
-Development of the chess engine takes place in its original
-repository.
+### Development Mode
 
-Club-specific integration, documentation, and launcher
-configuration are maintained within the arcade repository.
+```bash
+make dev
+```
 
+Development mode supports incremental engine builds and frontend hot reload. Run development and production modes separately in the same checkout.
+
+### Optional Configuration
+
+If port `3000` is already in use, start the application on another port:
+
+```bash
+PORT=3100 make prod
+```
+
+Open [http://127.0.0.1:3100](http://127.0.0.1:3100) instead.
+
+For persistent configuration, use the `.env` file in `projects/chess-arena/source/`. See the upstream documentation for engine pool settings and other options.
+
+The default configuration supports two concurrent engine sessions, with additional clients waiting in a queue. The application is intended for trusted local clients, not unrestricted public access.
+
+## Development Commands
+
+Run these commands from `projects/chess-arena/source/`.
+
+| Command | Description |
+| --- | --- |
+| `make help` | List available commands. |
+| `make setup` | Install locked npm dependencies. |
+| `make dev` | Start the development application. |
+| `make build` | Build optimized production artifacts. |
+| `make prod` | Start the production application. |
+| `make test` | Run engine and web tests. |
+| `make verify` | Run comprehensive verification, including browser regression tests. |
+| `make clean` | Remove generated application builds. |
+
+The browser regression tests require Google Chrome or Chromium. Stop running servers before cleaning or rebuilding their output.
+
+## Source Repository
+
+Chess Arena integrates Bitboard as a Git submodule rather than duplicating its source code.
+
+- **Repository:** [khalil-sohail/chess-engine](https://github.com/khalil-sohail/chess-engine)
+- **Integration branch:** [`club-fair`](https://github.com/khalil-sohail/chess-engine/tree/club-fair)
+- **Submodule:** `projects/chess-arena/source/`
+
+The arcade repository pins a specific commit of Bitboard so that club members use the same version. After pulling arcade updates, synchronize the submodule from the arcade root:
+
+```bash
+git submodule update --init --recursive -- projects/chess-arena/source
+```
+
+Engine and web application changes belong in the original repository. Arcade-specific integration and documentation changes belong here.
+
+For detailed engine documentation, configuration, screenshots, and offline tuning instructions, refer to the [Bitboard project](https://github.com/khalil-sohail/chess-engine) and the README inside `source/`.
+
+## Credits
+
+- **Original project:** Bitboard Chess Engine and Analysis Platform
+- **Developer:** [Khalil Sohail](https://github.com/khalil-sohail)
+- **Arcade:** [1337 Artificial Intelligence Club](https://github.com/1337-Artificial-Intelligence)
+
+Part of the [1337 AI Arcade](../../README.md).

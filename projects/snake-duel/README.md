@@ -1,114 +1,158 @@
 # Snake Duel
 
-Snake Duel is an interactive deep reinforcement learning challenge
-where human participants compete against an AI agent trained
-to play the classic Snake game.
+Snake Duel is the human-versus-AI Snake challenge of the **1337 AI Arcade**, powered by [Learn2Slither](https://github.com/khalil-sohail/Learn2Slither), a deep reinforcement learning project developed by [Khalil Sohail](https://github.com/khalil-sohail).
 
-The project is integrated into 1337 AI Arcade as part of the
-1337 AI Club Fair event, demonstrating how an artificial intelligence
-agent can learn through interaction with its environment.
+Challenge a trained Snake agent, play manually, or watch the AI navigate the board. Unlike a scripted bot, the agent learns its movement decisions through experience using a Deep Q-Network (DQN).
 
-## Original Project
+## Game Modes
 
-This project was originally developed and is independently
-maintained by [@khalil-sohail](https://github.com/khalil-sohail).
+| Mode | Description |
+| --- | --- |
+| **Human vs AI** | The arcade challenge: compete against the trained agent for the higher score in the dedicated arcade mode, where available. |
+| **Human Playing** | Play Snake manually using the keyboard. |
+| **Agent Playing** | Watch the trained agent play with greedy or exploratory action selection. |
+| **Watch Training** | Observe the agent learning interactively. |
 
-- **Repository:** [Learn2Slither](https://github.com/khalil-sohail/Learn2Slither)
-- **Integration:** Git submodule
-- **Integration branch:** `club-fair`
-- **Source directory:** [source/](source/)
+## Game Rules
 
-The original repository remains the primary location for
-development, issues, documentation, model training, and
-contributions.
+- Green apples increase snake length and score by one.
+- Red apples decrease snake length and reduce the score by one, with a minimum score of zero.
+- Colliding with a wall or body, or shrinking until the snake is empty, ends the run.
+- Use the arrow keys or WASD to control the snake.
 
-## How It Works
+## Technology Stack
 
-The AI agent learns to play Snake using reinforcement learning,
-specifically a Deep Q-Network (DQN).
+| Component | Technology |
+| --- | --- |
+| Programming language | Python |
+| Reinforcement learning | PyTorch, Deep Q-Network (DQN) |
+| Environment | Custom Snake simulation, NumPy, Gymnasium spaces |
+| Graphics | Pygame |
+| Training | Multi-board curriculum, bucket-specific experience replay |
 
-Instead of relying on manually programmed gameplay strategies,
-the agent learns by interacting with its environment and
-receiving rewards or penalties based on its actions.
+The agent uses a fixed 33-feature observation and a `33 → 256 → 256 → 4` neural network to select one of four movement directions. A single policy can run on any supported square board size from 5×5 to 500×500 without changing the network architecture or retraining for each size.
 
-The learning process involves:
+The reported training curriculum covers 20 board sizes from 5×5 to 100×100. Strong performance on other board sizes is not guaranteed.
 
-- Environment state representation.
-- Neural network-based action evaluation.
-- Reward and penalty mechanisms.
-- Exploration and exploitation.
-- Experience replay.
-- Deep Q-Learning.
-- Progressive improvement through repeated training episodes.
+## Requirements
 
-The agent learns to collect beneficial apples, avoid harmful
-apples, navigate the environment, and survive for as long
-as possible.
+- Python 3.10 or later, subject to the pinned dependency versions
+- pip and venv
+- A graphical desktop environment for interactive play
+- PyTorch-compatible CPU or NVIDIA GPU with CUDA support
 
-## Technology
+The application can use CPU when CUDA is unavailable. The upstream dependency file includes platform-specific NVIDIA/CUDA packages, so installation may require a compatible Python and platform combination.
 
-- Python
-- PyTorch
-- NumPy
-- Pygame
-- Gymnasium-compatible environment
-- Reinforcement Learning
-- Deep Q-Networks
+## Run Locally
 
-## Club Fair Challenge
-
-Participants compete directly against a trained AI agent
-in a dedicated Human vs AI game mode.
-
-Both the human player and the AI have their own game
-environments and compete under comparable conditions.
-
-The objective is to outperform the trained agent based
-on the challenge's configured scoring rules.
-
-Participants who defeat the AI may receive rewards and
-earn points on the arcade leaderboard.
-
-## Getting Started
-
-From the root of the arcade repository, initialize the submodule:
+From the root of `1337-ai-arcade`, initialize the Snake Duel submodule if needed:
 
 ```bash
-git submodule update --init --recursive projects/snake-duel/source
+git submodule update --init --recursive -- projects/snake-duel/source
 ```
 
-Navigate to the original project:
+Enter the source directory and create a virtual environment:
 
 ```bash
 cd projects/snake-duel/source
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Refer to the original project's README for dependencies,
-installation instructions, available game modes, pretrained
-models, training commands, and execution instructions.
+For Fish shell, activate with `source .venv/bin/activate.fish` instead. On Windows, use the activation script under `.venv\Scripts\` appropriate to your shell.
 
-## Updating the Submodule
+Use the root `requirements.txt` inside `source/`, not the alternate dependency snapshot under `src/`.
 
-The arcade repository tracks a specific commit from the original
-project's `club-fair` branch.
-
-Maintainers can update the referenced version by running the
-following commands from the arcade repository root:
+### Launch the Game
 
 ```bash
-git submodule update --remote projects/snake-duel/source
-git add projects/snake-duel/source
-git commit -m "chore: update snake duel submodule"
-git push
+python src/main.py
 ```
 
-Submit a pull request to `main` following the arcade contribution
-workflow.
+This opens the graphical lobby. Select the desired game mode. Use the Human vs AI mode for the arcade challenge if it is available in the pinned `club-fair` revision.
 
-## Contributions and License
+### Watch the Trained Agent
 
-Development and training of the AI agent take place in the
-original repository.
+```bash
+python src/main.py -m AGENT_PLAYING_EI \
+    --weights models/snake_curriculum_multiboard_BEST.pth \
+    --board 10 --fps 15
+```
 
-Club-specific integration, documentation, and launcher
-configuration may be maintained within the arcade repository.
+The bundled curriculum checkpoint allows you to run the trained agent without training a new model.
+
+### Play Manually
+
+```bash
+python src/main.py -m HUMAN_PLAYING --board 10
+```
+
+### Controls
+
+| Control | Action |
+| --- | --- |
+| Arrow keys / WASD | Move the snake. |
+| `+` / `P` | Increase FPS by 5. |
+| `-` / `M` | Decrease FPS by 5. |
+| Space with `--fps 0` | Advance one move at a time. |
+
+## Pretrained Models
+
+| Checkpoint | Description |
+| --- | --- |
+| `models/snake_sessions_10x10_BEST.pth` | Specialized model trained on a 10×10 board. |
+| `models/snake_curriculum_multiboard_BEST.pth` | Shared policy trained across 20 board sizes. |
+
+The curriculum checkpoint is intended for demonstrations across different board sizes. Both checkpoints can be loaded without running the training pipeline.
+
+## Performance
+
+The original Learn2Slither project reports the following greedy-policy evaluation results:
+
+| Model | Evaluation scope | Games | Mean score | Best score |
+| --- | --- | ---: | ---: | ---: |
+| Specialized | 10×10 | 250 | 19.39 | 39 |
+| Curriculum | 5×5–100×100 | 2,000 | 32.31 | 79 |
+
+These are separate experiments, not directly comparable measures of performance. The curriculum mean combines different board sizes, and neither result guarantees future scores or competitive wins. No held-out board-size benchmark is reported.
+
+## Evaluation and Development
+
+Run these commands from `projects/snake-duel/source/` with the virtual environment activated.
+
+Evaluate the supplied curriculum model:
+
+```bash
+python src/main.py -m EVALUATE \
+    --weights models/snake_curriculum_multiboard_BEST.pth \
+    -eval 100
+```
+
+With the supplied checkpoint and default curriculum budget, this evaluates 100 games on each of the 20 curriculum boards. Evaluation runs without opening a graphical window.
+
+For training, checkpoint restoration, reward settings, architecture details, and full evaluation results, refer to the [original Learn2Slither documentation](https://github.com/khalil-sohail/Learn2Slither) or the [README in the pinned source](./source/README.md).
+
+## Source Repository
+
+Snake Duel integrates Learn2Slither as a Git submodule rather than duplicating its source code.
+
+- **Repository:** [khalil-sohail/Learn2Slither](https://github.com/khalil-sohail/Learn2Slither)
+- **Integration branch:** [`club-fair`](https://github.com/khalil-sohail/Learn2Slither/tree/club-fair)
+- **Submodule:** `projects/snake-duel/source/`
+
+The arcade repository pins a specific commit so that club members use the same version. After pulling arcade updates, synchronize the submodule from the arcade root:
+
+```bash
+git submodule update --init --recursive -- projects/snake-duel/source
+```
+
+Changes to the Snake environment, agent, and training pipeline belong in the original repository. Arcade-specific integration and documentation changes belong here.
+
+## Credits
+
+- **Original project:** Learn2Slither
+- **Developer:** [Khalil Sohail](https://github.com/khalil-sohail)
+- **Arcade:** [1337 Artificial Intelligence Club](https://github.com/1337-Artificial-Intelligence)
+
+Part of the [1337 AI Arcade](../../README.md).
