@@ -1,0 +1,40 @@
+{
+  "source": "Observed native Chrome accessibility state and screenshots; this is a summary, not the final raw exported assertion list",
+  "finalTestCopy": "visitor-ui-wwGoKi",
+  "observedAssertionCount": 62,
+  "observedFailureCount": 0,
+  "normalStartup": {
+    "url": "dist/index.html",
+    "observed": [
+      "Game UI immediately visible",
+      "Loading scoring resources progress visible",
+      "Ready reached automatically",
+      "Human input enabled and focused",
+      "AI guess locked \u2014 hidden",
+      "No setup controls or test hooks"
+    ]
+  },
+  "timing": {
+    "firstSavedRunAdvanceDelayMs": 2023.8999999910593,
+    "configuredDelayMs": 2000
+  },
+  "layouts": {
+    "firstSavedRun": [
+      "1366x768",
+      "1366x625",
+      "390x844"
+    ],
+    "finalChecks": [
+      "1366x625 including all four round-ten outcomes with visible histories",
+      "1366x768",
+      "697x319 stacked mobile layout (responsive toolbar was set to 390x844; reported document viewport was 697x319)"
+    ]
+  },
+  "manualKeyboard": "Typed keyboard and pressed Enter; paired feedback appeared, then Round 2 opened with empty focused input and prior history retained. Observed before final history-space-only fix.",
+  "limitations": [
+    "Physical mobile device not tested",
+    "Fresh download cost not remeasured",
+    "Final raw export could not be saved: Chrome native Save remained disabled; initial 36-assertion raw export is browser-results.json",
+    "Other browsers and screen readers not tested"
+  ]
+}

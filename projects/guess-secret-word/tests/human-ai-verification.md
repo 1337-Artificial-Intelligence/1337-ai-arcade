@@ -99,3 +99,24 @@ Verification: **50 automated tests passed**. Chrome ran **26 passing interaction
 
 Reproduce the isolated browser copy with `node tests/vocabulary/prepare.cjs`, then open its printed file URL in Chrome and run its checks. Test-only hooks/controlled targets are absent from `dist`.
 
+
+## Compact automatic visitor flow
+
+### Visitor-flow verification
+
+**55 automated tests pass**, including the new advancement scheduler tests: one timer per completed pair, already-queued stale callback rejection, confirmation pause/resume, errors/recovery, and all four round-ten outcomes. Existing scoring, Friendly privacy, duplicate, recovery and match tests remain passing.
+
+Chrome's final temporary test copy reported **62 passing assertions / 0 failures** (including repeated layout assertions). Automatic load failure was injected once; its error and Retry appeared, then Retry loaded actual MiniLM and the real search worker. The initial normal paired turn used real inference with delayed delivery to verify human locking and simultaneous publication. Measured advance delay in the first saved run was **2023.9 ms**, with a configured 2000 ms timer. Input cleared/focused and only one next round appeared. Restart/confirmation, reveal, AI failure/recovery and persistent human-win/AI-win/draw/limit outcomes on round ten passed. Boundary cases used labeled controlled opponent words and nine seeded prior rows to reach round ten; these are lifecycle checks, not search-quality results. No test controls or targets ship in `dist`.
+
+The desktop layout passed without page scrolling at **1366 × 768** and **1366 × 625**, including final outcomes with both histories visible and internally scrollable. This check found and fixed crowding from the AI hidden-guess placeholder: it disappears after reveal, and final messages no longer consume history space. The earlier saved run passed at emulated **390 × 844**; final responsive checks passed in a reported **697 × 319** document viewport, despite the device toolbar being set to 390 × 844. Physical phones and the final exact 390 × 844 viewport were not independently reverified after the history-space fix. No text scaling or content clipping is used to force the desktop fit. Native keyboard submission and automatic clearing/focus were observed. Finally, the unmodified `dist/index.html` automatically showed progress, reached Ready, enabled/focused the input and locked the real AI guess without a start click.
+
+Evidence: `tests/visitor/browser-results.json` preserves the first 36-assertion run; `final-observations.json` records the final native Chrome observations. The final raw download could not be saved because Chrome's native Save button remained disabled. This does not replace the saved initial raw results. Physical mobile performance, fresh downloads, other browsers and screen readers remain unverified. Nothing was committed, pushed or deployed.
+
+Run automated checks:
+
+```sh
+node --test round.test.cjs tests/*.test.cjs tests/search-prototype/search.test.cjs tests/friendly/friendly.test.cjs
+```
+
+Run the isolated browser checks with `node tests/visitor/prepare.cjs`, open its printed file URL in Chrome, and click **Run checks**. Test-only controls intentionally differ from the clean visitor page.
+

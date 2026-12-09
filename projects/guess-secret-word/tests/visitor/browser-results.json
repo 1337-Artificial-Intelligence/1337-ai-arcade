@@ -1,0 +1,181 @@
+[
+  {
+    "name": "automatic loading failure is visible with Retry and disabled guesses",
+    "pass": true
+  },
+  {
+    "name": "no visitor start or mode controls; full interface immediately present",
+    "pass": true
+  },
+  {
+    "name": "Retry loads actual MiniLM and real search; Friendly automatic start",
+    "pass": true
+  },
+  {
+    "name": "human locks with no early history or AI reveal",
+    "pass": true
+  },
+  {
+    "name": "paired reveal publishes both histories together",
+    "pass": true
+  },
+  {
+    "name": "pair remains visible before two seconds",
+    "pass": true
+  },
+  {
+    "advanceDelayMs": 2023.8999999910593
+  },
+  {
+    "name": "automatic advancement clears and focuses input",
+    "pass": true
+  },
+  {
+    "name": "only one automatic advancement occurs",
+    "pass": true
+  },
+  {
+    "name": "restart confirmation cancels pending advancement",
+    "pass": true
+  },
+  {
+    "name": "restart ignores stale timer and clears state",
+    "pass": true
+  },
+  {
+    "name": "reveal ends without winner and cancels advancement",
+    "pass": true
+  },
+  {
+    "name": "controlled round ten human remains final with Play again",
+    "pass": true
+  },
+  {
+    "name": "controlled round ten ai remains final with Play again",
+    "pass": true
+  },
+  {
+    "name": "controlled round ten draw remains final with Play again",
+    "pass": true
+  },
+  {
+    "name": "controlled round ten limit remains final with Play again",
+    "pass": true
+  },
+  {
+    "name": "inference error pauses without consuming round or unlocking guess",
+    "pass": true
+  },
+  {
+    "name": "recovery preserves lock and reveals exactly one completed pair",
+    "pass": true
+  },
+  {
+    "name": "no horizontal overflow 1366",
+    "pass": true
+  },
+  {
+    "name": "no page scrolling 1366×768",
+    "pass": true
+  },
+  {
+    "name": "essential controls fit desktop viewport",
+    "pass": true
+  },
+  {
+    "name": "bounded word bank scrolls",
+    "pass": true
+  },
+  {
+    "name": "readable word buttons",
+    "pass": true
+  },
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 768,
+      "docHeight": 768,
+      "wordBankHeight": 386
+    }
+  },
+  {
+    "name": "no horizontal overflow 1366",
+    "pass": true
+  },
+  {
+    "name": "no page scrolling 1366×625",
+    "pass": true
+  },
+  {
+    "name": "essential controls fit desktop viewport",
+    "pass": true
+  },
+  {
+    "name": "bounded word bank scrolls",
+    "pass": true
+  },
+  {
+    "name": "readable word buttons",
+    "pass": true
+  },
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 625,
+      "docHeight": 625,
+      "wordBankHeight": 243
+    }
+  },
+  {
+    "name": "no horizontal overflow 1366",
+    "pass": true
+  },
+  {
+    "name": "no page scrolling 1366×625",
+    "pass": true
+  },
+  {
+    "name": "essential controls fit desktop viewport",
+    "pass": true
+  },
+  {
+    "name": "bounded word bank scrolls",
+    "pass": true
+  },
+  {
+    "name": "readable word buttons",
+    "pass": true
+  },
+  {
+    "viewport": {
+      "width": 1366,
+      "height": 625,
+      "docHeight": 625,
+      "wordBankHeight": 138
+    }
+  },
+  {
+    "name": "no horizontal overflow 390",
+    "pass": true
+  },
+  {
+    "name": "mobile player panels stack",
+    "pass": true
+  },
+  {
+    "name": "bounded word bank scrolls",
+    "pass": true
+  },
+  {
+    "name": "readable word buttons",
+    "pass": true
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "docHeight": 1291,
+      "wordBankHeight": 130
+    }
+  }
+]
