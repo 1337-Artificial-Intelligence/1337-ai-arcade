@@ -4,11 +4,29 @@ This distinguishes checks rerun while preparing this contribution from recorded 
 
 ## Current contribution checks
 
-On **2026-12-09**, the project was copied into the club repository layout without changing the 14 runtime files. The seven-file unit-test command in the [README](../README.md#run-the-automated-checks) was rerun from this prepared copy using **Node.js v20.18.0**: **50 passed, zero failed, zero skipped**. These tests use controlled data/adapters where appropriate; they do not download or benchmark actual Llama weights.
+On **2026-12-09**, the latest runtime, tests and verification evidence were synchronized from `/Users/mohamedaqlil/Dev/guess-secret-word`. The current command in the [README](../README.md#run-the-automated-checks) was rerun **from this club copy** using **Node.js v20.18.0**: **55 passed, zero failed, zero skipped**. The earlier copy had 50 tests; five scheduler tests now cover one timer per pair, queued stale callbacks, confirmation pause/resume, error recovery and all final-round outcomes. These tests use controlled data/adapters where appropriate; they do not benchmark actual Llama weights.
 
 They cover rank math, exact-match reservation, the fixed vocabulary, independent locking, paired results, wins/draws, duplicate handling, retries and stale-result cancellation, Friendly information filtering, ten-round boundaries, and vocabulary filtering. Some tests intentionally cover the retired Llama adapter. In particular, a test named “missing WebGPU” refers to that historical adapter, not a current game requirement.
 
-## Recorded Chrome UI checks
+## Automatic Friendly startup and round evidence
+
+These are retained **source-development Chrome observations**, not new browser qualification of the synchronized club path. The source’s clean `dist/index.html` immediately showed progress, reached Ready automatically in Friendly, enabled/focused the input and locked a real hidden agent guess without setup controls.
+
+- [`tests/visitor/browser-results.json`](../tests/visitor/browser-results.json) preserves the initial **36 passing assertions**: automatic load failure/Retry, actual MiniLM/search startup, delayed response delivery for human locking, paired reveal, one advancement, input reset/focus, stale timers, reveal, recovery, final-round outcomes and layouts. Measured advancement: **2023.9 ms**; configured delay: 2000 ms.
+- [`tests/visitor/final-observations.json`](../tests/visitor/final-observations.json) is a labeled observation summary, **not the final raw export**. Native Chrome reported **62 passed / 0 failed**, including repeated layout assertions. The final raw download could not be saved because Chrome’s Save button remained disabled; the initial raw export must not be represented as the final raw run.
+- Normal paired play used actual MiniLM and the real search worker. Controlled opponent words and nine seeded prior rows arranged human-win, AI-win, draw and no-winner outcomes on round ten. These are lifecycle checks, not search quality measurements. Loading/inference errors were injected for recovery checks. No test hook, controlled target or scripted opponent ships in `dist`.
+- Desktop checks passed without page scrolling at **1366 × 768** and **1366 × 625**. Final-screen crowding was found and fixed: the hidden-guess placeholder disappears after reveal and final messages no longer consume history space. Both histories remain visible and internally scrollable at the final boundaries.
+- The initial saved run passed **390 × 844** emulation. Final responsive checks reported a **697 × 319 document viewport**, although the device toolbar was set to 390 × 844. Stacking/readable controls passed at that reported size; physical phones and the final exact 390 × 844 layout after the history-space fix were not independently reverified. Native keyboard typing/Enter produced paired feedback and an empty focused input in round two before the final history-space-only fix.
+
+Current isolated browser procedure, from the project directory:
+
+```sh
+node tests/visitor/prepare.cjs
+```
+
+Open its printed temporary URL in Chrome; click **Run checks**, then **Layout** at the measured viewport. It copies current `dist/` and adds test controls only in that temporary copy. The first loading failure is deliberately simulated; Retry loads real resources. Unit tests were rerun in the synchronized club copy; the browser evidence above was imported from source development. Cold downloads, physical devices, other browsers and screen readers were not remeasured during synchronization.
+
+## Earlier recorded Chrome UI checks
 
 These are retained observations from development, not browser sessions rerun just for the documentation/package change:
 
@@ -24,18 +42,9 @@ The round-limit cases deliberately script responses so a human win, AI win, draw
 
 Desktop 1579 × 959 and emulated 390 × 844 layouts were checked during the word-bank milestone. Physical mobile inference, screen readers, and other browser families were not qualified. Automated/emulated checks do not establish visitor enjoyment; the contributor also reported local playtesting satisfactory.
 
-### Reproduce isolated current browser checks
+### Historical browser harnesses
 
-From the project directory, each command below prints a temporary `file://` URL. The script copies `dist/` and injects test controls **only into that temporary copy**. Open the printed URL in desktop Chrome and use its labeled test button:
-
-```sh
-node tests/vocabulary/prepare.cjs
-node tests/friendly/prepare-game.cjs
-node tests/search-prototype/prepare-game.cjs
-node tests/round-limit/prepare.cjs
-```
-
-The Friendly preparer controls the opener/targets for repeatable checks; production Friendly still draws an independent random opener. If file-origin workers or model downloads are restricted in your browser, serve the temporary copy on localhost and open its HTTP URL instead. These harnesses require real MiniLM downloads/cache access. The round-limit harness uses an explicitly controlled opponent, as described above.
+Earlier milestone preparers (`tests/vocabulary/prepare.cjs`, `tests/friendly/prepare-game.cjs`, `tests/search-prototype/prepare-game.cjs`, `tests/round-limit/prepare.cjs`) and evidence are retained as historical material. Several expect the former start/mode/next-round controls; use `tests/visitor/prepare.cjs` for the current visitor UI. The independent algorithm evaluators below remain separate from interface checks.
 
 ## Friendly versus Challenge search evaluation
 
@@ -84,7 +93,7 @@ node tests/search-prototype/summarize.cjs
 
 ## Retired Llama qualification
 
-The final bounded comparison is preserved in [`tests/model-evaluation/bounded-llama-comparison.json`](../tests/model-evaluation/bounded-llama-comparison.json), [`bounded-llama-summary.json`](../tests/model-evaluation/bounded-llama-summary.json), and [`DIAGNOSIS.md`](../tests/model-evaluation/DIAGNOSIS.md). A byte-identical duplicate “partial” export was omitted from this contribution; the complete raw export is retained.
+The final bounded comparison is preserved in [`tests/model-evaluation/bounded-llama-comparison.json`](../tests/model-evaluation/bounded-llama-comparison.json), [`bounded-llama-summary.json`](../tests/model-evaluation/bounded-llama-summary.json), and [`DIAGNOSIS.md`](../tests/model-evaluation/DIAGNOSIS.md). The synchronized source includes `bounded-llama-partial.json`, a byte-identical duplicate of the complete export. It is retained as source evidence, not another trial or independent measurement.
 
 Both models used WebLLM **0.2.80**, q4f32_1 weights, a 4,096-token context, temperature 0.4, top-p 0.9, seed 42, max 16 output tokens, and at most three attempts per turn. Five targets were tested with fresh request contexts and public completed ranks/rejection reasons. No rejected candidate was officially scored.
 

@@ -43,15 +43,23 @@ Primary model references:
 
 ## From page load to the first round
 
-1. `app.js` shows setup, mode selection, and the public word bank. No model runs until **Load local AI & play** is selected.
+1. `app.js` immediately shows the game and public word bank, fixes visitor play to Friendly, and automatically loads models. Compact progress is visible; guessing and selection wait until ready. Loading failure exposes Retry without awarding a loss.
 2. `scorer.js` dynamically imports Transformers.js and loads MiniLM, downloading missing resources as needed.
 3. The scorer restores the 296 public vectors from Cache Storage if their vocabulary/configuration fingerprint and vector shapes are valid. Otherwise it embeds every reference word individually and saves them when browser storage is available.
 4. The scorer exports a copy of only the public words, their vectors, and vocabulary version. Extra typed-word cache entries and scorer closures are excluded.
 5. `search-runtime.js` creates a Web Worker. `search-core.js` builds predictions for every public word considered as a hypothetical secret.
 6. The controller chooses one of the 20 configured secrets, avoiding the previous target on a new match. The scorer privately prepares the actual target's comparison table.
-7. The human can type while the worker chooses a word. Friendly starts with a random public word, independent of the secret; Challenge calculates a deterministic information-seeking opener.
+7. The human can type while the worker chooses a word. Friendly starts with a random public word, independent of the secret. Challenge retains its deterministic information-seeking opener in isolated evaluation code; the visitor screen has no mode selector.
 
 The browser download hosts distribute files; they do not receive guesses as an inference API. Loading those files still makes ordinary network requests to the CDN/model hosts.
+
+## Automatic round progression and visitor interface
+
+`advance.js` owns a 2000 ms timer for each completed non-final pair. Pending work is keyed by match identity, epoch and completed-pair count. Repeated renders retain one timer; a cancellation generation rejects already-queued stale callbacks. `app.js` pauses scheduling while loading or a restart/reveal confirmation is open. Advancement clears and focuses the input, retaining both completed histories.
+
+Only the controller’s `result` phase may advance, with no error or match result and fewer than ten completed pairs. Exact outcomes and the ten-round limit are resolved first by the unchanged controller. Restart, reveal, page departure, errors and final states cancel pending work; cancelling confirmation resumes with a fresh full delay. Recovery preserves locked guesses. Neither timers nor inference errors fabricate completed pairs.
+
+This changes presentation/progression, not MiniLM configuration, feedback projection, worker inputs, official scoring or search policy. Technical explanations/diagnostics are absent from the visitor screen and retained here. The word bank still receives only public vocabulary, query text, human completed words and selection availability, never the hidden AI choice or target-derived ordering.
 
 ## Official similarity and exact ranks
 
@@ -124,7 +132,7 @@ Neither hidden guess appears as completed history early. Histories reject repeat
 
 The search adapter validates returned vocabulary membership and own-history uniqueness. It is not the retired Llama adapter's three-attempt generation loop. A worker error or inconsistent hypothesis set pauses play for explicit recovery; it never substitutes a scripted or random guess. A 15-second worker watchdog terminates stalled work. Reloading/retrying preserves a locked human guess, and match epochs discard late responses after reset or reveal. Recovery attempts do not consume rounds.
 
-Next player/restart recreates the worker and clears the match; MiniLM resources can stay loaded. Refresh discards the match and starts at setup. Old single-player session-storage entries are ignored/removed; no current secret or unfinished guess is restored.
+Play again/restart recreates the worker and clears the match; MiniLM resources can stay loaded. Refresh discards the match and automatically loads a fresh Friendly game. Old single-player session-storage entries are ignored/removed; no current secret or unfinished guess is restored.
 
 ## Caching and cost
 
