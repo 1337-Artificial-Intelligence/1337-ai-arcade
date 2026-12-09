@@ -128,6 +128,31 @@ node tests/model-evaluation/summarize-comparison.cjs
 
 The historical real-model browser harness is **http://localhost:8081/tests/model-evaluation/comparison.html**. Running it is optional and downloads large Llama models; it requires WebGPU and appropriate hardware. It is not required to run or validate the current game's UI. Earlier single-player and simulated-LLM fixture files are retained as historical material and are not the current game qualification procedure.
 
+## Production deployment — 2026-12-09
+
+**Live game:** [https://1337-ai-guess-secret-word.pages.dev/](https://1337-ai-guess-secret-word.pages.dev/)
+
+Cloudflare Pages Direct Upload published source commit [`df16fb0d904e970f1a0e7b5da5827e63c0ce2d3a`](https://github.com/1337-Artificial-Intelligence/1337-ai-arcade/commit/df16fb0d904e970f1a0e7b5da5827e63c0ce2d3a). Deployment ID: `89a7d243-b11d-40d6-b5af-76444c001399`; version URL: [89a7d243.1337-ai-guess-secret-word.pages.dev](https://89a7d243.1337-ai-guess-secret-word.pages.dev/). The dashboard confirmed **Success** and 13/13 uploaded files. This replaces the earlier single-player production deployment.
+
+The ZIP was assembled directly from the committed runtime files, with root-level HTML/CSS/JS assets and `reference.html`. It includes `advance.js` and excludes tests, raw benchmark logs, retired Llama adapters, and model weights. No build, GitHub automation, new backend, or paid inference service was added. GitHub commits and pushes remain the contributor's responsibility.
+
+### Checks performed on the public production URL
+
+Chrome opened the HTTPS game and automatically displayed model progress, reached Ready, enabled input, and locked the real search agent's guess without a start click. The 296-word panel was visible. Searching `keyboard` produced one match; selecting it filled the input without submitting. The current AI word remained hidden until the human locked a guess.
+
+A normal, uncontrolled Friendly match then completed with actual MiniLM scoring and the real search worker:
+
+| Round | Human guess / feedback | AI guess / feedback |
+|---|---|---|
+| 1 | keyboard / #81+ | fire / #31–80 |
+| 2 | ocean / #81+ | animal / #2–10 |
+| 3 | forest / #31–80 | tiger / #11–30 |
+| 4 | music / #81+ | elephant / #1 |
+
+Both words were revealed together, and non-final rounds advanced automatically without a Next round button. The input cleared and regained focus; previous feedback remained in the histories. The secret was revealed as **elephant** at the real AI win. The finish screen remained visible until **Play again** was clicked. After reset completed, the page showed round 1, both histories were empty, and the input was empty, enabled, and focused. No Chrome console errors were recorded during these checks.
+
+The observed document viewport was **1800 × 986**, with matching document scroll width/height and no page overflow. This hosted check did not repeat every 55-unit-test or 62-development-browser assertion, simulate round-ten outcomes, or qualify physical mobile devices. Initial hosted model loading was not timed as a cold-cache benchmark. A separate non-browser HTTP checksum attempt returned 403; live per-file byte/hash parity was therefore not independently established through that route. The archive's committed-file provenance and the public browser behavior were verified separately.
+
 ## Remaining limits
 
-Current cold MiniLM downloads and exact transfer bytes have not been remeasured for this source contribution. Model/cache behavior across browsers and eviction, real network/storage failures, physical mobile performance, screen-reader accessibility, and broader human win/enjoyment rates remain unqualified. Library/model changes may alter embeddings; the benchmark record applies to the stated configuration. No website deployment is part of this contribution.
+Current cold MiniLM downloads and exact transfer bytes have not been remeasured for this source contribution. Model/cache behavior across browsers and eviction, real network/storage failures, physical mobile performance, screen-reader accessibility, and broader human win/enjoyment rates remain unqualified. Library/model changes may alter embeddings; the benchmark record applies to the stated configuration. The production deployment above has a limited hosted smoke check, not a new cross-device qualification.

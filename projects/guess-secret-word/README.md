@@ -6,6 +6,10 @@ The current opponent is a **MiniLM-guided search algorithm**. MiniLM supplies se
 
 **Contributor:** [Mohamed Aqlil](https://github.com/mohamedaqlil).
 
+**Play online:** [1337 AI Club — Guess the Secret Word](https://1337-ai-guess-secret-word.pages.dev/)
+
+The hosted game automatically starts Friendly mode. The first visit needs internet to download MiniLM; guesses and opponent decisions run in your browser. The Cloudflare Pages deployment was updated on **2026-12-09** from source commit [`df16fb0`](https://github.com/1337-Artificial-Intelligence/1337-ai-arcade/commit/df16fb0d904e970f1a0e7b5da5827e63c0ce2d3a). See the [hosted verification](docs/VALIDATION.md#production-deployment--2026-12-09) for what was checked online.
+
 ## Quick start
 
 From the club repository root:
