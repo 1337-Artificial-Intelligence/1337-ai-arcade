@@ -1,0 +1,3684 @@
+{
+  "run_id": "bf374066b88c4a7ba46015b09dc23e36",
+  "experiment_seed": 42,
+  "torch_version": "2.8.0+cu128",
+  "execution": {
+    "threads": 1,
+    "device": "cpu"
+  },
+  "settings": {
+    "hidden_layers": [
+      128,
+      128
+    ],
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "batch_size": 128,
+    "replay_capacity": 50000,
+    "warmup_steps": 2000,
+    "epsilon_start": 1.0,
+    "epsilon_min": 0.05,
+    "epsilon_decay_steps": 80000,
+    "target_update_interval": 1000,
+    "optimization_interval": 4,
+    "gradient_clip": 10.0,
+    "double_dqn": true
+  },
+  "run": {
+    "event": "run_end",
+    "step": 400000,
+    "stage": "R4",
+    "status": "training",
+    "mastered": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "episodes": 1490,
+    "steps": 400000,
+    "updates": 98003,
+    "epsilon": 0.05,
+    "runtime": 658.6693853100005,
+    "rollout_seconds": 487.2737354790079,
+    "transitions_s": 607.2849428271838,
+    "interrupted": false
+  },
+  "simulation_ticks": 1599535,
+  "syncs": 403,
+  "final_stage_progress": {
+    "stage": "R4",
+    "steps": 110830,
+    "episodes": 407,
+    "successes": 0,
+    "last_eval": 110146,
+    "status": "training"
+  },
+  "latest_sha256": "0209872267546ab4da290db2d5b55ff42c6ad8c33a8457b74737d5dc7ffda278",
+  "stages": {
+    "R1": {
+      "episodes": 900,
+      "steps": 216000,
+      "initial": {
+        "easy": {
+          "episodes": 24,
+          "ticks": 23040,
+          "decisions": 5760,
+          "seconds": 384.0,
+          "reward": -5.041666666666667,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.0,
+            "obstacles": -5.041666666666667,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -5.041666666666667
+          },
+          "penalties": 121,
+          "apples": 0,
+          "sections": 177,
+          "clean_sections": 63,
+          "penalties_min": 18.90625,
+          "apples_min": 0.0,
+          "collision_free": 0,
+          "navigation": 0.3559322033898305,
+          "mean_longest_streak": 1.9583333333333333,
+          "speed": 206.84895833333113,
+          "boost_utilization": 0.0,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            0,
+            834,
+            4926
+          ]
+        }
+      },
+      "last": {
+        "easy": {
+          "episodes": 24,
+          "ticks": 23040,
+          "decisions": 5760,
+          "seconds": 384.0,
+          "reward": -0.625,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.0,
+            "obstacles": -0.625,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -0.625
+          },
+          "penalties": 15,
+          "apples": 0,
+          "sections": 214,
+          "clean_sections": 199,
+          "penalties_min": 2.34375,
+          "apples_min": 0.0,
+          "collision_free": 0.5,
+          "navigation": 0.9299065420560748,
+          "mean_longest_streak": 7.541666666666667,
+          "speed": 244.53559027777533,
+          "boost_utilization": 0.0,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            2052,
+            2716,
+            992
+          ]
+        }
+      },
+      "last_validation_step": 216000,
+      "best_validation_step": 216000,
+      "best": {
+        "easy": {
+          "episodes": 24,
+          "ticks": 23040,
+          "decisions": 5760,
+          "seconds": 384.0,
+          "reward": -0.625,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.0,
+            "obstacles": -0.625,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -0.625
+          },
+          "penalties": 15,
+          "apples": 0,
+          "sections": 214,
+          "clean_sections": 199,
+          "penalties_min": 2.34375,
+          "apples_min": 0.0,
+          "collision_free": 0.5,
+          "navigation": 0.9299065420560748,
+          "mean_longest_streak": 7.541666666666667,
+          "speed": 244.53559027777533,
+          "boost_utilization": 0.0,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            2052,
+            2716,
+            992
+          ]
+        }
+      },
+      "best_score": [
+        -2.34375,
+        0.9299065420560748,
+        0.5
+      ],
+      "best_policy_sha256": "00e89cbc7a3d3b26cea64ecf1ada1fc6fe34298e58f67c875e39b58c6fe5a84c",
+      "episode_mean_learning_range": {
+        "loss": [
+          0.0011094519184553064,
+          0.010398628168154463
+        ],
+        "mean_q": [
+          -0.6102118263641994,
+          -0.04921276699751616
+        ],
+        "mean_target": [
+          -0.6104508539040884,
+          -0.048896110927065216
+        ],
+        "gradient_norm": [
+          0.021445121476426722,
+          0.14520165373881658
+        ]
+      },
+      "training_actions": [
+        79052,
+        75594,
+        61354
+      ],
+      "last_episode_learning": {
+        "loss": 0.0017857648873662888,
+        "mean_q": -0.22825331861774126,
+        "mean_target": -0.22851650690039,
+        "gradient_norm": 0.11961229791243871
+      },
+      "validation_history": [
+        {
+          "step": 0,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 18.90625,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.3559322033898305,
+              "mean_longest_streak": 1.9583333333333333
+            }
+          }
+        },
+        {
+          "step": 12000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 15.9375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.46153846153846156,
+              "mean_longest_streak": 2.6666666666666665
+            }
+          }
+        },
+        {
+          "step": 24000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 16.25,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.45054945054945056,
+              "mean_longest_streak": 2.4583333333333335
+            }
+          }
+        },
+        {
+          "step": 36000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 17.03125,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.4375,
+              "mean_longest_streak": 2.5416666666666665
+            }
+          }
+        },
+        {
+          "step": 48000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 14.21875,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.5347593582887701,
+              "mean_longest_streak": 2.875
+            }
+          }
+        },
+        {
+          "step": 60000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 14.375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.5268817204301075,
+              "mean_longest_streak": 2.875
+            }
+          }
+        },
+        {
+          "step": 72000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 15.9375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.4725274725274725,
+              "mean_longest_streak": 2.6666666666666665
+            }
+          }
+        },
+        {
+          "step": 84000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 12.34375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.6096256684491979,
+              "mean_longest_streak": 3.375
+            }
+          }
+        },
+        {
+          "step": 96000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 12.34375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.6,
+              "mean_longest_streak": 3.875
+            }
+          }
+        },
+        {
+          "step": 108000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 11.40625,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.634020618556701,
+              "mean_longest_streak": 3.7916666666666665
+            }
+          }
+        },
+        {
+          "step": 120000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 13.125,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.5752688172043011,
+              "mean_longest_streak": 3.3333333333333335
+            }
+          }
+        },
+        {
+          "step": 132000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 12.65625,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.582010582010582,
+              "mean_longest_streak": 3.5
+            }
+          }
+        },
+        {
+          "step": 144000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 10.3125,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.6683937823834197,
+              "mean_longest_streak": 4.166666666666667
+            }
+          }
+        },
+        {
+          "step": 156000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 8.59375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.7323232323232324,
+              "mean_longest_streak": 4.375
+            }
+          }
+        },
+        {
+          "step": 168000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 9.0625,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.7282051282051282,
+              "mean_longest_streak": 4.375
+            }
+          }
+        },
+        {
+          "step": 180000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 7.65625,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0.08333333333333333,
+              "navigation": 0.76,
+              "mean_longest_streak": 5.166666666666667
+            }
+          }
+        },
+        {
+          "step": 192000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 10.78125,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.6476683937823834,
+              "mean_longest_streak": 4.041666666666667
+            }
+          }
+        },
+        {
+          "step": 204000,
+          "consecutive": 1,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 2.96875,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0.5416666666666666,
+              "navigation": 0.9234449760765551,
+              "mean_longest_streak": 7.208333333333333
+            }
+          }
+        },
+        {
+          "step": 216000,
+          "consecutive": 2,
+          "status": "mastered",
+          "results": {
+            "easy": {
+              "penalties_min": 2.34375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0.5,
+              "navigation": 0.9299065420560748,
+              "mean_longest_streak": 7.541666666666667
+            }
+          }
+        }
+      ]
+    },
+    "R2": {
+      "episodes": 102,
+      "steps": 36720,
+      "initial": {
+        "normal": {
+          "episodes": 24,
+          "ticks": 34560,
+          "decisions": 8640,
+          "seconds": 576.0,
+          "reward": -5.375,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.0,
+            "obstacles": -5.375,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -5.375
+          },
+          "penalties": 129,
+          "apples": 0,
+          "sections": 367,
+          "clean_sections": 247,
+          "penalties_min": 13.4375,
+          "apples_min": 0.0,
+          "collision_free": 0,
+          "navigation": 0.6730245231607629,
+          "mean_longest_streak": 5.416666666666667,
+          "speed": 218.96122685185318,
+          "boost_utilization": 0.0,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            2239,
+            4777,
+            1624
+          ]
+        }
+      },
+      "last": {
+        "normal": {
+          "episodes": 24,
+          "ticks": 34560,
+          "decisions": 8640,
+          "seconds": 576.0,
+          "reward": -0.5,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.0,
+            "obstacles": -0.5,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -0.5
+          },
+          "penalties": 12,
+          "apples": 0,
+          "sections": 418,
+          "clean_sections": 406,
+          "penalties_min": 1.25,
+          "apples_min": 0.0,
+          "collision_free": 0.5416666666666666,
+          "navigation": 0.9712918660287081,
+          "mean_longest_streak": 15.208333333333334,
+          "speed": 246.98784722222615,
+          "boost_utilization": 0.0,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            2834,
+            3559,
+            2247
+          ]
+        }
+      },
+      "last_validation_step": 252720,
+      "best_validation_step": 252720,
+      "best": {
+        "normal": {
+          "episodes": 24,
+          "ticks": 34560,
+          "decisions": 8640,
+          "seconds": 576.0,
+          "reward": -0.5,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.0,
+            "obstacles": -0.5,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -0.5
+          },
+          "penalties": 12,
+          "apples": 0,
+          "sections": 418,
+          "clean_sections": 406,
+          "penalties_min": 1.25,
+          "apples_min": 0.0,
+          "collision_free": 0.5416666666666666,
+          "navigation": 0.9712918660287081,
+          "mean_longest_streak": 15.208333333333334,
+          "speed": 246.98784722222615,
+          "boost_utilization": 0.0,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            2834,
+            3559,
+            2247
+          ]
+        }
+      },
+      "best_score": [
+        -1.25,
+        0.9712918660287081,
+        0.5416666666666666
+      ],
+      "best_policy_sha256": "65f20c717e301c50bea08d647d2f647a696f7bcf0b906ec91e219e4cfa8043e6",
+      "episode_mean_learning_range": {
+        "loss": [
+          0.001724242731062178,
+          0.004135221428885238
+        ],
+        "mean_q": [
+          -0.3957368241416083,
+          -0.07361110591640076
+        ],
+        "mean_target": [
+          -0.3960986597670449,
+          -0.07393133524391386
+        ],
+        "gradient_norm": [
+          0.08693106741540962,
+          0.17333490301559612
+        ]
+      },
+      "training_actions": [
+        12528,
+        13447,
+        10745
+      ],
+      "last_episode_learning": {
+        "loss": 0.0021235821325616498,
+        "mean_q": -0.07361110591640076,
+        "mean_target": -0.07393133524391386,
+        "gradient_norm": 0.09752904582354757
+      },
+      "validation_history": [
+        {
+          "step": 216000,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "normal": {
+              "penalties_min": 13.4375,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.6730245231607629,
+              "mean_longest_streak": 5.416666666666667
+            }
+          }
+        },
+        {
+          "step": 228240,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "normal": {
+              "penalties_min": 2.6041666666666665,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0.4583333333333333,
+              "navigation": 0.9440389294403893,
+              "mean_longest_streak": 14.208333333333334
+            }
+          }
+        },
+        {
+          "step": 240480,
+          "consecutive": 1,
+          "status": "training",
+          "results": {
+            "normal": {
+              "penalties_min": 2.2916666666666665,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0.25,
+              "navigation": 0.9468599033816425,
+              "mean_longest_streak": 14.666666666666666
+            }
+          }
+        },
+        {
+          "step": 252720,
+          "consecutive": 2,
+          "status": "mastered",
+          "results": {
+            "normal": {
+              "penalties_min": 1.25,
+              "apples_min": 0.0,
+              "survival": null,
+              "collision_free": 0.5416666666666666,
+              "navigation": 0.9712918660287081,
+              "mean_longest_streak": 15.208333333333334
+            }
+          }
+        }
+      ]
+    },
+    "R3": {
+      "episodes": 81,
+      "steps": 36450,
+      "initial": {
+        "normal": {
+          "episodes": 24,
+          "ticks": 43200,
+          "decisions": 10800,
+          "seconds": 720.0,
+          "reward": -11.625,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 0.6666666666666666,
+            "obstacles": -12.291666666666666,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": -11.625
+          },
+          "penalties": 295,
+          "apples": 16,
+          "sections": 413,
+          "clean_sections": 122,
+          "penalties_min": 24.583333333333332,
+          "apples_min": 1.3333333333333333,
+          "collision_free": 0,
+          "navigation": 0.29539951573849876,
+          "mean_longest_streak": 2.375,
+          "speed": 193.33234953703857,
+          "boost_utilization": 0.04863425925925926,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            2263,
+            2341,
+            6196
+          ]
+        }
+      },
+      "last": {
+        "normal": {
+          "episodes": 24,
+          "ticks": 43200,
+          "decisions": 10800,
+          "seconds": 720.0,
+          "reward": 8.875,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 11.666666666666666,
+            "obstacles": -2.7916666666666665,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": 8.875
+          },
+          "penalties": 67,
+          "apples": 280,
+          "sections": 627,
+          "clean_sections": 561,
+          "penalties_min": 5.583333333333333,
+          "apples_min": 23.333333333333332,
+          "collision_free": 0,
+          "navigation": 0.8947368421052632,
+          "mean_longest_streak": 13.291666666666666,
+          "speed": 290.17256944444586,
+          "boost_utilization": 0.6518055555555555,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            3296,
+            4571,
+            2933
+          ]
+        }
+      },
+      "last_validation_step": 289170,
+      "best_validation_step": 289170,
+      "best": {
+        "normal": {
+          "episodes": 24,
+          "ticks": 43200,
+          "decisions": 10800,
+          "seconds": 720.0,
+          "reward": 8.875,
+          "reward_components": {
+            "time": 0.0,
+            "apples": 11.666666666666666,
+            "obstacles": -2.7916666666666665,
+            "distance": 0.0,
+            "terminal": 0.0,
+            "total": 8.875
+          },
+          "penalties": 67,
+          "apples": 280,
+          "sections": 627,
+          "clean_sections": 561,
+          "penalties_min": 5.583333333333333,
+          "apples_min": 23.333333333333332,
+          "collision_free": 0,
+          "navigation": 0.8947368421052632,
+          "mean_longest_streak": 13.291666666666666,
+          "speed": 290.17256944444586,
+          "boost_utilization": 0.6518055555555555,
+          "capture": null,
+          "survival": null,
+          "survival_mean": null,
+          "survival_median": null,
+          "distance_mean": null,
+          "distance_min": null,
+          "actions": [
+            3296,
+            4571,
+            2933
+          ]
+        }
+      },
+      "best_score": [
+        true,
+        23.333333333333332,
+        -5.583333333333333
+      ],
+      "best_policy_sha256": "30c234fa78add7b49e51cbcd2b0287c532891784429a149c7e5c4de7ab9070bd",
+      "episode_mean_learning_range": {
+        "loss": [
+          0.0041915953151090484,
+          0.012057697975315747
+        ],
+        "mean_q": [
+          -0.257133424282074,
+          0.20603815259944117
+        ],
+        "mean_target": [
+          -0.25698883631931885,
+          0.2063651836610266
+        ],
+        "gradient_norm": [
+          0.13708749869173126,
+          0.36782014835625887
+        ]
+      },
+      "training_actions": [
+        12195,
+        12350,
+        11905
+      ],
+      "last_episode_learning": {
+        "loss": 0.009324864634046597,
+        "mean_q": 0.20603815259944117,
+        "mean_target": 0.2063651836610266,
+        "gradient_norm": 0.36782014835625887
+      },
+      "validation_history": [
+        {
+          "step": 252720,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "normal": {
+              "penalties_min": 24.583333333333332,
+              "apples_min": 1.3333333333333333,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.29539951573849876,
+              "mean_longest_streak": 2.375
+            }
+          }
+        },
+        {
+          "step": 264870,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "normal": {
+              "penalties_min": 12.583333333333334,
+              "apples_min": 13.333333333333334,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.722735674676525,
+              "mean_longest_streak": 7.5
+            }
+          }
+        },
+        {
+          "step": 277020,
+          "consecutive": 1,
+          "status": "training",
+          "results": {
+            "normal": {
+              "penalties_min": 9.333333333333334,
+              "apples_min": 16.083333333333332,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.8120689655172414,
+              "mean_longest_streak": 9.5
+            }
+          }
+        },
+        {
+          "step": 289170,
+          "consecutive": 2,
+          "status": "mastered",
+          "results": {
+            "normal": {
+              "penalties_min": 5.583333333333333,
+              "apples_min": 23.333333333333332,
+              "survival": null,
+              "collision_free": 0,
+              "navigation": 0.8947368421052632,
+              "mean_longest_streak": 13.291666666666666
+            }
+          }
+        }
+      ]
+    },
+    "R4": {
+      "episodes": 407,
+      "steps": 110830,
+      "initial": {
+        "easy": {
+          "episodes": 24,
+          "ticks": 19223,
+          "decisions": 4812,
+          "seconds": 320.3833333333333,
+          "reward": -15.587375128366217,
+          "reward_components": {
+            "time": 2.002395833333324,
+            "apples": 2.2083333333333335,
+            "obstacles": -2.8333333333333335,
+            "distance": -0.2981042950328831,
+            "terminal": -16.666666666666668,
+            "total": -15.587375128366213
+          },
+          "penalties": 68,
+          "apples": 53,
+          "sections": 169,
+          "clean_sections": 103,
+          "penalties_min": 12.734744836914114,
+          "apples_min": 9.925609946418353,
+          "collision_free": 0,
+          "navigation": 0.6094674556213018,
+          "mean_longest_streak": 2.7916666666666665,
+          "speed": 234.92088706561665,
+          "boost_utilization": 0.20449461582479322,
+          "capture": 0.9166666666666666,
+          "survival": 0.08333333333333333,
+          "survival_mean": 13.349305555555555,
+          "survival_median": 10.891666666666666,
+          "distance_mean": 303.39628620321025,
+          "distance_min": 33.999999999999794,
+          "actions": [
+            1877,
+            1631,
+            1304
+          ]
+        },
+        "normal": {
+          "episodes": 24,
+          "ticks": 7319,
+          "decisions": 1839,
+          "seconds": 121.98333333333333,
+          "reward": -20.57860416666667,
+          "reward_components": {
+            "time": 0.7623958333333337,
+            "apples": 0.8333333333333334,
+            "obstacles": -1.9583333333333333,
+            "distance": -0.21600000000000005,
+            "terminal": -20.0,
+            "total": -20.578604166666665
+          },
+          "penalties": 47,
+          "apples": 20,
+          "sections": 63,
+          "clean_sections": 20,
+          "penalties_min": 23.117912283098782,
+          "apples_min": 9.837409482169695,
+          "collision_free": 0,
+          "navigation": 0.31746031746031744,
+          "mean_longest_streak": 0.75,
+          "speed": 224.1140210225473,
+          "boost_utilization": 0.32080885366853396,
+          "capture": 1,
+          "survival": 0,
+          "survival_mean": 5.082638888888889,
+          "survival_median": 4.266666666666667,
+          "distance_mean": 208.18674482260437,
+          "distance_min": 33.999999999999645,
+          "actions": [
+            814,
+            465,
+            560
+          ]
+        }
+      },
+      "last": {
+        "easy": {
+          "episodes": 24,
+          "ticks": 38432,
+          "decisions": 9609,
+          "seconds": 640.5333333333333,
+          "reward": 19.11305844346895,
+          "reward_components": {
+            "time": 4.003333333333292,
+            "apples": 6.541666666666667,
+            "obstacles": -1.4583333333333333,
+            "distance": 0.026391776802284012,
+            "terminal": 10.0,
+            "total": 19.113058443468947
+          },
+          "penalties": 35,
+          "apples": 157,
+          "sections": 398,
+          "clean_sections": 367,
+          "penalties_min": 3.278517901748543,
+          "apples_min": 14.706494587843464,
+          "collision_free": 0.08333333333333333,
+          "navigation": 0.9221105527638191,
+          "mean_longest_streak": 11.791666666666666,
+          "speed": 268.9281175275995,
+          "boost_utilization": 0.3003486677768526,
+          "capture": 0.25,
+          "survival": 0.75,
+          "survival_mean": 26.68888888888889,
+          "survival_median": 30.0,
+          "distance_mean": 545.7817247994899,
+          "distance_min": 33.99999999999994,
+          "actions": [
+            2432,
+            5243,
+            1934
+          ]
+        },
+        "normal": {
+          "episodes": 24,
+          "ticks": 21328,
+          "decisions": 5342,
+          "seconds": 355.4666666666667,
+          "reward": -14.786,
+          "reward_components": {
+            "time": 2.221666666666652,
+            "apples": 5.041666666666667,
+            "obstacles": -1.8333333333333333,
+            "distance": -0.21600000000000008,
+            "terminal": -20.0,
+            "total": -14.785999999999996
+          },
+          "penalties": 44,
+          "apples": 121,
+          "sections": 289,
+          "clean_sections": 252,
+          "penalties_min": 7.426856714178544,
+          "apples_min": 20.423855963990995,
+          "collision_free": 0.08333333333333333,
+          "navigation": 0.8719723183391004,
+          "mean_longest_streak": 8.791666666666666,
+          "speed": 283.32889406771466,
+          "boost_utilization": 0.5906789197299325,
+          "capture": 1,
+          "survival": 0,
+          "survival_mean": 14.811111111111112,
+          "survival_median": 12.033333333333333,
+          "distance_mean": 361.1334460552342,
+          "distance_min": 33.99999999999908,
+          "actions": [
+            1375,
+            2938,
+            1029
+          ]
+        }
+      },
+      "last_validation_step": 399316,
+      "best_validation_step": 362518,
+      "best": {
+        "easy": {
+          "episodes": 24,
+          "ticks": 40553,
+          "decisions": 10140,
+          "seconds": 675.8833333333333,
+          "reward": 19.91192886301279,
+          "reward_components": {
+            "time": 4.2242708333332875,
+            "apples": 7.0,
+            "obstacles": -1.4166666666666667,
+            "distance": 0.10432469634612242,
+            "terminal": 10.0,
+            "total": 19.911928863012786
+          },
+          "penalties": 34,
+          "apples": 168,
+          "sections": 423,
+          "clean_sections": 391,
+          "penalties_min": 3.018272384287229,
+          "apples_min": 14.913816487066308,
+          "collision_free": 0.2916666666666667,
+          "navigation": 0.9243498817966903,
+          "mean_longest_streak": 12.916666666666666,
+          "speed": 269.4212186936049,
+          "boost_utilization": 0.30350405641999356,
+          "capture": 0.25,
+          "survival": 0.75,
+          "survival_mean": 28.161805555555556,
+          "survival_median": 30.0,
+          "distance_mean": 510.620966452667,
+          "distance_min": 33.99999999999961,
+          "actions": [
+            3334,
+            3868,
+            2938
+          ]
+        },
+        "normal": {
+          "episodes": 24,
+          "ticks": 27200,
+          "decisions": 6809,
+          "seconds": 453.3333333333333,
+          "reward": -10.74170919768373,
+          "reward_components": {
+            "time": 2.833333333333309,
+            "apples": 6.625,
+            "obstacles": -1.6666666666666667,
+            "distance": -0.20004253101706074,
+            "terminal": -18.333333333333332,
+            "total": -10.741709197683731
+          },
+          "penalties": 40,
+          "apples": 159,
+          "sections": 384,
+          "clean_sections": 348,
+          "penalties_min": 5.294117647058823,
+          "apples_min": 21.044117647058826,
+          "collision_free": 0.125,
+          "navigation": 0.90625,
+          "mean_longest_streak": 10.041666666666666,
+          "speed": 289.79367679028786,
+          "boost_utilization": 0.6090808823529412,
+          "capture": 0.9583333333333334,
+          "survival": 0.041666666666666664,
+          "survival_mean": 18.88888888888889,
+          "survival_median": 14.733333333333334,
+          "distance_mean": 389.4839834521107,
+          "distance_min": 33.999999999999744,
+          "actions": [
+            2181,
+            2653,
+            1975
+          ]
+        }
+      },
+      "best_score": [
+        0.041666666666666664,
+        0.3958333333333333,
+        -4.156195015673026,
+        17.978967067062566
+      ],
+      "best_policy_sha256": "f94be486d01d75dbb0d416a890c49925f95aaa6571cafb7069d291510ee94463",
+      "episode_mean_learning_range": {
+        "loss": [
+          0.02425436648939337,
+          0.19798703357163402
+        ],
+        "mean_q": [
+          0.1992306878620928,
+          2.574821797864778
+        ],
+        "mean_target": [
+          0.05391444050921844,
+          2.5615623274019788
+        ],
+        "gradient_norm": [
+          0.20891947705637326,
+          1.3300504595041276
+        ]
+      },
+      "training_actions": [
+        41464,
+        35753,
+        33613
+      ],
+      "last_episode_learning": {
+        "loss": 0.06767717857534687,
+        "mean_q": 2.499039947986603,
+        "mean_target": 2.4910928905010223,
+        "gradient_norm": 0.8186716847121716
+      },
+      "validation_history": [
+        {
+          "step": 289170,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 12.734744836914114,
+              "apples_min": 9.925609946418353,
+              "survival": 0.08333333333333333,
+              "collision_free": 0,
+              "navigation": 0.6094674556213018,
+              "mean_longest_streak": 2.7916666666666665
+            },
+            "normal": {
+              "penalties_min": 23.117912283098782,
+              "apples_min": 9.837409482169695,
+              "survival": 0,
+              "collision_free": 0,
+              "navigation": 0.31746031746031744,
+              "mean_longest_streak": 0.75
+            }
+          }
+        },
+        {
+          "step": 301512,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 6.795887409405022,
+              "apples_min": 9.46570032024271,
+              "survival": 0.25,
+              "collision_free": 0.041666666666666664,
+              "navigation": 0.8140350877192982,
+              "mean_longest_streak": 6.875
+            },
+            "normal": {
+              "penalties_min": 12.015154248601839,
+              "apples_min": 11.365686451380117,
+              "survival": 0,
+              "collision_free": 0.08333333333333333,
+              "navigation": 0.7377049180327869,
+              "mean_longest_streak": 2.7916666666666665
+            }
+          }
+        },
+        {
+          "step": 313515,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 4.827284652383034,
+              "apples_min": 10.59903804110188,
+              "survival": 0.5833333333333334,
+              "collision_free": 0.125,
+              "navigation": 0.8660714285714286,
+              "mean_longest_streak": 9
+            },
+            "normal": {
+              "penalties_min": 7.623471548603046,
+              "apples_min": 12.54184028963727,
+              "survival": 0,
+              "collision_free": 0.25,
+              "navigation": 0.8379888268156425,
+              "mean_longest_streak": 5.041666666666667
+            }
+          }
+        },
+        {
+          "step": 325661,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 5.250846244874371,
+              "apples_min": 13.077579326856922,
+              "survival": 0.7083333333333334,
+              "collision_free": 0.041666666666666664,
+              "navigation": 0.8591160220994475,
+              "mean_longest_streak": 9.333333333333334
+            },
+            "normal": {
+              "penalties_min": 7.935633197398876,
+              "apples_min": 17.6567838642125,
+              "survival": 0,
+              "collision_free": 0.08333333333333333,
+              "navigation": 0.8445378151260504,
+              "mean_longest_streak": 6.166666666666667
+            }
+          }
+        },
+        {
+          "step": 337970,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 2.336266645899852,
+              "apples_min": 10.092671910287361,
+              "survival": 0.5416666666666666,
+              "collision_free": 0.2916666666666667,
+              "navigation": 0.9405684754521964,
+              "mean_longest_streak": 13.541666666666666
+            },
+            "normal": {
+              "penalties_min": 4.9607275733774285,
+              "apples_min": 16.701116163704008,
+              "survival": 0,
+              "collision_free": 0.25,
+              "navigation": 0.9155405405405406,
+              "mean_longest_streak": 10.25
+            }
+          }
+        },
+        {
+          "step": 350091,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 6.319619546136415,
+              "apples_min": 11.375315183045547,
+              "survival": 0.4583333333333333,
+              "collision_free": 0.041666666666666664,
+              "navigation": 0.8245033112582781,
+              "mean_longest_streak": 7.041666666666667
+            },
+            "normal": {
+              "penalties_min": 14.338821030270843,
+              "apples_min": 14.338821030270843,
+              "survival": 0,
+              "collision_free": 0,
+              "navigation": 0.6747967479674797,
+              "mean_longest_streak": 2.375
+            }
+          }
+        },
+        {
+          "step": 362518,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 3.018272384287229,
+              "apples_min": 14.913816487066308,
+              "survival": 0.75,
+              "collision_free": 0.2916666666666667,
+              "navigation": 0.9243498817966903,
+              "mean_longest_streak": 12.916666666666666
+            },
+            "normal": {
+              "penalties_min": 5.294117647058823,
+              "apples_min": 21.044117647058826,
+              "survival": 0.041666666666666664,
+              "collision_free": 0.125,
+              "navigation": 0.90625,
+              "mean_longest_streak": 10.041666666666666
+            }
+          }
+        },
+        {
+          "step": 374726,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 3.8840061049418453,
+              "apples_min": 13.641387295405504,
+              "survival": 0.6666666666666666,
+              "collision_free": 0.125,
+              "navigation": 0.8940568475452196,
+              "mean_longest_streak": 11.375
+            },
+            "normal": {
+              "penalties_min": 8.568999716633607,
+              "apples_min": 17.95409464437518,
+              "survival": 0,
+              "collision_free": 0.20833333333333334,
+              "navigation": 0.8289473684210527,
+              "mean_longest_streak": 5.75
+            }
+          }
+        },
+        {
+          "step": 386898,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 2.1810471045589943,
+              "apples_min": 16.08522239612258,
+              "survival": 0.75,
+              "collision_free": 0.375,
+              "navigation": 0.9449760765550239,
+              "mean_longest_streak": 14.791666666666666
+            },
+            "normal": {
+              "penalties_min": 7.084444833165697,
+              "apples_min": 19.521581318056587,
+              "survival": 0.041666666666666664,
+              "collision_free": 0.125,
+              "navigation": 0.8753993610223643,
+              "mean_longest_streak": 9.458333333333334
+            }
+          }
+        },
+        {
+          "step": 399316,
+          "consecutive": 0,
+          "status": "training",
+          "results": {
+            "easy": {
+              "penalties_min": 3.278517901748543,
+              "apples_min": 14.706494587843464,
+              "survival": 0.75,
+              "collision_free": 0.08333333333333333,
+              "navigation": 0.9221105527638191,
+              "mean_longest_streak": 11.791666666666666
+            },
+            "normal": {
+              "penalties_min": 7.426856714178544,
+              "apples_min": 20.423855963990995,
+              "survival": 0,
+              "collision_free": 0.08333333333333333,
+              "navigation": 0.8719723183391004,
+              "mean_longest_streak": 8.791666666666666
+            }
+          }
+        }
+      ]
+    }
+  },
+  "heldout": {
+    "R1": {
+      "selected_policy": "R1",
+      "stage": "R1",
+      "split": "test",
+      "env_overrides": {},
+      "seeds": [
+        2147483690,
+        2147483691,
+        2147483692,
+        2147483693,
+        2147483694,
+        2147483695,
+        2147483696,
+        2147483697,
+        2147483698,
+        2147483699,
+        2147483700,
+        2147483701,
+        2147483702,
+        2147483703,
+        2147483704,
+        2147483705,
+        2147483706,
+        2147483707,
+        2147483708,
+        2147483709,
+        2147483710,
+        2147483711,
+        2147483712,
+        2147483713
+      ],
+      "results": {
+        "stay": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 23040,
+            "decisions": 5760,
+            "seconds": 384.0,
+            "reward": -4.583333333333333,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -4.583333333333333,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -4.583333333333333
+            },
+            "penalties": 110,
+            "apples": 0,
+            "sections": 180,
+            "clean_sections": 75,
+            "penalties_min": 17.1875,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.4166666666666667,
+            "mean_longest_streak": 2.625,
+            "speed": 209.98697916666427,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              0,
+              5760,
+              0
+            ]
+          }
+        },
+        "up": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 23040,
+            "decisions": 5760,
+            "seconds": 384.0,
+            "reward": -5.291666666666667,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -5.291666666666667,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -5.291666666666667
+            },
+            "penalties": 127,
+            "apples": 0,
+            "sections": 177,
+            "clean_sections": 56,
+            "penalties_min": 19.84375,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.3163841807909605,
+            "mean_longest_streak": 1.5833333333333333,
+            "speed": 204.21006944444244,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              5760,
+              0,
+              0
+            ]
+          }
+        },
+        "down": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 23040,
+            "decisions": 5760,
+            "seconds": 384.0,
+            "reward": -4.833333333333333,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -4.833333333333333,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -4.833333333333333
+            },
+            "penalties": 116,
+            "apples": 0,
+            "sections": 182,
+            "clean_sections": 72,
+            "penalties_min": 18.125,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.3956043956043956,
+            "mean_longest_streak": 2.3333333333333335,
+            "speed": 209.29687499999764,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              0,
+              0,
+              5760
+            ]
+          }
+        },
+        "random": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 23040,
+            "decisions": 5760,
+            "seconds": 384.0,
+            "reward": -4.625,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -4.625,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -4.625
+            },
+            "penalties": 111,
+            "apples": 0,
+            "sections": 184,
+            "clean_sections": 75,
+            "penalties_min": 17.34375,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.4076086956521739,
+            "mean_longest_streak": 2.1666666666666665,
+            "speed": 209.37934027777558,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              1914,
+              1997,
+              1849
+            ]
+          }
+        },
+        "scripted": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 23040,
+            "decisions": 5760,
+            "seconds": 384.0,
+            "reward": 0.0,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -0.0,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": 0.0
+            },
+            "penalties": 0,
+            "apples": 0,
+            "sections": 216,
+            "clean_sections": 216,
+            "penalties_min": 0.0,
+            "apples_min": 0.0,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 9,
+            "speed": 249.99999999999784,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              236,
+              5262,
+              262
+            ]
+          }
+        },
+        "trained": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 23040,
+            "decisions": 5760,
+            "seconds": 384.0,
+            "reward": -1.5833333333333333,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -1.5833333333333333,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -1.5833333333333333
+            },
+            "penalties": 38,
+            "apples": 0,
+            "sections": 205,
+            "clean_sections": 168,
+            "penalties_min": 5.9375,
+            "apples_min": 0.0,
+            "collision_free": 0.08333333333333333,
+            "navigation": 0.8195121951219512,
+            "mean_longest_streak": 6,
+            "speed": 235.8984374999972,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              1870,
+              2628,
+              1262
+            ]
+          }
+        }
+      },
+      "duration": 10.516138731996762
+    },
+    "R2": {
+      "selected_policy": "R2",
+      "stage": "R2",
+      "split": "test",
+      "env_overrides": {},
+      "seeds": [
+        2147483690,
+        2147483691,
+        2147483692,
+        2147483693,
+        2147483694,
+        2147483695,
+        2147483696,
+        2147483697,
+        2147483698,
+        2147483699,
+        2147483700,
+        2147483701,
+        2147483702,
+        2147483703,
+        2147483704,
+        2147483705,
+        2147483706,
+        2147483707,
+        2147483708,
+        2147483709,
+        2147483710,
+        2147483711,
+        2147483712,
+        2147483713
+      ],
+      "results": {
+        "stay": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 34560,
+            "decisions": 8640,
+            "seconds": 576.0,
+            "reward": -10.916666666666666,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -10.916666666666666,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -10.916666666666666
+            },
+            "penalties": 262,
+            "apples": 0,
+            "sections": 307,
+            "clean_sections": 50,
+            "penalties_min": 27.291666666666668,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.16286644951140064,
+            "mean_longest_streak": 1.375,
+            "speed": 183.723958333333,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              0,
+              8640,
+              0
+            ]
+          }
+        },
+        "up": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 34560,
+            "decisions": 8640,
+            "seconds": 576.0,
+            "reward": -10.708333333333334,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -10.708333333333334,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -10.708333333333334
+            },
+            "penalties": 257,
+            "apples": 0,
+            "sections": 309,
+            "clean_sections": 56,
+            "penalties_min": 26.770833333333332,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.18122977346278318,
+            "mean_longest_streak": 1.2916666666666667,
+            "speed": 185.0260416666664,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              8640,
+              0,
+              0
+            ]
+          }
+        },
+        "down": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 34560,
+            "decisions": 8640,
+            "seconds": 576.0,
+            "reward": -10.916666666666666,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -10.916666666666666,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -10.916666666666666
+            },
+            "penalties": 262,
+            "apples": 0,
+            "sections": 307,
+            "clean_sections": 51,
+            "penalties_min": 27.291666666666668,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.16612377850162866,
+            "mean_longest_streak": 1.2083333333333333,
+            "speed": 184.0885416666665,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              0,
+              0,
+              8640
+            ]
+          }
+        },
+        "random": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 34560,
+            "decisions": 8640,
+            "seconds": 576.0,
+            "reward": -9.875,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -9.875,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -9.875
+            },
+            "penalties": 237,
+            "apples": 0,
+            "sections": 317,
+            "clean_sections": 88,
+            "penalties_min": 24.6875,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.277602523659306,
+            "mean_longest_streak": 2.0833333333333335,
+            "speed": 190.6394675925925,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              2856,
+              2975,
+              2809
+            ]
+          }
+        },
+        "scripted": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 34560,
+            "decisions": 8640,
+            "seconds": 576.0,
+            "reward": 0.0,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -0.0,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": 0.0
+            },
+            "penalties": 0,
+            "apples": 0,
+            "sections": 425,
+            "clean_sections": 425,
+            "penalties_min": 0.0,
+            "apples_min": 0.0,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 17.708333333333332,
+            "speed": 250.00000000000435,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              436,
+              7785,
+              419
+            ]
+          }
+        },
+        "trained": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 34560,
+            "decisions": 8640,
+            "seconds": 576.0,
+            "reward": -0.375,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -0.375,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -0.375
+            },
+            "penalties": 9,
+            "apples": 0,
+            "sections": 421,
+            "clean_sections": 414,
+            "penalties_min": 0.9375,
+            "apples_min": 0.0,
+            "collision_free": 0.7083333333333334,
+            "navigation": 0.9833729216152018,
+            "mean_longest_streak": 15.916666666666666,
+            "speed": 248.3043981481523,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              2803,
+              3678,
+              2159
+            ]
+          }
+        }
+      },
+      "duration": 16.3647601699995
+    },
+    "R3": {
+      "selected_policy": "R3",
+      "stage": "R3",
+      "split": "test",
+      "env_overrides": {},
+      "seeds": [
+        2147483690,
+        2147483691,
+        2147483692,
+        2147483693,
+        2147483694,
+        2147483695,
+        2147483696,
+        2147483697,
+        2147483698,
+        2147483699,
+        2147483700,
+        2147483701,
+        2147483702,
+        2147483703,
+        2147483704,
+        2147483705,
+        2147483706,
+        2147483707,
+        2147483708,
+        2147483709,
+        2147483710,
+        2147483711,
+        2147483712,
+        2147483713
+      ],
+      "results": {
+        "stay": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": -13.708333333333334,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -13.708333333333334,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -13.708333333333334
+            },
+            "penalties": 329,
+            "apples": 0,
+            "sections": 385,
+            "clean_sections": 62,
+            "penalties_min": 27.416666666666668,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.16103896103896104,
+            "mean_longest_streak": 1.5416666666666667,
+            "speed": 183.58564814814906,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              0,
+              10800,
+              0
+            ]
+          }
+        },
+        "up": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": -13.125,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -13.125,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -13.125
+            },
+            "penalties": 315,
+            "apples": 0,
+            "sections": 394,
+            "clean_sections": 83,
+            "penalties_min": 26.25,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.21065989847715735,
+            "mean_longest_streak": 1.7916666666666667,
+            "speed": 186.45370370370483,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              10800,
+              0,
+              0
+            ]
+          }
+        },
+        "down": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": -13.5,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 0.0,
+              "obstacles": -13.5,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -13.5
+            },
+            "penalties": 324,
+            "apples": 0,
+            "sections": 386,
+            "clean_sections": 68,
+            "penalties_min": 27.0,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.17616580310880828,
+            "mean_longest_streak": 1.3333333333333333,
+            "speed": 184.41666666666768,
+            "boost_utilization": 0.0,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              0,
+              0,
+              10800
+            ]
+          }
+        },
+        "random": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": -9.333333333333334,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 2.375,
+              "obstacles": -11.708333333333334,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": -9.333333333333334
+            },
+            "penalties": 281,
+            "apples": 57,
+            "sections": 432,
+            "clean_sections": 156,
+            "penalties_min": 23.416666666666668,
+            "apples_min": 4.75,
+            "collision_free": 0,
+            "navigation": 0.3611111111111111,
+            "mean_longest_streak": 2.75,
+            "speed": 205.55966435185329,
+            "boost_utilization": 0.17715277777777777,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              3576,
+              3674,
+              3550
+            ]
+          }
+        },
+        "scripted": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": 19.416666666666668,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 19.416666666666668,
+              "obstacles": -0.0,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": 19.416666666666668
+            },
+            "penalties": 0,
+            "apples": 466,
+            "sections": 700,
+            "clean_sections": 700,
+            "penalties_min": 0.0,
+            "apples_min": 38.833333333333336,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 29.166666666666668,
+            "speed": 324.1481481481486,
+            "boost_utilization": 0.8474074074074074,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              1206,
+              8426,
+              1168
+            ]
+          }
+        },
+        "trained": {
+          "normal": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": 9.541666666666666,
+            "reward_components": {
+              "time": 0.0,
+              "apples": 11.458333333333334,
+              "obstacles": -1.9166666666666667,
+              "distance": 0.0,
+              "terminal": 0.0,
+              "total": 9.541666666666666
+            },
+            "penalties": 46,
+            "apples": 275,
+            "sections": 630,
+            "clean_sections": 584,
+            "penalties_min": 3.8333333333333335,
+            "apples_min": 22.916666666666668,
+            "collision_free": 0.125,
+            "navigation": 0.926984126984127,
+            "mean_longest_streak": 17.041666666666668,
+            "speed": 294.35896990740855,
+            "boost_utilization": 0.6398842592592593,
+            "capture": null,
+            "survival": null,
+            "survival_mean": null,
+            "survival_median": null,
+            "distance_mean": null,
+            "distance_min": null,
+            "actions": [
+              3276,
+              4625,
+              2899
+            ]
+          }
+        }
+      },
+      "duration": 23.662649029996828
+    },
+    "R4": {
+      "selected_policy": "R4",
+      "stage": "R4",
+      "split": "test",
+      "env_overrides": {},
+      "seeds": [
+        2147483690,
+        2147483691,
+        2147483692,
+        2147483693,
+        2147483694,
+        2147483695,
+        2147483696,
+        2147483697,
+        2147483698,
+        2147483699,
+        2147483700,
+        2147483701,
+        2147483702,
+        2147483703,
+        2147483704,
+        2147483705,
+        2147483706,
+        2147483707,
+        2147483708,
+        2147483709,
+        2147483710,
+        2147483711,
+        2147483712,
+        2147483713
+      ],
+      "results": {
+        "stay": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 9352,
+            "decisions": 2348,
+            "seconds": 155.86666666666667,
+            "reward": -21.425166666666666,
+            "reward_components": {
+              "time": 0.9741666666666674,
+              "apples": 0.041666666666666664,
+              "obstacles": -2.125,
+              "distance": -0.3159999999999999,
+              "terminal": -20.0,
+              "total": -21.425166666666666
+            },
+            "penalties": 51,
+            "apples": 1,
+            "sections": 69,
+            "clean_sections": 19,
+            "penalties_min": 19.632164242942686,
+            "apples_min": 0.3849443969204448,
+            "collision_free": 0,
+            "navigation": 0.2753623188405797,
+            "mean_longest_streak": 0.7083333333333334,
+            "speed": 205.6157594918231,
+            "boost_utilization": 0.0080196749358426,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 6.4944444444444445,
+            "survival_median": 5.125,
+            "distance_mean": 254.33356763018278,
+            "distance_min": 33.999999999999915,
+            "actions": [
+              0,
+              2348,
+              0
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5308,
+            "decisions": 1337,
+            "seconds": 88.46666666666667,
+            "reward": -21.20475,
+            "reward_components": {
+              "time": 0.5529166666666668,
+              "apples": 0.0,
+              "obstacles": -1.5416666666666667,
+              "distance": -0.21600000000000005,
+              "terminal": -20.0,
+              "total": -21.20475
+            },
+            "penalties": 37,
+            "apples": 0,
+            "sections": 27,
+            "clean_sections": 0,
+            "penalties_min": 25.094197437829692,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.0,
+            "mean_longest_streak": 0,
+            "speed": 203.20248193985864,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.6861111111111113,
+            "survival_median": 3.6,
+            "distance_mean": 200.55355483272552,
+            "distance_min": 33.999999999999936,
+            "actions": [
+              0,
+              1337,
+              0
+            ]
+          }
+        },
+        "up": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 8076,
+            "decisions": 2026,
+            "seconds": 134.6,
+            "reward": -21.641416666666668,
+            "reward_components": {
+              "time": 0.8412500000000004,
+              "apples": 0.0,
+              "obstacles": -2.1666666666666665,
+              "distance": -0.31599999999999995,
+              "terminal": -20.0,
+              "total": -21.641416666666668
+            },
+            "penalties": 52,
+            "apples": 0,
+            "sections": 55,
+            "clean_sections": 5,
+            "penalties_min": 23.179791976225854,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.09090909090909091,
+            "mean_longest_streak": 0.16666666666666666,
+            "speed": 196.14399997412545,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 5.608333333333333,
+            "survival_median": 5.05,
+            "distance_mean": 283.8359635083724,
+            "distance_min": 33.99999999999986,
+            "actions": [
+              2026,
+              0,
+              0
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5496,
+            "decisions": 1382,
+            "seconds": 91.6,
+            "reward": -21.2685,
+            "reward_components": {
+              "time": 0.5725000000000003,
+              "apples": 0.0,
+              "obstacles": -1.625,
+              "distance": -0.2160000000000001,
+              "terminal": -20.0,
+              "total": -21.2685
+            },
+            "penalties": 39,
+            "apples": 0,
+            "sections": 29,
+            "clean_sections": 1,
+            "penalties_min": 25.54585152838428,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.034482758620689655,
+            "mean_longest_streak": 0.041666666666666664,
+            "speed": 203.4367898824647,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.816666666666667,
+            "survival_median": 3.875,
+            "distance_mean": 195.6388037007509,
+            "distance_min": 33.999999999999886,
+            "actions": [
+              1382,
+              0,
+              0
+            ]
+          }
+        },
+        "down": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 8194,
+            "decisions": 2056,
+            "seconds": 136.56666666666666,
+            "reward": -21.670791666666666,
+            "reward_components": {
+              "time": 0.8535416666666671,
+              "apples": 0.0,
+              "obstacles": -2.2083333333333335,
+              "distance": -0.3159999999999999,
+              "terminal": -20.0,
+              "total": -21.67079166666667
+            },
+            "penalties": 53,
+            "apples": 0,
+            "sections": 56,
+            "clean_sections": 5,
+            "penalties_min": 23.285330729802293,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.08928571428571429,
+            "mean_longest_streak": 0.16666666666666666,
+            "speed": 195.68060340586106,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 5.690277777777777,
+            "survival_median": 5.083333333333333,
+            "distance_mean": 290.11909647565255,
+            "distance_min": 33.999999999999886,
+            "actions": [
+              0,
+              0,
+              2056
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5560,
+            "decisions": 1398,
+            "seconds": 92.66666666666667,
+            "reward": -21.345166666666668,
+            "reward_components": {
+              "time": 0.5791666666666669,
+              "apples": 0.0,
+              "obstacles": -1.7083333333333333,
+              "distance": -0.21600000000000005,
+              "terminal": -20.0,
+              "total": -21.34516666666667
+            },
+            "penalties": 41,
+            "apples": 0,
+            "sections": 31,
+            "clean_sections": 1,
+            "penalties_min": 26.546762589928058,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.03225806451612903,
+            "mean_longest_streak": 0.041666666666666664,
+            "speed": 202.97236677435725,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.861111111111111,
+            "survival_median": 3.875,
+            "distance_mean": 195.62253067164636,
+            "distance_min": 33.99999999999986,
+            "actions": [
+              0,
+              0,
+              1398
+            ]
+          }
+        },
+        "random": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 9700,
+            "decisions": 2437,
+            "seconds": 161.66666666666666,
+            "reward": -21.43058333333333,
+            "reward_components": {
+              "time": 1.010416666666667,
+              "apples": 0.16666666666666666,
+              "obstacles": -2.2916666666666665,
+              "distance": -0.31599999999999995,
+              "terminal": -20.0,
+              "total": -21.430583333333335
+            },
+            "penalties": 55,
+            "apples": 4,
+            "sections": 73,
+            "clean_sections": 18,
+            "penalties_min": 20.41237113402062,
+            "apples_min": 1.4845360824742269,
+            "collision_free": 0,
+            "navigation": 0.2465753424657534,
+            "mean_longest_streak": 0.625,
+            "speed": 206.50957973872028,
+            "boost_utilization": 0.030927835051546393,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 6.736111111111111,
+            "survival_median": 5.775,
+            "distance_mean": 259.00826713228037,
+            "distance_min": 33.999999999999794,
+            "actions": [
+              801,
+              835,
+              801
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5906,
+            "decisions": 1488,
+            "seconds": 98.43333333333334,
+            "reward": -21.017458333333334,
+            "reward_components": {
+              "time": 0.6152083333333337,
+              "apples": 0.25,
+              "obstacles": -1.6666666666666667,
+              "distance": -0.21600000000000005,
+              "terminal": -20.0,
+              "total": -21.017458333333334
+            },
+            "penalties": 40,
+            "apples": 6,
+            "sections": 38,
+            "clean_sections": 7,
+            "penalties_min": 24.381984422621063,
+            "apples_min": 3.6572976633931593,
+            "collision_free": 0,
+            "navigation": 0.18421052631578946,
+            "mean_longest_streak": 0.25,
+            "speed": 211.92077019556083,
+            "boost_utilization": 0.10887233322045378,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 4.101388888888889,
+            "survival_median": 3.825,
+            "distance_mean": 202.95372441017295,
+            "distance_min": 33.999999999999844,
+            "actions": [
+              488,
+              518,
+              482
+            ]
+          }
+        },
+        "scripted": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": 37.371705957431956,
+            "reward_components": {
+              "time": 4.499999999999948,
+              "apples": 12.0,
+              "obstacles": -0.0,
+              "distance": 0.8717059574319662,
+              "terminal": 20.0,
+              "total": 37.37170595743195
+            },
+            "penalties": 0,
+            "apples": 288,
+            "sections": 491,
+            "clean_sections": 491,
+            "penalties_min": 0.0,
+            "apples_min": 24.0,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 20.458333333333332,
+            "speed": 291.7306134259264,
+            "boost_utilization": 0.4769212962962963,
+            "capture": 0,
+            "survival": 1,
+            "survival_mean": 30.0,
+            "survival_median": 30.0,
+            "distance_mean": 829.3133461257946,
+            "distance_min": 278.16249999997626,
+            "actions": [
+              798,
+              9224,
+              778
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 79462,
+            "decisions": 19867,
+            "seconds": 1324.3666666666666,
+            "reward": 47.97688401302291,
+            "reward_components": {
+              "time": 8.277291666666537,
+              "apples": 26.041666666666668,
+              "obstacles": -0.0,
+              "distance": 0.32459234635620665,
+              "terminal": 13.333333333333334,
+              "total": 47.976884013022904
+            },
+            "penalties": 0,
+            "apples": 625,
+            "sections": 1281,
+            "clean_sections": 1281,
+            "penalties_min": 0.0,
+            "apples_min": 28.315421207621256,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 53.375,
+            "speed": 315.69821582230355,
+            "boost_utilization": 0.75089980116282,
+            "capture": 0.16666666666666666,
+            "survival": 0.8333333333333334,
+            "survival_mean": 55.18194444444445,
+            "survival_median": 60.0,
+            "distance_mean": 557.758678951452,
+            "distance_min": 34.0,
+            "actions": [
+              1837,
+              16249,
+              1781
+            ]
+          }
+        },
+        "trained": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 41188,
+            "decisions": 10300,
+            "seconds": 686.4666666666667,
+            "reward": 21.161159876495656,
+            "reward_components": {
+              "time": 4.290416666666618,
+              "apples": 6.708333333333333,
+              "obstacles": -1.5416666666666667,
+              "distance": 0.037409876495654394,
+              "terminal": 11.666666666666666,
+              "total": 21.161159876495656
+            },
+            "penalties": 37,
+            "apples": 161,
+            "sections": 428,
+            "clean_sections": 391,
+            "penalties_min": 3.233951636398951,
+            "apples_min": 14.07205982324949,
+            "collision_free": 0.16666666666666666,
+            "navigation": 0.9135514018691588,
+            "mean_longest_streak": 12.5,
+            "speed": 266.82372972933945,
+            "boost_utilization": 0.2866368845294746,
+            "capture": 0.20833333333333334,
+            "survival": 0.7916666666666666,
+            "survival_mean": 28.602777777777778,
+            "survival_median": 30.0,
+            "distance_mean": 471.37092018632023,
+            "distance_min": 33.99999999999983,
+            "actions": [
+              3423,
+              3817,
+              3060
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 26325,
+            "decisions": 6589,
+            "seconds": 438.75,
+            "reward": -11.677082299207099,
+            "reward_components": {
+              "time": 2.7421874999999787,
+              "apples": 5.833333333333333,
+              "obstacles": -1.7083333333333333,
+              "distance": -0.21093646587376289,
+              "terminal": -18.333333333333332,
+              "total": -11.677082299207102
+            },
+            "penalties": 41,
+            "apples": 140,
+            "sections": 363,
+            "clean_sections": 324,
+            "penalties_min": 5.6068376068376065,
+            "apples_min": 19.145299145299145,
+            "collision_free": 0.08333333333333333,
+            "navigation": 0.8925619834710744,
+            "mean_longest_streak": 9.75,
+            "speed": 284.73810892963513,
+            "boost_utilization": 0.5680531813865147,
+            "capture": 0.9583333333333334,
+            "survival": 0.041666666666666664,
+            "survival_mean": 18.28125,
+            "survival_median": 14.15,
+            "distance_mean": 332.3594942212344,
+            "distance_min": 33.99999999999964,
+            "actions": [
+              1996,
+              2726,
+              1867
+            ]
+          }
+        }
+      },
+      "duration": 22.685285519997706
+    },
+    "R5": {
+      "selected_policy": "R4",
+      "stage": "R5",
+      "split": "test",
+      "env_overrides": {},
+      "seeds": [
+        2147483690,
+        2147483691,
+        2147483692,
+        2147483693,
+        2147483694,
+        2147483695,
+        2147483696,
+        2147483697,
+        2147483698,
+        2147483699,
+        2147483700,
+        2147483701,
+        2147483702,
+        2147483703,
+        2147483704,
+        2147483705,
+        2147483706,
+        2147483707,
+        2147483708,
+        2147483709,
+        2147483710,
+        2147483711,
+        2147483712,
+        2147483713
+      ],
+      "results": {
+        "stay": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 8866,
+            "decisions": 2227,
+            "seconds": 147.76666666666668,
+            "reward": -21.499958333333332,
+            "reward_components": {
+              "time": 0.9235416666666674,
+              "apples": 0.041666666666666664,
+              "obstacles": -2.1666666666666665,
+              "distance": -0.29849999999999993,
+              "terminal": -20.0,
+              "total": -21.499958333333336
+            },
+            "penalties": 52,
+            "apples": 1,
+            "sections": 64,
+            "clean_sections": 12,
+            "penalties_min": 21.114369501466275,
+            "apples_min": 0.40604556733588987,
+            "collision_free": 0,
+            "navigation": 0.1875,
+            "mean_longest_streak": 0.4166666666666667,
+            "speed": 202.7791360076415,
+            "boost_utilization": 0.00845928265283104,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 6.156944444444444,
+            "survival_median": 5.125,
+            "distance_mean": 254.72590562210237,
+            "distance_min": 33.999999999999915,
+            "actions": [
+              0,
+              2227,
+              0
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5120,
+            "decisions": 1291,
+            "seconds": 85.33333333333333,
+            "reward": -21.045166666666667,
+            "reward_components": {
+              "time": 0.5333333333333335,
+              "apples": 0.0,
+              "obstacles": -1.375,
+              "distance": -0.2035,
+              "terminal": -20.0,
+              "total": -21.045166666666667
+            },
+            "penalties": 33,
+            "apples": 0,
+            "sections": 26,
+            "clean_sections": 0,
+            "penalties_min": 23.203125,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.0,
+            "mean_longest_streak": 0,
+            "speed": 204.84308318465628,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.5555555555555554,
+            "survival_median": 3.433333333333333,
+            "distance_mean": 199.4354201114947,
+            "distance_min": 33.99999999999993,
+            "actions": [
+              0,
+              1291,
+              0
+            ]
+          },
+          "hard": {
+            "episodes": 24,
+            "ticks": 4283,
+            "decisions": 1082,
+            "seconds": 71.38333333333334,
+            "reward": -20.709854166666666,
+            "reward_components": {
+              "time": 0.4461458333333335,
+              "apples": 0.0,
+              "obstacles": -1.0,
+              "distance": -0.15599999999999994,
+              "terminal": -20.0,
+              "total": -20.70985416666667
+            },
+            "penalties": 24,
+            "apples": 0,
+            "sections": 24,
+            "clean_sections": 0,
+            "penalties_min": 20.172776091524632,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.0,
+            "mean_longest_streak": 0,
+            "speed": 216.1662613268261,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 2.9743055555555555,
+            "survival_median": 2.9583333333333335,
+            "distance_mean": 157.82150321925798,
+            "distance_min": 33.999999999999936,
+            "actions": [
+              0,
+              1082,
+              0
+            ]
+          }
+        },
+        "up": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 8154,
+            "decisions": 2047,
+            "seconds": 135.9,
+            "reward": -21.574125,
+            "reward_components": {
+              "time": 0.8493750000000002,
+              "apples": 0.0,
+              "obstacles": -2.125,
+              "distance": -0.29849999999999993,
+              "terminal": -20.0,
+              "total": -21.574124999999995
+            },
+            "penalties": 51,
+            "apples": 0,
+            "sections": 56,
+            "clean_sections": 5,
+            "penalties_min": 22.516556291390728,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.08928571428571429,
+            "mean_longest_streak": 0.16666666666666666,
+            "speed": 197.30681681427436,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 5.6625,
+            "survival_median": 5.05,
+            "distance_mean": 272.62140261949673,
+            "distance_min": 33.99999999999986,
+            "actions": [
+              2047,
+              0,
+              0
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5340,
+            "decisions": 1342,
+            "seconds": 89.0,
+            "reward": -21.188916666666668,
+            "reward_components": {
+              "time": 0.5562500000000004,
+              "apples": 0.0,
+              "obstacles": -1.5416666666666667,
+              "distance": -0.20350000000000001,
+              "terminal": -20.0,
+              "total": -21.188916666666668
+            },
+            "penalties": 37,
+            "apples": 0,
+            "sections": 28,
+            "clean_sections": 1,
+            "penalties_min": 24.9438202247191,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.03571428571428571,
+            "mean_longest_streak": 0.041666666666666664,
+            "speed": 205.0263347619975,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.7083333333333335,
+            "survival_median": 3.783333333333333,
+            "distance_mean": 189.64525505171005,
+            "distance_min": 33.999999999999886,
+            "actions": [
+              1342,
+              0,
+              0
+            ]
+          },
+          "hard": {
+            "episodes": 24,
+            "ticks": 4253,
+            "decisions": 1073,
+            "seconds": 70.88333333333334,
+            "reward": -20.712979166666667,
+            "reward_components": {
+              "time": 0.4430208333333335,
+              "apples": 0.0,
+              "obstacles": -1.0,
+              "distance": -0.15599999999999994,
+              "terminal": -20.0,
+              "total": -20.712979166666667
+            },
+            "penalties": 24,
+            "apples": 0,
+            "sections": 24,
+            "clean_sections": 0,
+            "penalties_min": 20.315071714084173,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.0,
+            "mean_longest_streak": 0,
+            "speed": 216.68986696654116,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 2.953472222222222,
+            "survival_median": 2.9416666666666664,
+            "distance_mean": 155.8227450207672,
+            "distance_min": 33.999999999999964,
+            "actions": [
+              1073,
+              0,
+              0
+            ]
+          }
+        },
+        "down": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 8135,
+            "decisions": 2042,
+            "seconds": 135.58333333333334,
+            "reward": -21.576104166666667,
+            "reward_components": {
+              "time": 0.8473958333333339,
+              "apples": 0.0,
+              "obstacles": -2.125,
+              "distance": -0.29849999999999993,
+              "terminal": -20.0,
+              "total": -21.576104166666664
+            },
+            "penalties": 51,
+            "apples": 0,
+            "sections": 54,
+            "clean_sections": 4,
+            "penalties_min": 22.569145666871542,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.07407407407407407,
+            "mean_longest_streak": 0.125,
+            "speed": 196.73308107395238,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 5.649305555555555,
+            "survival_median": 5.133333333333333,
+            "distance_mean": 291.33462504173383,
+            "distance_min": 33.999999999999886,
+            "actions": [
+              0,
+              0,
+              2042
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5383,
+            "decisions": 1354,
+            "seconds": 89.71666666666667,
+            "reward": -21.267770833333334,
+            "reward_components": {
+              "time": 0.5607291666666671,
+              "apples": 0.0,
+              "obstacles": -1.625,
+              "distance": -0.20350000000000004,
+              "terminal": -20.0,
+              "total": -21.267770833333337
+            },
+            "penalties": 39,
+            "apples": 0,
+            "sections": 28,
+            "clean_sections": 1,
+            "penalties_min": 26.082110347389932,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.03571428571428571,
+            "mean_longest_streak": 0.041666666666666664,
+            "speed": 204.9620355471441,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.7381944444444444,
+            "survival_median": 3.8166666666666664,
+            "distance_mean": 184.52237015083912,
+            "distance_min": 33.99999999999986,
+            "actions": [
+              0,
+              0,
+              1354
+            ]
+          },
+          "hard": {
+            "episodes": 24,
+            "ticks": 4206,
+            "decisions": 1062,
+            "seconds": 70.10000000000001,
+            "reward": -20.717875,
+            "reward_components": {
+              "time": 0.4381250000000001,
+              "apples": 0.0,
+              "obstacles": -1.0,
+              "distance": -0.15599999999999994,
+              "terminal": -20.0,
+              "total": -20.717875000000003
+            },
+            "penalties": 24,
+            "apples": 0,
+            "sections": 24,
+            "clean_sections": 0,
+            "penalties_min": 20.542082738944362,
+            "apples_min": 0.0,
+            "collision_free": 0,
+            "navigation": 0.0,
+            "mean_longest_streak": 0,
+            "speed": 217.46276804310642,
+            "boost_utilization": 0.0,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 2.9208333333333334,
+            "survival_median": 2.8666666666666667,
+            "distance_mean": 153.9854430378152,
+            "distance_min": 33.99999999999997,
+            "actions": [
+              0,
+              0,
+              1062
+            ]
+          }
+        },
+        "random": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 9391,
+            "decisions": 2357,
+            "seconds": 156.51666666666668,
+            "reward": -21.3619375,
+            "reward_components": {
+              "time": 0.9782291666666673,
+              "apples": 0.16666666666666666,
+              "obstacles": -2.2083333333333335,
+              "distance": -0.29849999999999993,
+              "terminal": -20.0,
+              "total": -21.3619375
+            },
+            "penalties": 53,
+            "apples": 4,
+            "sections": 70,
+            "clean_sections": 18,
+            "penalties_min": 20.31732509849856,
+            "apples_min": 1.5333830263017783,
+            "collision_free": 0,
+            "navigation": 0.2571428571428571,
+            "mean_longest_streak": 0.625,
+            "speed": 207.69402504963995,
+            "boost_utilization": 0.03194547971462038,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 6.521527777777778,
+            "survival_median": 5.908333333333333,
+            "distance_mean": 256.2806139519139,
+            "distance_min": 33.999999999999694,
+            "actions": [
+              759,
+              829,
+              769
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 5787,
+            "decisions": 1457,
+            "seconds": 96.45,
+            "reward": -20.8506875,
+            "reward_components": {
+              "time": 0.6028125000000004,
+              "apples": 0.25,
+              "obstacles": -1.5,
+              "distance": -0.2035,
+              "terminal": -20.0,
+              "total": -20.8506875
+            },
+            "penalties": 36,
+            "apples": 6,
+            "sections": 39,
+            "clean_sections": 9,
+            "penalties_min": 22.3950233281493,
+            "apples_min": 3.7325038880248833,
+            "collision_free": 0,
+            "navigation": 0.23076923076923078,
+            "mean_longest_streak": 0.3333333333333333,
+            "speed": 216.15331750007456,
+            "boost_utilization": 0.12251598410229826,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 4.01875,
+            "survival_median": 3.6,
+            "distance_mean": 199.74940301515406,
+            "distance_min": 33.999999999999794,
+            "actions": [
+              479,
+              514,
+              464
+            ]
+          },
+          "hard": {
+            "episodes": 24,
+            "ticks": 4404,
+            "decisions": 1113,
+            "seconds": 73.4,
+            "reward": -20.69725,
+            "reward_components": {
+              "time": 0.4587500000000002,
+              "apples": 0.041666666666666664,
+              "obstacles": -1.0416666666666667,
+              "distance": -0.15599999999999994,
+              "terminal": -20.0,
+              "total": -20.69725
+            },
+            "penalties": 25,
+            "apples": 1,
+            "sections": 24,
+            "clean_sections": 0,
+            "penalties_min": 20.435967302452315,
+            "apples_min": 0.8174386920980926,
+            "collision_free": 0,
+            "navigation": 0.0,
+            "mean_longest_streak": 0,
+            "speed": 215.91603689044916,
+            "boost_utilization": 0.015667574931880108,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 3.058333333333333,
+            "survival_median": 2.9916666666666667,
+            "distance_mean": 156.5153619596191,
+            "distance_min": 33.99999999999991,
+            "actions": [
+              361,
+              397,
+              355
+            ]
+          }
+        },
+        "scripted": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 43200,
+            "decisions": 10800,
+            "seconds": 720.0,
+            "reward": 37.027310992830415,
+            "reward_components": {
+              "time": 4.499999999999948,
+              "apples": 11.666666666666666,
+              "obstacles": -0.0,
+              "distance": 0.8606443261637563,
+              "terminal": 20.0,
+              "total": 37.027310992830415
+            },
+            "penalties": 0,
+            "apples": 280,
+            "sections": 478,
+            "clean_sections": 478,
+            "penalties_min": 0.0,
+            "apples_min": 23.333333333333332,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 19.916666666666668,
+            "speed": 290.61255787037135,
+            "boost_utilization": 0.46414351851851854,
+            "capture": 0,
+            "survival": 1,
+            "survival_mean": 30.0,
+            "survival_median": 30.0,
+            "distance_mean": 822.760702091458,
+            "distance_min": 233.78333333328646,
+            "actions": [
+              812,
+              9188,
+              800
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 68815,
+            "decisions": 17206,
+            "seconds": 1146.9166666666667,
+            "reward": 38.453358378559805,
+            "reward_components": {
+              "time": 7.168229166666556,
+              "apples": 22.625,
+              "obstacles": -0.0,
+              "distance": 0.3267958785597938,
+              "terminal": 8.333333333333334,
+              "total": 38.4533583785598
+            },
+            "penalties": 0,
+            "apples": 543,
+            "sections": 1087,
+            "clean_sections": 1087,
+            "penalties_min": 0.0,
+            "apples_min": 28.406597398822928,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 45.291666666666664,
+            "speed": 315.7046470571924,
+            "boost_utilization": 0.7510571823003706,
+            "capture": 0.2916666666666667,
+            "survival": 0.7083333333333334,
+            "survival_mean": 47.78819444444444,
+            "survival_median": 60.0,
+            "distance_mean": 559.2305431921086,
+            "distance_min": 33.999999999999794,
+            "actions": [
+              1574,
+              14116,
+              1516
+            ]
+          },
+          "hard": {
+            "episodes": 24,
+            "ticks": 68907,
+            "decisions": 17236,
+            "seconds": 1148.45,
+            "reward": 17.556571365608953,
+            "reward_components": {
+              "time": 7.177812499999889,
+              "apples": 23.833333333333332,
+              "obstacles": -0.0,
+              "distance": -0.12124113439121725,
+              "terminal": -13.333333333333334,
+              "total": 17.55657136560895
+            },
+            "penalties": 0,
+            "apples": 572,
+            "sections": 1213,
+            "clean_sections": 1213,
+            "penalties_min": 0.0,
+            "apples_min": 29.883756367277634,
+            "collision_free": 1,
+            "navigation": 1.0,
+            "mean_longest_streak": 50.541666666666664,
+            "speed": 293.04619086515015,
+            "boost_utilization": 0.49246085303379916,
+            "capture": 0.8333333333333334,
+            "survival": 0.16666666666666666,
+            "survival_mean": 47.85208333333333,
+            "survival_median": 43.18333333333334,
+            "distance_mean": 293.55393130215407,
+            "distance_min": 33.99999999999873,
+            "actions": [
+              1526,
+              14189,
+              1521
+            ]
+          }
+        },
+        "trained": {
+          "easy": {
+            "episodes": 24,
+            "ticks": 39242,
+            "decisions": 9813,
+            "seconds": 654.0333333333333,
+            "reward": 19.314970410527312,
+            "reward_components": {
+              "time": 4.087708333333288,
+              "apples": 6.5,
+              "obstacles": -1.375,
+              "distance": 0.1022620771939776,
+              "terminal": 10.0,
+              "total": 19.314970410527316
+            },
+            "penalties": 33,
+            "apples": 156,
+            "sections": 401,
+            "clean_sections": 368,
+            "penalties_min": 3.027368635645482,
+            "apples_min": 14.311197186687734,
+            "collision_free": 0.16666666666666666,
+            "navigation": 0.9177057356608479,
+            "mean_longest_streak": 12.416666666666666,
+            "speed": 268.0741885523594,
+            "boost_utilization": 0.29183018194791294,
+            "capture": 0.25,
+            "survival": 0.75,
+            "survival_mean": 27.25138888888889,
+            "survival_median": 30.0,
+            "distance_mean": 520.9317156000022,
+            "distance_min": 33.999999999999936,
+            "actions": [
+              3174,
+              3720,
+              2919
+            ]
+          },
+          "normal": {
+            "episodes": 24,
+            "ticks": 29572,
+            "decisions": 7403,
+            "seconds": 492.8666666666667,
+            "reward": -10.826353132540433,
+            "reward_components": {
+              "time": 3.08041666666664,
+              "apples": 6.708333333333333,
+              "obstacles": -2.0833333333333335,
+              "distance": -0.19843646587376298,
+              "terminal": -18.333333333333332,
+              "total": -10.826353132540433
+            },
+            "penalties": 50,
+            "apples": 161,
+            "sections": 410,
+            "clean_sections": 364,
+            "penalties_min": 6.086838901663736,
+            "apples_min": 19.59962126335723,
+            "collision_free": 0.08333333333333333,
+            "navigation": 0.8878048780487805,
+            "mean_longest_streak": 10.083333333333334,
+            "speed": 287.28746622923126,
+            "boost_utilization": 0.601447315027729,
+            "capture": 0.9583333333333334,
+            "survival": 0.041666666666666664,
+            "survival_mean": 20.53611111111111,
+            "survival_median": 13.925,
+            "distance_mean": 329.24589520474484,
+            "distance_min": 33.99999999999943,
+            "actions": [
+              2250,
+              3061,
+              2092
+            ]
+          },
+          "hard": {
+            "episodes": 24,
+            "ticks": 7461,
+            "decisions": 1876,
+            "seconds": 124.35,
+            "reward": -19.170479166666667,
+            "reward_components": {
+              "time": 0.7771875000000003,
+              "apples": 1.25,
+              "obstacles": -1.0416666666666667,
+              "distance": -0.15599999999999997,
+              "terminal": -20.0,
+              "total": -19.17047916666667
+            },
+            "penalties": 25,
+            "apples": 30,
+            "sections": 78,
+            "clean_sections": 56,
+            "penalties_min": 12.062726176115802,
+            "apples_min": 14.475271411338964,
+            "collision_free": 0.16666666666666666,
+            "navigation": 0.717948717948718,
+            "mean_longest_streak": 2.0416666666666665,
+            "speed": 247.3744543264453,
+            "boost_utilization": 0.25211097708082025,
+            "capture": 1,
+            "survival": 0,
+            "survival_mean": 5.18125,
+            "survival_median": 4.191666666666666,
+            "distance_mean": 178.5703185592599,
+            "distance_min": 33.999999999999815,
+            "actions": [
+              632,
+              727,
+              517
+            ]
+          }
+        }
+      },
+      "duration": 30.13301526700525
+    }
+  },
+  "costs": {
+    "evaluation_seconds": 165.57598340501136,
+    "checkpoint_seconds": 0.7960390350017406
+  },
+  "final_validation": {
+    "easy": {
+      "episodes": 24,
+      "ticks": 41156,
+      "decisions": 10290,
+      "seconds": 685.9333333333333,
+      "reward": 25.069802752994352,
+      "reward_components": {
+        "time": 4.2870833333332845,
+        "apples": 6.416666666666667,
+        "obstacles": -0.75,
+        "distance": 0.11605275299434915,
+        "terminal": 15.0,
+        "total": 25.069802752994338
+      },
+      "penalties": 18,
+      "apples": 154,
+      "sections": 427,
+      "clean_sections": 411,
+      "penalties_min": 1.5744970356691614,
+      "apples_min": 13.470696860725047,
+      "collision_free": 0.4166666666666667,
+      "navigation": 0.9625292740046838,
+      "mean_longest_streak": 16,
+      "speed": 270.31063923583326,
+      "boost_utilization": 0.27349596656623576,
+      "capture": 0.125,
+      "survival": 0.875,
+      "survival_mean": 28.580555555555556,
+      "survival_median": 30.0,
+      "distance_mean": 530.2456860372876,
+      "distance_min": 34.0,
+      "actions": [
+        4191,
+        3474,
+        2625
+      ]
+    },
+    "normal": {
+      "episodes": 24,
+      "ticks": 30290,
+      "decisions": 7581,
+      "seconds": 504.83333333333337,
+      "reward": -9.616699974013342,
+      "reward_components": {
+        "time": 3.1552083333333023,
+        "apples": 7.291666666666667,
+        "obstacles": -1.5416666666666667,
+        "distance": -0.18857497401334278,
+        "terminal": -18.333333333333332,
+        "total": -9.616699974013342
+      },
+      "penalties": 37,
+      "apples": 175,
+      "sections": 437,
+      "clean_sections": 404,
+      "penalties_min": 4.397490921096071,
+      "apples_min": 20.79894354572466,
+      "collision_free": 0.20833333333333334,
+      "navigation": 0.9244851258581236,
+      "mean_longest_streak": 15,
+      "speed": 292.73343559242295,
+      "boost_utilization": 0.6048861010234401,
+      "capture": 0.9583333333333334,
+      "survival": 0.041666666666666664,
+      "survival_mean": 21.03472222222222,
+      "survival_median": 15.825000000000001,
+      "distance_mean": 416.042715786936,
+      "distance_min": 33.99999999999935,
+      "actions": [
+        2583,
+        3086,
+        1912
+      ]
+    }
+  },
+  "heldout_retention": {
+    "R1": {
+      "easy": {
+        "episodes": 24,
+        "ticks": 23040,
+        "decisions": 5760,
+        "seconds": 384.0,
+        "reward": -1.0416666666666667,
+        "reward_components": {
+          "time": 0.0,
+          "apples": 0.0,
+          "obstacles": -1.0416666666666667,
+          "distance": 0.0,
+          "terminal": 0.0,
+          "total": -1.0416666666666667
+        },
+        "penalties": 25,
+        "apples": 0,
+        "sections": 210,
+        "clean_sections": 185,
+        "penalties_min": 3.90625,
+        "apples_min": 0.0,
+        "collision_free": 0.4166666666666667,
+        "navigation": 0.8809523809523809,
+        "mean_longest_streak": 6.458333333333333,
+        "speed": 240.3298611111087,
+        "boost_utilization": 0.0,
+        "capture": null,
+        "survival": null,
+        "survival_mean": null,
+        "survival_median": null,
+        "distance_mean": null,
+        "distance_min": null,
+        "actions": [
+          2640,
+          1074,
+          2046
+        ]
+      }
+    },
+    "R2": {
+      "normal": {
+        "episodes": 24,
+        "ticks": 34560,
+        "decisions": 8640,
+        "seconds": 576.0,
+        "reward": -2.375,
+        "reward_components": {
+          "time": 0.0,
+          "apples": 0.0,
+          "obstacles": -2.375,
+          "distance": 0.0,
+          "terminal": 0.0,
+          "total": -2.375
+        },
+        "penalties": 57,
+        "apples": 0,
+        "sections": 400,
+        "clean_sections": 346,
+        "penalties_min": 5.9375,
+        "apples_min": 0.0,
+        "collision_free": 0.08333333333333333,
+        "navigation": 0.865,
+        "mean_longest_streak": 8.875,
+        "speed": 235.81597222222547,
+        "boost_utilization": 0.0,
+        "capture": null,
+        "survival": null,
+        "survival_mean": null,
+        "survival_median": null,
+        "distance_mean": null,
+        "distance_min": null,
+        "actions": [
+          3657,
+          1979,
+          3004
+        ]
+      }
+    },
+    "R3": {
+      "normal": {
+        "episodes": 24,
+        "ticks": 43200,
+        "decisions": 10800,
+        "seconds": 720.0,
+        "reward": 8.875,
+        "reward_components": {
+          "time": 0.0,
+          "apples": 11.791666666666666,
+          "obstacles": -2.9166666666666665,
+          "distance": 0.0,
+          "terminal": 0.0,
+          "total": 8.875
+        },
+        "penalties": 70,
+        "apples": 283,
+        "sections": 623,
+        "clean_sections": 553,
+        "penalties_min": 5.833333333333333,
+        "apples_min": 23.583333333333332,
+        "collision_free": 0.041666666666666664,
+        "navigation": 0.8876404494382022,
+        "mean_longest_streak": 14.208333333333334,
+        "speed": 288.57841435185316,
+        "boost_utilization": 0.6387731481481481,
+        "capture": null,
+        "survival": null,
+        "survival_mean": null,
+        "survival_median": null,
+        "distance_mean": null,
+        "distance_min": null,
+        "actions": [
+          3921,
+          3236,
+          3643
+        ]
+      }
+    }
+  },
+  "stage_validation_seeds": [
+    1073741866,
+    1073741867,
+    1073741868,
+    1073741869,
+    1073741870,
+    1073741871,
+    1073741872,
+    1073741873,
+    1073741874,
+    1073741875,
+    1073741876,
+    1073741877,
+    1073741878,
+    1073741879,
+    1073741880,
+    1073741881,
+    1073741882,
+    1073741883,
+    1073741884,
+    1073741885,
+    1073741886,
+    1073741887,
+    1073741888,
+    1073741889
+  ]
+}

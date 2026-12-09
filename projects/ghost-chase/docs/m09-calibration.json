@@ -1,0 +1,402 @@
+[
+  {
+    "stage": "R1",
+    "difficulty": "easy",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 15.3125,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R1",
+    "difficulty": "easy",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 16.5625,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R1",
+    "difficulty": "easy",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 17.96875,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R1",
+    "difficulty": "easy",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 18.90625,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R1",
+    "difficulty": "easy",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 0.0,
+    "collision_free": 1.0,
+    "survival": null
+  },
+  {
+    "stage": "R2",
+    "difficulty": "normal",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 23.4375,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R2",
+    "difficulty": "normal",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 27.291666666666668,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R2",
+    "difficulty": "normal",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 26.25,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R2",
+    "difficulty": "normal",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 26.875,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R2",
+    "difficulty": "normal",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 0.0,
+    "collision_free": 1.0,
+    "survival": null
+  },
+  {
+    "stage": "R3",
+    "difficulty": "normal",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 24.416666666666668,
+    "apples_min": 3.5,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R3",
+    "difficulty": "normal",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 27.083333333333332,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R3",
+    "difficulty": "normal",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 27.583333333333332,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R3",
+    "difficulty": "normal",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 27.083333333333332,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": null
+  },
+  {
+    "stage": "R3",
+    "difficulty": "normal",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 37.25,
+    "collision_free": 1.0,
+    "survival": null
+  },
+  {
+    "stage": "R4",
+    "difficulty": "easy",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 19.278688524590162,
+    "apples_min": 0.7868852459016393,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "normal",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 23.239436619718308,
+    "apples_min": 0.0,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "easy",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 23.40877829185945,
+    "apples_min": 0.0,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "normal",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 23.890784982935152,
+    "apples_min": 0.0,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "easy",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 23.328149300155523,
+    "apples_min": 0.0,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "normal",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 25.018288222384786,
+    "apples_min": 0.0,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "easy",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 18.862532152043443,
+    "apples_min": 2.743641040297228,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "normal",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 22.061281337047355,
+    "apples_min": 0.6685236768802229,
+    "collision_free": 0,
+    "survival": 0
+  },
+  {
+    "stage": "R4",
+    "difficulty": "easy",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 23.5,
+    "collision_free": 1,
+    "survival": 1
+  },
+  {
+    "stage": "R4",
+    "difficulty": "normal",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 27.519738058144757,
+    "collision_free": 1,
+    "survival": 0.7916666666666666
+  },
+  {
+    "stage": "R5",
+    "difficulty": "easy",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 17.11719644272255,
+    "apples_min": 3.803821431716122,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "easy",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 18.69200176756518,
+    "apples_min": 0.39770216526734425,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "easy",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 23.499296045053118,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "easy",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 22.84263959390863,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "easy",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 21.75,
+    "collision_free": 1.0,
+    "survival": 1.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "normal",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 23.013130615065652,
+    "apples_min": 1.8659295093296475,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "normal",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 23.693379790940767,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "normal",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 24.962518740629687,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "normal",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 25.851592708525132,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "normal",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 26.443592424770536,
+    "collision_free": 1.0,
+    "survival": 0.8333333333333334
+  },
+  {
+    "stage": "R5",
+    "difficulty": "hard",
+    "policy": "random",
+    "episodes": 24,
+    "hits_min": 19.15742793791574,
+    "apples_min": 0.7982261640798226,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "hard",
+    "policy": "stay",
+    "episodes": 24,
+    "hits_min": 19.880349746893696,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "hard",
+    "policy": "up",
+    "episodes": 24,
+    "hits_min": 20.343772074405464,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "hard",
+    "policy": "down",
+    "episodes": 24,
+    "hits_min": 20.353356890459363,
+    "apples_min": 0.0,
+    "collision_free": 0.0,
+    "survival": 0.0
+  },
+  {
+    "stage": "R5",
+    "difficulty": "hard",
+    "policy": "scripted",
+    "episodes": 24,
+    "hits_min": 0.0,
+    "apples_min": 29.591256888372033,
+    "collision_free": 1.0,
+    "survival": 0.25
+  }
+]

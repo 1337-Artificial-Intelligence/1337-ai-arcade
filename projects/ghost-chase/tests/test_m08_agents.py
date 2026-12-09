@@ -7,6 +7,7 @@ import torch
 
 from src.agents import DQNSettings, GhostAgent, QNetwork, ReplayBatch, ReplayBuffer, RunnerAgent
 from src.agents.dqn import bellman_targets
+from src.environment.observations import OBSERVATION_SIZE
 
 
 @pytest.fixture(scope='module', autouse=True)
@@ -40,11 +41,11 @@ def advance(agent, i):
 
 @pytest.mark.parametrize('batch', [None, 1, 8])
 def test_model_shape(batch):
-    model = QNetwork(79)
-    shape = (79,) if batch is None else (batch, 79)
+    model = QNetwork(OBSERVATION_SIZE)
+    shape = (OBSERVATION_SIZE,) if batch is None else (batch, OBSERVATION_SIZE)
     expected = (3,) if batch is None else (batch, 3)
     assert model(torch.zeros(shape)).shape == expected
-    assert sum(p.numel() for p in model.parameters()) == 27139
+    assert sum(p.numel() for p in model.parameters()) == 28675
 
 
 def test_model_invalid_shape():
@@ -269,7 +270,10 @@ def test_cuda_and_cpu_checkpoint(tmp_path):
     b = make(device='cpu')
     b.load_checkpoint(path)
     np.testing.assert_allclose(a.q_values(obs()), b.q_values(obs()), rtol=1e-5, atol=1e-6)
+    before_update = b.updates
     assert advance(b, 6)[0] in range(3)
+    assert advance(b, 7)[1] is not None
+    assert b.updates == before_update + 1
 
 
 def test_frozen_checkpoint_inference(tmp_path):
@@ -300,3 +304,40 @@ def test_learns_simple_terminal_task():
         action = agent.select_action(x)
         agent.observe(x, action, 1. if target == action else -1., np.zeros(3, dtype=np.float32), True)
     assert agent.select_actions(inputs, explore=False).tolist() == [0, 1, 2]
+
+
+def test_checkpoint_rng_and_lightweight_fields(tmp_path):
+    a = make()
+    a.restart_exploration(.4)
+    path = tmp_path / 'rng.pt'
+    original = torch.get_rng_state()
+    try:
+        a.save_checkpoint(path)
+        draw = torch.rand(8)
+        b = make()
+        b.load_checkpoint(path)
+        assert torch.equal(draw, torch.rand(8))
+        assert b.epsilon == a.epsilon
+        assert {'optimizer', 'target', 'replay', 'torch_rng'}.isdisjoint(
+            a.checkpoint_state(include_replay=False))
+    finally:
+        torch.set_rng_state(original)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA unavailable')
+def test_cpu_to_cuda_continuation(tmp_path):
+    a = make()
+    for i in range(12):
+        advance(a, i)
+    path = tmp_path / 'cpu.pt'
+    a.save_checkpoint(path)
+    b = make(device='cuda')
+    b.load_checkpoint(path)
+    np.testing.assert_allclose(a.q_values(obs()), b.q_values(obs()), atol=1e-6)
+    for i in range(12, 14):
+        advance(b, i)
+    assert b.updates == a.updates + 1
+    b.save_checkpoint(path)
+    expected = torch.rand(4, device='cuda')
+    b.load_checkpoint(path)
+    assert torch.equal(torch.rand(4, device='cuda'), expected)

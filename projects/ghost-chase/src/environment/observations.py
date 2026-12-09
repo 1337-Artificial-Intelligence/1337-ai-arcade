@@ -19,14 +19,15 @@ if TYPE_CHECKING:
     import numpy as np
 
 # Observation layout
-OBSERVATION_VERSION = 3
+OBSERVATION_VERSION = 4
 
 OWN_FEATURES = 9
 
 MAX_OPPONENTS = 2
 OPPONENT_FEATURES = 8
 
-MAX_OBSTACLES = 6
+# Up to three passages and four walls per generated section.
+MAX_OBSTACLES = 8
 OBSTACLE_FEATURES = 6
 
 MAX_APPLES = 6
@@ -374,14 +375,10 @@ def _encode_opponents(
 
 
 # Obstacle features
-def _encode_obstacles(
-    observation: EntityObservation,
-    config: Config,
-) -> list[float]:
+def upcoming_obstacles(observation: EntityObservation, config: Config):
+    """Forward geometry in section order, including an intersecting section."""
     entity = observation.entity
-
     lookahead = config.world.generation_lookahead
-
     upcoming = [
         obstacle
         for obstacle in observation.obstacles
@@ -400,6 +397,18 @@ def _encode_obstacles(
         )
     )
 
+    return upcoming
+
+
+def _encode_obstacles(
+    observation: EntityObservation,
+    config: Config,
+) -> list[float]:
+    entity = observation.entity
+
+    lookahead = config.world.generation_lookahead
+
+    upcoming = upcoming_obstacles(observation, config)
     features: list[float] = []
 
     for obstacle in upcoming[:MAX_OBSTACLES]:
@@ -455,14 +464,10 @@ def _encode_obstacles(
 
 
 # Apple features
-def _encode_apples(
-    observation: EntityObservation,
-    config: Config,
-) -> list[float]:
+def nearby_apples(observation: EntityObservation, config: Config):
+    """Collectible candidates in encoder priority order."""
     entity = observation.entity
-
     lookahead = config.world.generation_lookahead
-
     nearby = [
         apple
         for apple in observation.apples
@@ -481,6 +486,18 @@ def _encode_apples(
         )
     )
 
+    return nearby
+
+
+def _encode_apples(
+    observation: EntityObservation,
+    config: Config,
+) -> list[float]:
+    entity = observation.entity
+
+    lookahead = config.world.generation_lookahead
+
+    nearby = nearby_apples(observation, config)
     features: list[float] = []
 
     for apple in nearby[:MAX_APPLES]:
@@ -524,7 +541,7 @@ def encode_observation(
     Convert a structured observation into a fixed-size array.
 
     Returns:
-        Shape: (79,)
+        Shape: OBSERVATION_SHAPE
         Dtype: float32
         Range: [-1, 1]
     """

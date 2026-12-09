@@ -618,6 +618,13 @@ class GhostChaseSingleAgentEnv(gym.Env):
             )
         )
 
+        # Keep default Gymnasium reset behavior. Experiments may supply a map
+        # seed directly so train, validation and test worlds are disjoint.
+        if options and "world_seed" in options:
+            episode_seed = options["world_seed"]
+            if type(episode_seed) is not int or not 0 <= episode_seed < 2**32:
+                raise ValueError("world_seed must be an unsigned 32-bit integer.")
+
         observations, infos = self.parallel_env.reset(
             seed=episode_seed,
             options=options,

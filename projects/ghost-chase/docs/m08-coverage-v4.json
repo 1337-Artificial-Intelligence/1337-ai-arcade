@@ -1,0 +1,319 @@
+{
+  "version": 4,
+  "features": 91,
+  "obstacle_capacity": 8,
+  "episodes_per_matchup": 24,
+  "seed": 42,
+  "rows": [
+    {
+      "difficulty": "easy",
+      "policy": "random",
+      "observer": "runner",
+      "counts": {
+        "decisions": 7991,
+        "section1_present": 7991,
+        "section1_incomplete": 0,
+        "section2_present": 7991,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 39631,
+        "apples_encoded": 38254,
+        "apple_overflow": 1101,
+        "obstacle_lookahead_overflow": 6106,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 3080,
+        "5": 2328,
+        "4": 1288,
+        "3": 761,
+        "2": 119,
+        "7": 391,
+        "8": 24
+      }
+    },
+    {
+      "difficulty": "easy",
+      "policy": "random",
+      "observer": "ghost",
+      "counts": {
+        "decisions": 7991,
+        "section1_present": 7991,
+        "section1_incomplete": 0,
+        "section2_present": 7991,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 44308,
+        "apples_encoded": 40933,
+        "apple_overflow": 2243,
+        "obstacle_lookahead_overflow": 5956,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 3453,
+        "5": 2184,
+        "4": 1136,
+        "3": 721,
+        "2": 111,
+        "7": 360,
+        "8": 26
+      }
+    },
+    {
+      "difficulty": "easy",
+      "policy": "scripted",
+      "observer": "runner",
+      "counts": {
+        "decisions": 10800,
+        "section1_present": 10800,
+        "section1_incomplete": 0,
+        "section2_present": 10800,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 53225,
+        "apples_encoded": 51301,
+        "apple_overflow": 1574,
+        "obstacle_lookahead_overflow": 8478,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 3751,
+        "5": 3291,
+        "7": 700,
+        "4": 1994,
+        "3": 846,
+        "2": 95,
+        "8": 123
+      }
+    },
+    {
+      "difficulty": "easy",
+      "policy": "scripted",
+      "observer": "ghost",
+      "counts": {
+        "decisions": 10800,
+        "section1_present": 10800,
+        "section1_incomplete": 0,
+        "section2_present": 10800,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 41249,
+        "apples_encoded": 40825,
+        "apple_overflow": 322,
+        "obstacle_lookahead_overflow": 8141,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 4246,
+        "5": 3119,
+        "7": 610,
+        "4": 1841,
+        "3": 803,
+        "2": 105,
+        "8": 76
+      }
+    },
+    {
+      "difficulty": "normal",
+      "policy": "random",
+      "observer": "runner",
+      "counts": {
+        "decisions": 7340,
+        "section1_present": 7340,
+        "section1_incomplete": 0,
+        "section2_present": 7340,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 39751,
+        "apples_encoded": 36334,
+        "apple_overflow": 2147,
+        "obstacle_lookahead_overflow": 7305,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 3462,
+        "7": 703,
+        "5": 1935,
+        "4": 920,
+        "3": 126,
+        "8": 81,
+        "2": 113
+      }
+    },
+    {
+      "difficulty": "normal",
+      "policy": "random",
+      "observer": "ghost",
+      "counts": {
+        "decisions": 7340,
+        "section1_present": 7340,
+        "section1_incomplete": 0,
+        "section2_present": 7340,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 44634,
+        "apples_encoded": 38515,
+        "apple_overflow": 3047,
+        "obstacle_lookahead_overflow": 7233,
+        "upcoming_apples_omitted": 7
+      },
+      "two_section_histogram": {
+        "6": 3620,
+        "7": 684,
+        "5": 1836,
+        "4": 885,
+        "3": 127,
+        "8": 76,
+        "2": 112
+      }
+    },
+    {
+      "difficulty": "normal",
+      "policy": "scripted",
+      "observer": "runner",
+      "counts": {
+        "decisions": 19477,
+        "section1_present": 19477,
+        "section1_incomplete": 0,
+        "section2_present": 19477,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 98177,
+        "apples_encoded": 91090,
+        "apple_overflow": 4480,
+        "obstacle_lookahead_overflow": 19447,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 10204,
+        "7": 1487,
+        "5": 4695,
+        "4": 2284,
+        "2": 153,
+        "3": 518,
+        "8": 136
+      }
+    },
+    {
+      "difficulty": "normal",
+      "policy": "scripted",
+      "observer": "ghost",
+      "counts": {
+        "decisions": 19477,
+        "section1_present": 19477,
+        "section1_incomplete": 0,
+        "section2_present": 19477,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 82336,
+        "apples_encoded": 79271,
+        "apple_overflow": 2312,
+        "obstacle_lookahead_overflow": 19373,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 10275,
+        "7": 1445,
+        "5": 4680,
+        "4": 2251,
+        "2": 187,
+        "3": 506,
+        "8": 133
+      }
+    },
+    {
+      "difficulty": "hard",
+      "policy": "random",
+      "observer": "runner",
+      "counts": {
+        "decisions": 7229,
+        "section1_present": 7229,
+        "section1_incomplete": 0,
+        "section2_present": 7229,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 36848,
+        "apples_encoded": 32962,
+        "apple_overflow": 2022,
+        "obstacle_lookahead_overflow": 7229,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 6315,
+        "5": 836,
+        "7": 78
+      }
+    },
+    {
+      "difficulty": "hard",
+      "policy": "random",
+      "observer": "ghost",
+      "counts": {
+        "decisions": 7229,
+        "section1_present": 7229,
+        "section1_incomplete": 0,
+        "section2_present": 7229,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 41130,
+        "apples_encoded": 34991,
+        "apple_overflow": 2646,
+        "obstacle_lookahead_overflow": 7229,
+        "upcoming_apples_omitted": 14
+      },
+      "two_section_histogram": {
+        "6": 6332,
+        "5": 827,
+        "7": 70
+      }
+    },
+    {
+      "difficulty": "hard",
+      "policy": "scripted",
+      "observer": "runner",
+      "counts": {
+        "decisions": 14307,
+        "section1_present": 14307,
+        "section1_incomplete": 0,
+        "section2_present": 14307,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 79734,
+        "apples_encoded": 70549,
+        "apple_overflow": 4508,
+        "obstacle_lookahead_overflow": 14307,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 12452,
+        "5": 1678,
+        "7": 126,
+        "4": 51
+      }
+    },
+    {
+      "difficulty": "hard",
+      "policy": "scripted",
+      "observer": "ghost",
+      "counts": {
+        "decisions": 14307,
+        "section1_present": 14307,
+        "section1_incomplete": 0,
+        "section2_present": 14307,
+        "section2_incomplete": 0,
+        "two_sections_over_capacity": 0,
+        "apple_candidates": 76436,
+        "apples_encoded": 68554,
+        "apple_overflow": 3954,
+        "obstacle_lookahead_overflow": 14307,
+        "upcoming_apples_omitted": 0
+      },
+      "two_section_histogram": {
+        "6": 12447,
+        "5": 1680,
+        "7": 136,
+        "4": 44
+      }
+    }
+  ]
+}

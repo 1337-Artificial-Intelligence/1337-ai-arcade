@@ -16,8 +16,20 @@ from torch import nn
 from .model import QNetwork
 from .replay_buffer import ReplayBuffer, ReplayBatch, observation_array, validate_action
 
-CHECKPOINT_VERSION = 1
+CHECKPOINT_VERSION = 2
 Role = Literal['runner', 'ghost']
+
+
+def atomic_save(payload: dict, path: str | Path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f'.{path.name}.', suffix='.tmp', dir=path.parent)
+    os.close(fd)
+    try:
+        torch.save(payload, tmp)
+        os.replace(tmp, path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,6 +168,8 @@ class FrozenPolicy:
 
     def select_action(self, observation) -> int:
         if hasattr(observation, 'entity'):
+            if observation.entity.entity_type.value != self.role:
+                raise ValueError('Frozen controller role mismatch.')
             from src.environment import observations as schema
             if schema.OBSERVATION_VERSION != self.observation_version or schema.OBSERVATION_SIZE != self.model.observation_size:
                 raise ValueError('Frozen policy observation schema mismatch.')
@@ -208,12 +222,18 @@ class DQNAgent:
         self.replay = ReplayBuffer(settings.replay_capacity, observation_size, action_size, seed=seed + 1)
         self.decisions = 0
         self.updates = 0
+        self.target_syncs = 0
+        self.exploration_origin = 0
+        self.exploration_start = settings.epsilon_start
 
     @property
     def epsilon(self) -> float:
         s = self.settings
-        progress = min(1.0, self.decisions / s.epsilon_decay_steps)
-        return max(s.epsilon_min, s.epsilon_start + (s.epsilon_min - s.epsilon_start) * progress)
+        elapsed = self.decisions - self.exploration_origin
+        if elapsed >= s.epsilon_decay_steps:
+            return s.epsilon_min
+        progress = elapsed / s.epsilon_decay_steps
+        return max(s.epsilon_min, self.exploration_start + (s.epsilon_min - self.exploration_start) * progress)
 
     def q_values(self, observations) -> np.ndarray:
         return _q_values(self.online, self.device, observations)
@@ -235,7 +255,14 @@ class DQNAgent:
         array = observation_array(observation, self.observation_size)
         return int(self.select_actions(array[None, :], explore=explore)[0])
 
+    def restart_exploration(self, start: float) -> None:
+        if not self.settings.epsilon_min <= start <= 1:
+            raise ValueError('Exploration restart must be between epsilon_min and 1.')
+        self.exploration_origin = self.decisions
+        self.exploration_start = start
+
     def sync_target(self) -> None:
+        self.target_syncs += 1
         self.target.load_state_dict(self.online.state_dict())
         self.target.eval()
 
@@ -277,27 +304,29 @@ class DQNAgent:
                     observation_size=self.observation_size, observation_version=self.observation_version,
                     action_size=self.action_size, settings=asdict(self.settings))
 
+    def checkpoint_state(self, *, include_replay: bool = True) -> dict:
+        payload = {**self._metadata(), 'online': self.online.state_dict()}
+        if include_replay:
+            payload.update(seed=self.seed, decisions=self.decisions, updates=self.updates,
+                           target_syncs=self.target_syncs, exploration_origin=self.exploration_origin,
+                           exploration_start=self.exploration_start,
+                           target=self.target.state_dict(), optimizer=self.optimizer.state_dict(),
+                           rng=copy.deepcopy(self._rng.bit_generator.state),
+                           replay=self.replay.state_dict(), torch_rng=torch.get_rng_state(),
+                           cuda_rng=(torch.cuda.get_rng_state(self.device)
+                                     if self.device.type == 'cuda' else None))
+        return payload
+
     def save_checkpoint(self, path: str | Path, *, include_replay: bool = True) -> None:
-        """Atomically save a weights-only-compatible checkpoint."""
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {
-            **self._metadata(), 'seed': self.seed, 'decisions': self.decisions, 'updates': self.updates,
-            'online': self.online.state_dict(), 'target': self.target.state_dict(),
-            'optimizer': self.optimizer.state_dict(), 'rng': copy.deepcopy(self._rng.bit_generator.state),
-            'replay': self.replay.state_dict() if include_replay else None,
-        }
-        fd, tmp = tempfile.mkstemp(prefix=f'.{path.name}.', suffix='.tmp', dir=path.parent)
-        os.close(fd)
-        try:
-            torch.save(payload, tmp)
-            os.replace(tmp, path)
-        finally:
-            Path(tmp).unlink(missing_ok=True)
+        """Atomically save a full agent or lightweight inference policy."""
+        atomic_save(self.checkpoint_state(include_replay=include_replay), path)
 
     def load_checkpoint(self, path: str | Path, *, resume: bool = True) -> None:
-        """Validate metadata; restore training state or start fresh from weights."""
         payload = torch.load(path, map_location='cpu', weights_only=True)
+        self.restore(payload, resume=resume)
+
+    def restore(self, payload: dict, *, resume: bool = True) -> None:
+        """Validate metadata and restore training state or start fresh from weights."""
         expected = self._metadata()
         for key in ('checkpoint_version', 'role', 'observation_size', 'observation_version', 'action_size'):
             if payload.get(key) != expected[key]:
@@ -306,7 +335,7 @@ class DQNAgent:
             raise ValueError('Checkpoint architecture mismatch.')
         if resume and payload['settings'] != expected['settings']:
             raise ValueError('Checkpoint training settings mismatch.')
-        if resume and payload['replay'] is None:
+        if resume and payload.get('replay') is None:
             raise ValueError('Full resumption requires replay memory.')
         # Load into temporary objects so a rejected checkpoint leaves this agent intact.
         online = copy.deepcopy(self.online)
@@ -316,7 +345,8 @@ class DQNAgent:
         optimizer = torch.optim.Adam(online.parameters(), lr=self.settings.learning_rate)
         replay = ReplayBuffer(self.settings.replay_capacity, self.observation_size, self.action_size, seed=self.seed + 1)
         rng = np.random.default_rng(self.seed)
-        decisions = updates = 0
+        decisions = updates = syncs = origin = 0
+        start = self.settings.epsilon_start
         seed = self.seed
         if resume:
             decisions, updates = payload['decisions'], payload['updates']
@@ -325,11 +355,20 @@ class DQNAgent:
                 raise ValueError('Invalid checkpoint seed.')
             if any(type(n) is not int or n < 0 for n in (decisions, updates)):
                 raise ValueError('Invalid checkpoint counters.')
+            syncs, origin, start = (payload['target_syncs'], payload['exploration_origin'],
+                                    payload['exploration_start'])
+            if (type(syncs) is not int or syncs < 0 or type(origin) is not int
+                or not 0 <= origin <= decisions or not self.settings.epsilon_min <= start <= 1):
+                raise ValueError('Invalid training schedule counters.')
             target.load_state_dict(payload['target'], strict=True)
             optimizer.load_state_dict(payload['optimizer'])
             replay.load_state_dict(payload['replay'])
             if len(replay) > decisions:
                 raise ValueError('Replay size exceeds decision count.')
             rng.bit_generator.state = copy.deepcopy(payload['rng'])
+            torch.set_rng_state(payload['torch_rng'])
+            if self.device.type == 'cuda' and payload['cuda_rng'] is not None:
+                torch.cuda.set_rng_state(payload['cuda_rng'], self.device)
+        self.target_syncs, self.exploration_origin, self.exploration_start = syncs, origin, start
         self.online, self.target, self.optimizer, self.replay = online, target, optimizer, replay
         self._rng, self.decisions, self.updates, self.seed = rng, decisions, updates, seed

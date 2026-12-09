@@ -61,3 +61,7 @@ Thumbs.db
 *.log
 *.swp
 *.swo
+
+# Local runner training outputs
+models/**/*.pt
+models/**/.trainer.lock
