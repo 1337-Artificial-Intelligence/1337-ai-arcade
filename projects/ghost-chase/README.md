@@ -22,66 +22,122 @@ Both runners advance automatically. The ghost controls its own horizontal
 velocity and can reverse to intercept a runner. The keyboard or policy
 controls vertical movement for the full match.
 
-## Graphical Gameplay
+## Club fair release
 
-Launch Ghost Chase:
-
-```bash
-python -m src.main --play
-```
-
-Launch with a specific difficulty and seed:
+From the Ghost Chase directory, activate the existing environment and launch the demonstration pair.
 
 ```bash
-python -m src.main --play --difficulty hard --seed 1337
+source .ghost/bin/activate
+make play
 ```
 
-### Available Modes
+Press Enter in the competitive menu. Blue is the human runner, green is the AI runner and purple is the ghost. Both runners advance automatically. Use W/S or the up/down arrows to steer, P to pause, R to restart and Esc to end the match. The countdown lasts three seconds. The first swept capture ends the game, including on the last simulation tick. A surviving human wins on timeout or when the AI is captured first. Human capture is a loss, simultaneous capture is a draw and leaving is recorded as aborted.
 
-- Competitive Chase: Human runner versus a scripted runner,
-  with both pursued by a scripted ghost.
-- Solo Survival: Human runner versus a scripted ghost.
+```bash
+make spectate
+python -m src.main --play --mode solo
+python -m src.main --play --difficulty hard --duration 180 \
+  --runner-weights models/release/runner.pt --ghost-weights models/release/ghost.pt
+python -m src.main --play --playtest-log runs/human-playtests.jsonl
+```
 
-### Controls
+Spectator starts automatically with two frozen runners and a frozen ghost. Gameplay uses greedy inference on CPU by default. An explicitly selected `--scripted` demo appears as such in the menu and HUD. Loading an invalid or missing policy reports the error. Use the local playtest log with human participants to measure difficulty. Count competitive wins, losses, draws and aborts separately.
 
-| Key | Action |
+For another machine, unpack [the distributable ZIP](models/release/ghost-chase.zip), install its `requirements-play.txt` in a Python 3.12 environment and run `python -m src.main --play` from the extracted directory. The archive includes the game source, resolved configuration, two inference policies, manifest and summary. See the [engineering report](docs/club-fair-report.md) and [release manifest](models/release/manifest.json) for measured performance and limitations.
+
+## Training and release operations
+
+Run these commands in order to train a **new** event pair. With the club fair profile the total configured budget is 1,200,000 transitions. The packaged demonstration is ready to play immediately.
+
+```bash
+source .ghost/bin/activate
+export OUTPUT_DIR=runs/my-club-fair
+make train-runner
+make train-ghost
+make train-adversarial
+make train-competitive
+make evaluate
+make release
+make play
+```
+
+Alternatively run `make train-all OUTPUT_DIR=runs/my-next-event` in a fresh directory. It runs runner, ghost, adversarial, competitive, evaluate and release in sequence. With the same `OUTPUT_DIR`, `make play` and `make spectate` use that run's release when available. Set `PLAY_DIR=models/release` to choose the packaged pair. `make help`, `make setup`, `make test`, `make smoke`, `make benchmark` and `make tensorboard OUTPUT_DIR=runs/my-club-fair` are also available. Setup reuses `.ghost`.
+
+### Profiles, budgets and configuration
+
+| Profile | Independent runner / ghost | Adversarial | Competitive | Progression |
+|---|---:|---:|---:|---|
+| `configs/club-fair.toml` | 200k / 200k | 2 rounds × 100k per side | 2 rounds × 100k per side | Budget |
+| `configs/smoke-test.toml` | 16 / 32 | 1 × 16 per side | 1 × 16 per side | Budget, two-second fixture, mastery assessment disabled |
+| `configs/extended.toml` | 800k / 800k | 8 × 100k per side | 8 × 100k per side | Strict, 24 validation maps |
+| `configs/bounded-demo.toml` | 12k / 16k | 1 × 6k per side | 1 × 6k per side | Budget, full Hard match |
+| `configs/navigation-demo.toml` | 24k runner | — | — | Optional Hard runner experiment with expert action labels |
+
+The club fair configuration uses Hard physics, procedural geometry, 180 seconds, 60 simulation ticks/s and 15 decisions/s. Each runner receives the same physics and a shuffled spawn. The world scrolls indefinitely in x. Height, spacing, passage sizes, lookahead and cleanup distances are configurable. The ghost observes physical runner features ordered by distance. Human identity stays outside the simulation. MatchSession, Gymnasium, PettingZoo and evaluation share the same simulation, observation v4 and terminal rewards.
+
+| TOML table | Controls |
 |---|---|
-| W / Up Arrow | Move upward |
-| S / Down Arrow | Move downward |
-| P | Pause or resume |
-| R | Restart paused or completed match |
-| ESC | Return to menu |
-| Enter | Start or replay match |
+| `environment` | Difficulty, match duration, countdown, simulation and decision Hz, spawn separation and initial gap |
+| `physics` | Runner/ghost forward and vertical speeds, ghost reverse/acceleration/braking, pursuit switch margin, apple boost and obstacle slowdown |
+| `world` | Height, section spacing, obstacle widths, passage sizes, apple probability and generation settings |
+| `rewards` | Survival, capture, timeout, competitor capture, draw, apple, obstacle, time and clipped distance shaping |
+| `runner`, `ghost` | Independent DQN architecture, learning rate, gamma, replay, batch, epsilon, sync, optimization, gradient clip and Double DQN |
+| `training` | Steps, rounds, episode cap, validation/maps, checkpoint/log intervals, thresholds, device, threads, seed, scripted/historical mixtures, pool size, replay, exploration and optimizer policy |
 
-The current gameplay implementation uses scripted opponents.
-Trained reinforcement learning policies and webcam-based
-head tracking will be introduced in later milestones.
+Named CLI flags take precedence over `--set`, then TOML, then the built-in event and difficulty defaults. Unknown keys, invalid types, incompatible geometry and invalid probability ranges produce errors. See every setting and its resolved value with `--dry-run`. Significant physics, reward or timing edits change the distribution the policies encounter. The optional navigation profile sets `training.imitation_epochs` and `training.teacher_probability` to train on scripted vertical-action labels from Hard rollouts alongside DQN updates. The standard profiles use zero imitation epochs. The ordinary Easy and Normal presets remain available to the simulation and legacy curriculum.
 
-### Human Runner
+```bash
+python -m src.training.pipeline --help
+python -m src.training.pipeline --phase all --config configs/club-fair.toml --dry-run
+python -m src.training.pipeline --phase runner --config configs/club-fair.toml \
+  --runner-weights models/runner/stages/R4/best.pt --output-dir runs/gamma-test \
+  --device cpu --threads 4 --seed 42 --max-steps 200000 --set runner.gamma=0.995
+make train-ghost OUTPUT_DIR=runs/ghost-test STEPS=200000 THREADS=4 DEVICE=cpu \
+  RUNNER_WEIGHTS=models/release/runner.pt EXTRA='--set training.ghost_curriculum=false'
+make train-adversarial OUTPUT_DIR=runs/league ROUNDS=3 STEPS=100000 \
+  RUNNER_WEIGHTS=models/release/runner.pt GHOST_WEIGHTS=models/release/ghost.pt
+python -m src.training.pipeline --phase competitive --output-dir runs/league --rounds 2 \
+  --set training.competitive_runner_steps=100000 --set training.competitive_ghost_steps=60000 \
+  --set 'training.runner_opponents=["models/runner/stages/R4/best.pt","models/release/runner.pt"]'
+```
 
-The human controls their character with the keyboard.
+Each training phase accepts `--phase`, `--config`, `--device {auto,cpu,cuda}`, `--threads`, `--seed`, `--max-steps`, `--episodes`, `--resume`, `--runner-weights`, `--ghost-weights`, `--output-dir`, `--progression {strict,budget}`, `--dry-run` and repeated `--set group.field=value`. Alternating phases accept `--rounds`. For alternating training, `--max-steps` sets **each learner's budget in each round**. Independent ghost stages divide the overall ghost budget. `--episodes` caps episodes for the entire training phase. In evaluation/release it sets the number of maps per panel. Each competitive map runs with both policy-to-slot assignments.
 
-The objective is to survive until the match ends or until
-the ghost captures the competing AI runner.
+### Learning, opponents and checkpoint handoff
 
-Webcam controls are deferred to M06.
+The runner initializes from paired full-strength Hard validation of compatible M09 policies under `models/runner` unless a specific checkpoint is supplied. Selection maximizes win rate, then duration, then fewer penalties and more apples. The bundled runner supplies initialization on installs without the legacy directory. `training.pursuit_strengths=[0.5,0.75,1.0]` samples scripted vertical steering strength per training episode. Validation always uses full pursuit. Physics and geometry use the selected event configuration throughout.
 
-### AI Runner
+Ghost pretraining uses G1 (stay/up/down), G2 (random and periodic movement), G3 (obstacle-aware and apple-collecting scripted runners), and G4 (frozen learned runners). Set `training.ghost_stages` to a subset or set `training.ghost_curriculum=false` to sample the configured stages directly. `training.runner_opponents` and `training.ghost_opponents` accept checkpoint paths. Each alternating round trains a runner against a frozen ghost, validates, then trains the ghost against the selected frozen runner. Competitive rounds add a second frozen runner, sample the learner slot and preserve shared apples and earliest-contact termination. Set independent rates with `runner.learning_rate` and `ghost.learning_rate`.
 
-The AI runner follows the same gameplay and physics rules
-as the human runner.
+`training.scripted_probability` and `training.historical_probability` allocate opponent draws. The remaining mass selects the current champion. A missing historical alternative falls back to the current champion. Promotion requires an improved validation score on the same opponent panel. The bounded pool retains distinct selected policies. Strict progression stops at an unmet validation gate. Budget progression records the measured gate and carries the best available compatible policy forward. A phase-wide episode cap can end a phase before every scheduled round runs. Reports list each completed learner block.
 
-Its scripted controller steers through passages and competes for apples.
+Ctrl+C requests a checkpoint at the next supported episode boundary. Evaluation and the current episode finish before exit. Each run saves its resolved configuration, counters, selected policy, frozen pool, curriculum/round cursor, online/target, Adam, replay and random state needed for the next training episode. Episode-local randomness derives from the seed, phase, learner block and episode number. Resume uses the original directory and experiment. Examples for each phase follow.
 
-### Ghost Agent
+```bash
+python -m src.training.pipeline --phase runner --resume runs/my-club-fair/runner/latest.pt
+python -m src.training.pipeline --phase ghost --resume runs/my-club-fair/ghost/latest.pt
+python -m src.training.pipeline --phase adversarial --resume runs/my-club-fair/adversarial/latest.pt
+python -m src.training.pipeline --phase competitive --resume runs/my-club-fair/competitive/latest.pt
+python -m src.training.pipeline --phase all --resume runs/my-club-fair/competitive/latest.pt
+```
 
-The scripted ghost predicts interceptions and pursues either runner.
+A finished phase resumes idempotently. To increase a finished budget or change semantics, use a new output directory, pass the selected `PHASE/ROLE/best.pt` or final `PHASE/ROLE/last-training.pt` as weights, then set the new budget and hyperparameters. Fine-tuning copies compatible online weights, synchronizes the target, starts a fresh exploration schedule and clears replay by default. `training.optimizer="restore"` requires matching optimizer state, such as a full learner checkpoint. The new learning rate is applied to the restored optimizer. `training.replay="retain"` reuses compatible saved replay. One-on-one adversarial training can explicitly retain off-policy samples between opponent changes. Competitive training clears replay when its opponent distribution changes. `training.restart_exploration=false` carries a saved exploration schedule when available. Architecture, role and schema mismatches fail. Each phase protects existing checkpoints from accidental new-run writes.
 
-Unlike the runners, the ghost can pass through obstacles
-without receiving movement penalties.
+### Evaluation and release
 
-It can also collect apples to temporarily increase its
-movement speed.
+```bash
+python -m src.training.pipeline --phase evaluate --output-dir runs/my-club-fair
+python -m src.training.pipeline --phase release --output-dir runs/my-club-fair
+python -m src.training.pipeline --phase evaluate --match-runner random --match-ghost scripted
+python -m src.training.pipeline --phase evaluate --match-runner models/release/runner.pt \
+  --competitor scripted --match-ghost models/release/ghost.pt --split test --episodes 16
+python -m src.main --play --mode spectator --runner-weights models/release/runner.pt \
+  --ghost-weights models/release/ghost.pt
+```
+
+For custom matches each runner can be `stay`, `up`, `down`, `random`, `pattern`, `obstacle`, `scripted` or a historical policy path. The ghost accepts `scripted` or a checkpoint. Omit `--competitor` for one runner. The evaluation command writes `evaluation.json` or `matchup.json` with episode-level seeds, elapsed times, outcomes, actions, contacts, distances, pursuit recovery and inference timings. Replay, optimization and exploration are disabled.
+
+Release selection evaluates pairs from phase winners, final learners and bounded history. It compares identical-runner matches and matches with a scripted competitor on identical validation maps, using target duration, early AI captures, timeout frequency and slot capture balance. The winning pair alone receives a held-out assessment. Packaging verifies files and metadata, reloads policies on CPU, exercises terminal rules, and renders competitive, solo and spectator modes through SDL. Set `--release-dir` to choose the destination and `--assessment-seed` for a fresh final held-out panel after rehearsals. The workflow preserves prior releases and stores replay/optimizer state only in training directories. Technical verification permits budget-limited demonstration policies. Human difficulty is measured separately with actual players.
 
 ## Game Mechanics
 
@@ -172,7 +228,7 @@ Simultaneous capture of both runners results in a draw.
 
 ## Artificial Intelligence
 
-The planned training pipeline uses two opposing reinforcement learning policies.
+The training pipeline uses two opposing reinforcement learning policies.
 
 ### Runner Policy
 
@@ -208,7 +264,7 @@ independent neural network weights and training configurations.
 5. Competitive training with two runners and one ghost.
 6. Evaluation and deployment of selected checkpoints.
 
-## Planned Game Modes
+## Game Modes
 
 | Mode | Description |
 |---|---|
@@ -271,12 +327,10 @@ Human and AI runners follow identical gameplay rules.
 
 ## Installation
 
-Python 3.12 is recommended.
-
-From the Ghost Chase project directory:
+Python 3.12 is recommended. On a fresh checkout, create the project environment if it does not exist. On the event laptop, activate the existing environment.
 
 ```bash
-python3.12 -m venv .venv
+python3.12 -m venv .ghost
 ```
 
 Activate the virtual environment.
@@ -284,13 +338,13 @@ Activate the virtual environment.
 Bash:
 
 ```bash
-source .venv/bin/activate
+source .ghost/bin/activate
 ```
 
 Fish:
 
 ```fish
-source .venv/bin/activate.fish
+source .ghost/bin/activate.fish
 ```
 
 Upgrade pip:
@@ -445,7 +499,7 @@ python -m src.training.evaluate_balance --throughput --difficulty normal --runne
 For the before measurements, export M07.1 to a temporary directory and use the same interpreter
 
 ```bash
-project_python="$PWD/.venv/bin/python"
+project_python="$PWD/.ghost/bin/python"
 baseline_dir=$(mktemp -d)
 git -C ../.. archive c592a100a6b97036116d6153fb65b6d4df8ff221:projects/ghost-chase | tar -x -C "$baseline_dir"
 (
@@ -623,10 +677,11 @@ finally:
 
 ## Models and Assets
 
-Selected pretrained model checkpoints will be stored under:
+Runner pretraining and event release artifacts are stored under:
 
 - `models/runner/`
-- `models/ghost/`
+- `models/release/`
+- `runs/<experiment>/<phase>/`
 
 Temporary checkpoints, training logs, and experimental
 results must not be committed.
@@ -649,7 +704,7 @@ participant camera footage.
 
 ## Development Status
 
-M08 is verified on CPU and CUDA. The M09 pipeline is implemented and verified. R1–R3 met their validation gates. Training paused at the experiment budget in R4.
+M09–M15 have executable training, evaluation, game and release paths. The legacy R1–R5 curriculum met R1–R3 validation gates. The event uses direct Hard fine-tuning and bounded learning. The engineering report records policy quality separately from implementation status.
 
 - [x] Project directory structure
 - [x] M00 — Project initialization and verification
@@ -663,13 +718,13 @@ M08 is verified on CPU and CUDA. The M09 pipeline is implemented and verified. R
 - [x] M07.1 — Environment complexity and gameplay balancing
 - [x] M07.2 — Bidirectional ghost pursuit and overshoot recovery
 - [x] M08 — DQN infrastructure and repository verification
-- [ ] M09 — Runner pretraining (pipeline verified, R1–R3 mastered on validation, R4 in progress, R5 pending)
-- [ ] M10 — Ghost training
-- [ ] M11 — Adversarial training
-- [ ] M12 — Competitive training
-- [ ] M13 — Final game modes
-- [ ] M14 — Evaluation and balancing
-- [ ] M15 — Club Fair release
+- [x] M09 — Runner pretraining and direct Hard fine-tuning
+- [x] M10 — Ghost training
+- [x] M11 — Adversarial training
+- [x] M12 — Competitive training
+- [x] M13 — Final game modes
+- [x] M14 — Evaluation and balancing
+- [x] M15 — Club Fair release
 
 ## Contributing
 

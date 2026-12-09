@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import math
 import os
+import pickle
 import tempfile
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
@@ -140,28 +141,89 @@ class FrozenPolicy:
         self.model.requires_grad_(False)
 
     @classmethod
-    def from_checkpoint(cls, path: str | Path, *, role: Role,
-                        observation_size: int | None = None,
-                        observation_version: int | None = None,
-                        action_size: int = 3, config=None,
-                        device: str | torch.device = 'cpu') -> FrozenPolicy:
+    def from_checkpoint(
+        cls,
+        path: str | Path,
+        *,
+        role: Role,
+        observation_size: int | None = None,
+        observation_version: int | None = None,
+        action_size: int = 3,
+        config=None,
+        device: str | torch.device = "cpu",
+    ) -> FrozenPolicy:
         """Load an inference snapshot without constructing replay or an optimizer."""
+        try:
+            payload = torch.load(path, map_location="cpu", weights_only=True)
+            if payload.get("pipeline_version") == 1:
+                if role not in payload["champions"]:
+                    raise ValueError(f"No selected {role} at this checkpoint boundary.")
+                payload = payload["champions"][role]
+            return cls.from_state(
+                payload.get("agent", payload),
+                role=role,
+                observation_size=observation_size,
+                observation_version=observation_version,
+                action_size=action_size,
+                config=config,
+                device=device,
+            )
+        except (
+            ValueError,
+            RuntimeError,
+            KeyError,
+            TypeError,
+            AttributeError,
+            EOFError,
+            pickle.UnpicklingError,
+        ) as exc:
+            raise ValueError(f"Invalid {role} checkpoint {path}: {exc}") from exc
+
+    @classmethod
+    def from_state(
+        cls,
+        payload,
+        *,
+        role,
+        observation_size=None,
+        observation_version=None,
+        action_size=3,
+        config=None,
+        device="cpu",
+    ):
         if observation_size is None or observation_version is None:
             from src.environment import observations as schema
+
             if observation_size is None:
                 observation_size = schema.OBSERVATION_SIZE
             if observation_version is None:
                 observation_version = schema.OBSERVATION_VERSION
-        payload = torch.load(path, map_location='cpu', weights_only=True)
-        expected = dict(checkpoint_version=CHECKPOINT_VERSION, role=role,
-                        observation_size=observation_size, observation_version=observation_version,
-                        action_size=action_size)
+        expected = dict(
+            checkpoint_version=CHECKPOINT_VERSION,
+            role=role,
+            observation_size=observation_size,
+            observation_version=observation_version,
+            action_size=action_size,
+        )
         for key, value in expected.items():
             if payload.get(key) != value:
-                raise ValueError(f'Checkpoint {key} mismatch.')
-        model = _build_model(observation_size, action_size, tuple(payload['settings']['hidden_layers']), 0)
-        model.load_state_dict(payload['online'], strict=True)
-        return cls(model, role=role, observation_version=observation_version, config=config, device=device)
+                raise ValueError(f"Checkpoint {key} mismatch.")
+        model = _build_model(
+            observation_size,
+            action_size,
+            tuple(payload["settings"]["hidden_layers"]),
+            0,
+        )
+        model.load_state_dict(payload["online"], strict=True)
+        if not all(torch.isfinite(p).all() for p in model.parameters()):
+            raise ValueError("Checkpoint contains nonfinite weights.")
+        return cls(
+            model,
+            role=role,
+            observation_version=observation_version,
+            config=config,
+            device=device,
+        )
 
     def q_values(self, observations) -> np.ndarray:
         return _q_values(self.model, self.device, observations)

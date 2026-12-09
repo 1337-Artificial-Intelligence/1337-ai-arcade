@@ -9,7 +9,6 @@ from src.graphics_engine import GraphicsEngine
 from src.config import (
     Config,
     Difficulty,
-    create_config,
 )
 from src.environment import (
     Action,
@@ -38,6 +37,7 @@ class AppState(Enum):
 class GameMode(str, Enum):
     COMPETITIVE = "competitive"
     SOLO = "solo"
+    SPECTATOR = "spectator"
 
 
 # Fixed timestep scheduling
@@ -144,7 +144,7 @@ def keyboard_action(
 # Match orchestration
 class MatchSession:
     """
-    Coordinate a human controller and scripted opponents.
+    Coordinate held vertical actions from keyboard, scripted or frozen controllers.
 
     The session is independent of Pygame. It can be
     tested and executed without a graphical window.
@@ -157,6 +157,7 @@ class MatchSession:
         config: Config,
         mode: GameMode,
         seed: int | None = None,
+        *, runner=None, ghost=None,
     ) -> None:
         self.config = config
         self.mode = GameMode(mode)
@@ -164,7 +165,7 @@ class MatchSession:
 
         runner_count = (
             2
-            if self.mode is GameMode.COMPETITIVE
+            if self.mode is not GameMode.SOLO
             else 1
         )
 
@@ -175,13 +176,16 @@ class MatchSession:
         )
 
         self.controllers: dict[str, Controller] = {
-            "ghost_0": ScriptedGhostController(config),
+            "ghost_0": ghost or ScriptedGhostController(config),
         }
 
         if runner_count == 2:
             self.controllers["runner_1"] = (
-                ScriptedRunnerController(config)
+                runner or ScriptedRunnerController(config)
             )
+
+        if self.mode is GameMode.SPECTATOR:
+            self.controllers["runner_0"] = self.controllers["runner_1"]
 
         self._actions: dict[str, Action] = {}
 
@@ -275,7 +279,16 @@ class MatchSession:
 # Interactive application
 def run_game(
     *,
-    difficulty: Difficulty | str = Difficulty.NORMAL,
+    difficulty=None,
+    mode="competitive",
+    profile="configs/club-fair.toml",
+    duration=None,
+    runner_weights="models/release/runner.pt",
+    ghost_weights="models/release/ghost.pt",
+    scripted=False,
+    device="cpu",
+    verify=False,
+    playtest_log=None,
     seed: int = 42,
 ) -> int:
     """Run the graphical Ghost Chase application."""
@@ -284,9 +297,19 @@ def run_game(
     difficulties = tuple(Difficulty)
     modes = tuple(GameMode)
 
-    selected_mode = GameMode.COMPETITIVE
+    from src.training.experiment import load
+    from src.training.policies import match_policy
 
-    selected_difficulty = Difficulty(difficulty)
+    overrides = (
+        [("environment.match_duration_seconds", duration)]
+        if duration is not None
+        else []
+    )
+    if difficulty is not None:
+        overrides.append(("environment.difficulty", difficulty))
+    config = load(profile, overrides).config
+    selected_mode = GameMode(mode)
+    selected_difficulty = config.difficulty
 
     app_state = AppState.MAIN_MENU
 
@@ -298,32 +321,76 @@ def run_game(
 
     next_seed = seed
 
-    config = create_config(
-        selected_difficulty
-    )
-
-    simulation_clock = FixedStepClock(
-        config.game.delta_time
-    )
+    simulation_clock = FixedStepClock(config.game.delta_time)
 
     with GraphicsEngine(config) as gfx:
+        gfx.scripted = scripted
+        recorded = False
+
+        def record_match(*, abort=False):
+            nonlocal recorded
+            if session is None or recorded:
+                return
+            if abort:
+                session.abort()
+            if (
+                not playtest_log
+                or not session.is_finished
+                or session.mode is GameMode.SPECTATOR
+            ):
+                return
+            import json
+            from pathlib import Path
+
+            path = Path(playtest_log)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            result = session.state.result
+            row = dict(
+                mode=session.mode.value,
+                seed=session.seed,
+                difficulty=session.config.difficulty.value,
+                limit=session.config.game.match_duration_seconds,
+                seconds=result.elapsed_seconds,
+                human=result.outcome_for_runner(session.HUMAN_ID).value,
+                reason=result.reason.value,
+                captured=list(result.captured_runner_ids),
+                scripted=scripted,
+                runner_weights=str(runner_weights),
+                ghost_weights=str(ghost_weights),
+            )
+            with path.open("a") as stream:
+                stream.write(json.dumps(row) + "\n")
+            recorded = True
 
         def start_match(
             match_seed: int,
         ) -> None:
-            nonlocal session
+            nonlocal session, recorded
             nonlocal simulation_clock
             nonlocal countdown
             nonlocal app_state
 
-            match_config = create_config(
-                selected_difficulty
-            )
+            record_match(abort=True)
+            recorded = False
+            match_config = load(
+                profile,
+                [*overrides, ("environment.difficulty", selected_difficulty.value)],
+            ).config
+            runner = ghost = None
+            if not scripted:
+                ghost = match_policy(ghost_weights, "ghost", match_config, device)
+                if selected_mode is not GameMode.SOLO:
+                    runner = match_policy(
+                        runner_weights, "runner", match_config, device
+                    )
+            gfx.mode = selected_mode.value
 
             session = MatchSession(
                 match_config,
                 selected_mode,
                 seed=match_seed,
+                runner=runner,
+                ghost=ghost,
             )
 
             # Difficulty presets use the same graphics
@@ -331,40 +398,69 @@ def run_game(
             # renderer's match-specific configuration.
             gfx.config = match_config
 
-            simulation_clock = FixedStepClock(
-                match_config.game.delta_time
-            )
+            simulation_clock = FixedStepClock(match_config.game.delta_time)
 
             gfx.reset_camera(
                 session.state,
                 session.HUMAN_ID,
             )
 
-            countdown = float(
-                match_config.game.countdown_seconds
-            )
+            countdown = float(match_config.game.countdown_seconds)
 
             app_state = (
-                AppState.COUNTDOWN
-                if countdown > 0.0
-                else AppState.HUMAN_PLAYING
+                AppState.COUNTDOWN if countdown > 0.0 else AppState.HUMAN_PLAYING
             )
 
         def return_to_menu() -> None:
             nonlocal session
             nonlocal app_state
 
-            if (
-                session is not None
-                and not session.is_finished
-            ):
+            if session is not None and not session.is_finished:
                 session.abort()
 
+            record_match()
             session = None
 
             simulation_clock.reset()
 
             app_state = AppState.MAIN_MENU
+
+        if verify:
+            gfx.draw_menu(selected_mode.value, selected_difficulty.value)
+            gfx.present()
+            start_match(seed)
+            gfx.draw_match(session.state, session.HUMAN_ID, countdown=countdown)
+            from time import perf_counter
+            import json
+
+            samples = []
+            for _ in range(config.game.simulation_hz * 2):
+                start = perf_counter()
+                session.step(Action.STAY)
+                gfx.draw_match(
+                    session.state, session.HUMAN_ID, dt=config.game.delta_time
+                )
+                gfx.present()
+                samples.append(1000 * (perf_counter() - start))
+                if session.is_finished:
+                    break
+            ordered = sorted(samples)
+            print(
+                json.dumps(
+                    dict(
+                        driver=pygame.display.get_driver(),
+                        mode=selected_mode.value,
+                        frames=len(samples),
+                        frame_ms_mean=sum(samples) / len(samples),
+                        frame_ms_p95=ordered[math.ceil(0.95 * len(samples)) - 1],
+                    )
+                )
+            )
+            return 0
+
+        if selected_mode is GameMode.SPECTATOR:
+            start_match(next_seed)
+            next_seed = (next_seed + 1) % 2**32
 
         while app_state is not AppState.EXIT:
             frame_dt = gfx.tick()
@@ -383,6 +479,7 @@ def run_game(
 
                 if (
                     event.type == pygame.WINDOWFOCUSLOST
+                    and selected_mode is not GameMode.SPECTATOR
                     and app_state in (
                         AppState.COUNTDOWN,
                         AppState.HUMAN_PLAYING,
@@ -465,8 +562,10 @@ def run_game(
                     AppState.HUMAN_PLAYING,
                 ):
                     if key == pygame.K_ESCAPE:
-                        return_to_menu()
-
+                        session.abort()
+                        app_state = AppState.GAME_OVER
+                    elif key == pygame.K_r:
+                        start_match(session.seed)
                     elif key == pygame.K_p:
                         resume_state = app_state
                         app_state = AppState.PAUSED
@@ -481,7 +580,8 @@ def run_game(
                         app_state = resume_state
 
                     elif key == pygame.K_ESCAPE:
-                        return_to_menu()
+                        session.abort()
+                        app_state = AppState.GAME_OVER
 
                     elif key == pygame.K_r:
                         assert session is not None
@@ -556,6 +656,9 @@ def run_game(
                         app_state = AppState.GAME_OVER
                         break
 
+            if app_state is AppState.GAME_OVER:
+                record_match()
+
             # No simulation ticks are executed in the
             # menu, countdown, paused or game-over states.
 
@@ -592,11 +695,6 @@ def run_game(
 
             gfx.present()
 
-        # Ensure an unfinished match is marked aborted.
-        if (
-            session is not None
-            and not session.is_finished
-        ):
-            session.abort()
+        record_match(abort=True)
 
     return 0

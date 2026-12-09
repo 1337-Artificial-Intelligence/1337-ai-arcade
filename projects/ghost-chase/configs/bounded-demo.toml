@@ -1,0 +1,23 @@
+# Deadline rehearsal. All physics, rewards and 180-second duration use event defaults.
+[runner]
+epsilon_start = 0.35
+epsilon_decay_steps = 8000
+warmup_steps = 128
+replay_capacity = 16000
+[ghost]
+epsilon_start = 0.60
+epsilon_decay_steps = 4000
+warmup_steps = 128
+replay_capacity = 16000
+[training]
+runner_steps = 12000
+ghost_steps = 16000
+adversarial_rounds = 1
+adversarial_runner_steps = 6000
+adversarial_ghost_steps = 6000
+competitive_rounds = 1
+competitive_runner_steps = 6000
+competitive_ghost_steps = 6000
+evaluation_interval = 3000
+evaluation_episodes = 4
+checkpoint_interval = 8000

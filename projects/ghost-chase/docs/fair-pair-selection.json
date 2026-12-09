@@ -1,0 +1,1898 @@
+{
+  "seeds": [
+    1073741866,
+    1073741867,
+    1073741868,
+    1073741869,
+    1073741870,
+    1073741871,
+    1073741872,
+    1073741873
+  ],
+  "selected": {
+    "runner": "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c",
+    "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+    "score": -1.1334750646017953
+  },
+  "candidates": {
+    "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c": "runs/fair-demo/runner/runner/best.pt",
+    "18a0c80558619ec5f4c6279e468cd015dabc3fa26f100763fc0d13f57615227b": "runs/fair-demo/runner/runner/last-training.pt",
+    "6db8e61603db38f08e7bbb3fb2fb9c8b271eeb97ddc92e6b6749174b9654d972": "runs/fair-demo/adversarial/runner/last-training.pt",
+    "a5433137f4bbad61295f493d569a23a23db9f83f64370406dfd6d78915c3f42c": "runs/fair-demo/competitive/runner/last-training.pt",
+    "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef": "models/runner/stages/R1/best.pt",
+    "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023": "models/runner/stages/R2/best.pt",
+    "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5": "models/runner/stages/R3/best.pt",
+    "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c": "models/runner/stages/R4/best.pt",
+    "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af": "models/runner/latest.pt",
+    "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb": "models/runner/checkpoints/000000519760.pt",
+    "24c945c5f0ad6830bfb4a9f28747ad0b905772b3520476e1e9483df126ca9f1e": "runs/fair-navigation/runner/runner/last-training.pt",
+    "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c": "runs/fair-gamma995/runner/runner/last-training.pt",
+    "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c": "runs/fair-demo/ghost/ghost/best.pt",
+    "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1": "runs/fair-demo/ghost/ghost/last-training.pt",
+    "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9": "ghost/G1/round-1/ghost@3017",
+    "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925": "runs/fair-demo/adversarial/ghost/last-training.pt",
+    "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f": "runs/fair-demo/competitive/ghost/best.pt"
+  },
+  "pair_results": [
+    {
+      "runner": "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -1.1334750646017953,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 23.94375,
+        "seconds_median": 11.716666666666667,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.625,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.5625,
+        "draw_rate": 0,
+        "timeout_rate": 0.4375,
+        "seconds_mean": 89.31666666666666,
+        "seconds_median": 69.425,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.25,
+          0.3125
+        ]
+      }
+    },
+    {
+      "runner": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -1.717658557549575,
+      "mirror": {
+        "win_rate": 0,
+        "loss_rate": 0,
+        "draw_rate": 1,
+        "timeout_rate": 0,
+        "seconds_mean": 53.862500000000004,
+        "seconds_median": 40.025000000000006,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          1,
+          1
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 13.478125,
+        "seconds_median": 13.891666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -1.871536972567908,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 27.26875,
+        "seconds_median": 25.816666666666666,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.625,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 16.508333333333333,
+        "seconds_median": 14.491666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -1.9704186199753786,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 21.4375,
+        "seconds_median": 18.8,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.625,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 17.894791666666666,
+        "seconds_median": 17.525,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -1.9880866958106904,
+      "mirror": {
+        "win_rate": 0.1875,
+        "loss_rate": 0.1875,
+        "draw_rate": 0.625,
+        "timeout_rate": 0,
+        "seconds_mean": 7.4125,
+        "seconds_median": 7.65,
+        "first_capture_rate": 0.8125,
+        "slot_capture_rates": [
+          1,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0.375,
+        "loss_rate": 0.625,
+        "draw_rate": 0,
+        "timeout_rate": 0.375,
+        "seconds_mean": 81.5125,
+        "seconds_median": 41.81666666666667,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.25,
+          0.375
+        ]
+      }
+    },
+    {
+      "runner": "24c945c5f0ad6830bfb4a9f28747ad0b905772b3520476e1e9483df126ca9f1e",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -2.0676658547307945,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 18.135416666666668,
+        "seconds_median": 15.766666666666666,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 21.678125,
+        "seconds_median": 14.9,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -2.1478361215600623,
+      "mirror": {
+        "win_rate": 0.1875,
+        "loss_rate": 0.1875,
+        "draw_rate": 0.625,
+        "timeout_rate": 0,
+        "seconds_mean": 14.204166666666666,
+        "seconds_median": 9.725,
+        "first_capture_rate": 0.8125,
+        "slot_capture_rates": [
+          0.875,
+          0.75
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 18.520833333333332,
+        "seconds_median": 18.425,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "18a0c80558619ec5f4c6279e468cd015dabc3fa26f100763fc0d13f57615227b",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -2.711464586543726,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 10.760416666666666,
+        "seconds_median": 12.483333333333334,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.625,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 14.377083333333333,
+        "seconds_median": 7.55,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "a5433137f4bbad61295f493d569a23a23db9f83f64370406dfd6d78915c3f42c",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -2.787290502378574,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 9.716666666666667,
+        "seconds_median": 8.883333333333333,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.5,
+          0.75
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 72.16458333333334,
+        "seconds_median": 10.858333333333334,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -2.814171275332645,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.466666666666667,
+        "seconds_median": 3.591666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 38.771875,
+        "seconds_median": 10.891666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "18a0c80558619ec5f4c6279e468cd015dabc3fa26f100763fc0d13f57615227b",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -2.908517828984497,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.25,
+        "draw_rate": 0.375,
+        "timeout_rate": 0.125,
+        "seconds_mean": 29.114583333333332,
+        "seconds_median": 8.883333333333333,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.625,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0.1875,
+        "loss_rate": 0.8125,
+        "draw_rate": 0,
+        "timeout_rate": 0.1875,
+        "seconds_mean": 44.30625,
+        "seconds_median": 5.083333333333333,
+        "first_capture_rate": 0.8125,
+        "slot_capture_rates": [
+          0.375,
+          0.4375
+        ]
+      }
+    },
+    {
+      "runner": "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -2.9598894529764443,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 9.464583333333334,
+        "seconds_median": 9.383333333333333,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.5,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 21.135416666666668,
+        "seconds_median": 8.091666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "24c945c5f0ad6830bfb4a9f28747ad0b905772b3520476e1e9483df126ca9f1e",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -2.964326300912378,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 6.229166666666667,
+        "seconds_median": 4.591666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0.1875,
+        "loss_rate": 0.8125,
+        "draw_rate": 0,
+        "timeout_rate": 0.1875,
+        "seconds_mean": 49.96875,
+        "seconds_median": 8.508333333333333,
+        "first_capture_rate": 0.8125,
+        "slot_capture_rates": [
+          0.375,
+          0.4375
+        ]
+      }
+    },
+    {
+      "runner": "b3c8d755fbc705f7f41a1271629d8627e31d44c53e1226e14b6830579defc29c",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.109582065566816,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 12.566666666666666,
+        "seconds_median": 11.25,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.5,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.770833333333334,
+        "seconds_median": 5.75,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.180112330643893,
+      "mirror": {
+        "win_rate": 0.1875,
+        "loss_rate": 0.1875,
+        "draw_rate": 0.625,
+        "timeout_rate": 0,
+        "seconds_mean": 6.9,
+        "seconds_median": 6.183333333333334,
+        "first_capture_rate": 0.8125,
+        "slot_capture_rates": [
+          0.625,
+          1
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 18.678125,
+        "seconds_median": 8.45,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "a5433137f4bbad61295f493d569a23a23db9f83f64370406dfd6d78915c3f42c",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.207659227833534,
+      "mirror": {
+        "win_rate": 0.25,
+        "loss_rate": 0.25,
+        "draw_rate": 0.5,
+        "timeout_rate": 0,
+        "seconds_mean": 7.720833333333333,
+        "seconds_median": 6.466666666666667,
+        "first_capture_rate": 0.75,
+        "slot_capture_rates": [
+          0.875,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 11.267708333333333,
+        "seconds_median": 8.758333333333333,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.312842497502929,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.602083333333334,
+        "seconds_median": 6.716666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.41875,
+        "seconds_median": 4.966666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -3.3941931771521165,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 9.091666666666667,
+        "seconds_median": 5.683333333333334,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.625,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 19.402083333333334,
+        "seconds_median": 4.166666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.409310472750564,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.9145833333333333,
+        "seconds_median": 3.6500000000000004,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 9.205208333333333,
+        "seconds_median": 6.775,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.4268950784746233,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 14.179166666666667,
+        "seconds_median": 11.925,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.875,
+          0.125
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 12.489583333333334,
+        "seconds_median": 8.883333333333333,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.445336391857619,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 8.652083333333334,
+        "seconds_median": 4.166666666666666,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.5,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 8.803125,
+        "seconds_median": 6.591666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6db8e61603db38f08e7bbb3fb2fb9c8b271eeb97ddc92e6b6749174b9654d972",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.44763549604305,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.429166666666666,
+        "seconds_median": 4.55,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.044791666666667,
+        "seconds_median": 4.683333333333334,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.499803300805845,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.025,
+        "seconds_median": 3.966666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 10.5875,
+        "seconds_median": 5.383333333333333,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.5316313016905156,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.51875,
+        "seconds_median": 4.866666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.625,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 14.214583333333334,
+        "seconds_median": 5.591666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "24c945c5f0ad6830bfb4a9f28747ad0b905772b3520476e1e9483df126ca9f1e",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.5553210728129203,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 8.741666666666667,
+        "seconds_median": 5.5,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.289583333333334,
+        "seconds_median": 4.666666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6db8e61603db38f08e7bbb3fb2fb9c8b271eeb97ddc92e6b6749174b9654d972",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -3.5736075756709003,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.822916666666667,
+        "seconds_median": 5.333333333333333,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.375,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0.0625,
+        "loss_rate": 0.9375,
+        "draw_rate": 0,
+        "timeout_rate": 0.0625,
+        "seconds_mean": 33.114583333333336,
+        "seconds_median": 5.383333333333333,
+        "first_capture_rate": 0.9375,
+        "slot_capture_rates": [
+          0.4375,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "a5433137f4bbad61295f493d569a23a23db9f83f64370406dfd6d78915c3f42c",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -3.608268647783762,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 4.677083333333333,
+        "seconds_median": 3.716666666666667,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.625,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.139583333333333,
+        "seconds_median": 4.466666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6db8e61603db38f08e7bbb3fb2fb9c8b271eeb97ddc92e6b6749174b9654d972",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.6577603342707614,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.6979166666666665,
+        "seconds_median": 3.5666666666666664,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 6.438541666666667,
+        "seconds_median": 4.75,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "18a0c80558619ec5f4c6279e468cd015dabc3fa26f100763fc0d13f57615227b",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.66995065182813,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 21.577083333333334,
+        "seconds_median": 4.55,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.625,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.014583333333333,
+        "seconds_median": 3.6416666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6db8e61603db38f08e7bbb3fb2fb9c8b271eeb97ddc92e6b6749174b9654d972",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.729251025692094,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 6.539583333333333,
+        "seconds_median": 3.7583333333333333,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.375,
+          0.75
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.740625,
+        "seconds_median": 8.216666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -3.737398909722001,
+      "mirror": {
+        "win_rate": 0.375,
+        "loss_rate": 0.375,
+        "draw_rate": 0.25,
+        "timeout_rate": 0,
+        "seconds_mean": 11.4125,
+        "seconds_median": 6.324999999999999,
+        "first_capture_rate": 0.625,
+        "slot_capture_rates": [
+          0.75,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 10.933333333333334,
+        "seconds_median": 3.1666666666666665,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.787063129382362,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.58125,
+        "seconds_median": 4.05,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.890625,
+        "seconds_median": 3.6,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.8079987901859824,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 4.435416666666667,
+        "seconds_median": 4.841666666666667,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.625,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.246875,
+        "seconds_median": 3.8666666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.812425223365641,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 3.9875,
+        "seconds_median": 3.675,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.625,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 6.395833333333333,
+        "seconds_median": 3.7333333333333334,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -3.8133113554572984,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.935416666666667,
+        "seconds_median": 3.783333333333333,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.278125,
+        "seconds_median": 3.6166666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.818644701432661,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.8541666666666665,
+        "seconds_median": 3.7333333333333334,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.067708333333333,
+        "seconds_median": 3.6166666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "a5433137f4bbad61295f493d569a23a23db9f83f64370406dfd6d78915c3f42c",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.8256072664322076,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 5.179166666666666,
+        "seconds_median": 4.8,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.75,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 15.85,
+        "seconds_median": 4.4,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -3.8302876955433818,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 10.045833333333334,
+        "seconds_median": 4.824999999999999,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.75,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.95625,
+        "seconds_median": 5.041666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6db8e61603db38f08e7bbb3fb2fb9c8b271eeb97ddc92e6b6749174b9654d972",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -3.834015235855259,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.995833333333334,
+        "seconds_median": 3.716666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.375,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 8.770833333333334,
+        "seconds_median": 4.716666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.8789390819573293,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 7.172916666666667,
+        "seconds_median": 4.408333333333333,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.625,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.89375,
+        "seconds_median": 3.5666666666666664,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.881739709903104,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 8.7875,
+        "seconds_median": 6.0,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          1,
+          0.125
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 13.63125,
+        "seconds_median": 8.4,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -3.8840154166383516,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.058333333333334,
+        "seconds_median": 3.675,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.7739583333333333,
+        "seconds_median": 3.0833333333333335,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "18a0c80558619ec5f4c6279e468cd015dabc3fa26f100763fc0d13f57615227b",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -3.888171207957632,
+      "mirror": {
+        "win_rate": 0.3125,
+        "loss_rate": 0.3125,
+        "draw_rate": 0.375,
+        "timeout_rate": 0,
+        "seconds_mean": 5.16875,
+        "seconds_median": 4.2,
+        "first_capture_rate": 0.6875,
+        "slot_capture_rates": [
+          0.75,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.05,
+        "seconds_median": 3.6833333333333336,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.8899826446157726,
+      "mirror": {
+        "win_rate": 0.1875,
+        "loss_rate": 0.1875,
+        "draw_rate": 0.625,
+        "timeout_rate": 0,
+        "seconds_mean": 4.379166666666666,
+        "seconds_median": 4.458333333333334,
+        "first_capture_rate": 0.8125,
+        "slot_capture_rates": [
+          0.625,
+          1
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.261458333333334,
+        "seconds_median": 5.441666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "18a0c80558619ec5f4c6279e468cd015dabc3fa26f100763fc0d13f57615227b",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -3.909064895942794,
+      "mirror": {
+        "win_rate": 0.25,
+        "loss_rate": 0.25,
+        "draw_rate": 0.5,
+        "timeout_rate": 0,
+        "seconds_mean": 3.8354166666666667,
+        "seconds_median": 3.4000000000000004,
+        "first_capture_rate": 0.75,
+        "slot_capture_rates": [
+          0.75,
+          0.75
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.10625,
+        "seconds_median": 3.1416666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c",
+      "ghost": "588780f7b9fd3024fb74dbc8f72a45feec6d70c29a31046c226071c097f86ce9",
+      "score": -3.9269399061647134,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 8.35625,
+        "seconds_median": 4.933333333333334,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.875,
+          0.25
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 10.510416666666666,
+        "seconds_median": 6.9,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "24c945c5f0ad6830bfb4a9f28747ad0b905772b3520476e1e9483df126ca9f1e",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -3.9394750921076276,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.902083333333334,
+        "seconds_median": 4.5,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.25,
+          0.75
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 7.216666666666667,
+        "seconds_median": 6.333333333333333,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -3.965425514216178,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 6.372916666666667,
+        "seconds_median": 4.6,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.625,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.172916666666667,
+        "seconds_median": 3.7666666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -4.004269323249096,
+      "mirror": {
+        "win_rate": 0.3125,
+        "loss_rate": 0.3125,
+        "draw_rate": 0.375,
+        "timeout_rate": 0,
+        "seconds_mean": 3.54375,
+        "seconds_median": 3.6,
+        "first_capture_rate": 0.6875,
+        "slot_capture_rates": [
+          0.75,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.3833333333333333,
+        "seconds_median": 3.2,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -4.013171207957631,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.047916666666667,
+        "seconds_median": 3.9833333333333334,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.625,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.079166666666667,
+        "seconds_median": 3.9,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -4.013784142890435,
+      "mirror": {
+        "win_rate": 0.3125,
+        "loss_rate": 0.3125,
+        "draw_rate": 0.375,
+        "timeout_rate": 0,
+        "seconds_mean": 4.133333333333334,
+        "seconds_median": 3.533333333333333,
+        "first_capture_rate": 0.6875,
+        "slot_capture_rates": [
+          0.75,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.46875,
+        "seconds_median": 3.1833333333333336,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "a5433137f4bbad61295f493d569a23a23db9f83f64370406dfd6d78915c3f42c",
+      "ghost": "47793c0ec3a1a004a218bff7472668a179715d7de9db29324668bc793f3d3925",
+      "score": -4.031883634797988,
+      "mirror": {
+        "win_rate": 0.3125,
+        "loss_rate": 0.3125,
+        "draw_rate": 0.375,
+        "timeout_rate": 0,
+        "seconds_mean": 10.889583333333334,
+        "seconds_median": 4.291666666666667,
+        "first_capture_rate": 0.6875,
+        "slot_capture_rates": [
+          0.5,
+          0.875
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.991666666666666,
+        "seconds_median": 4.7,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -4.033089761784588,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 3.814583333333333,
+        "seconds_median": 3.2,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.625,
+          0.5
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.8625,
+        "seconds_median": 3.3499999999999996,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -4.047406649788,
+      "mirror": {
+        "win_rate": 0.3125,
+        "loss_rate": 0.3125,
+        "draw_rate": 0.375,
+        "timeout_rate": 0,
+        "seconds_mean": 4.372916666666667,
+        "seconds_median": 4.05,
+        "first_capture_rate": 0.6875,
+        "slot_capture_rates": [
+          0.5,
+          0.875
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.780208333333333,
+        "seconds_median": 4.116666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -4.059771528752174,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.925,
+        "seconds_median": 3.666666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.375,
+          0.625
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.391666666666667,
+        "seconds_median": 3.7666666666666666,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -4.069536364443143,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.310416666666667,
+        "seconds_median": 3.416666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.625,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.273958333333334,
+        "seconds_median": 3.925,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "24c945c5f0ad6830bfb4a9f28747ad0b905772b3520476e1e9483df126ca9f1e",
+      "ghost": "9eed2eb03b267d64aa06f5e02f5e7c8b2d3ae362cbb0bfbc002fb4533606053c",
+      "score": -4.09364612891622,
+      "mirror": {
+        "win_rate": 0.4375,
+        "loss_rate": 0.4375,
+        "draw_rate": 0.125,
+        "timeout_rate": 0,
+        "seconds_mean": 4.6125,
+        "seconds_median": 3.966666666666667,
+        "first_capture_rate": 0.5625,
+        "slot_capture_rates": [
+          0.75,
+          0.375
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 6.06875,
+        "seconds_median": 4.366666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -4.101994021605403,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.71875,
+        "seconds_median": 3.791666666666667,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.25,
+          0.75
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 12.122916666666667,
+        "seconds_median": 5.116666666666667,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c",
+      "ghost": "cd07a6da77c3db88981ce7f5178f34ef9eda24da9ec5e4a775ba39a7afc4c73f",
+      "score": -4.182220882717738,
+      "mirror": {
+        "win_rate": 0.5,
+        "loss_rate": 0.5,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.983333333333333,
+        "seconds_median": 3.8833333333333333,
+        "first_capture_rate": 0.5,
+        "slot_capture_rates": [
+          0.75,
+          0.25
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 5.976041666666666,
+        "seconds_median": 4.833333333333334,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    {
+      "runner": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "ghost": "90af0436aba7c7bc29686abfafc11f94192b5047dca229dbe8925b475e4a26c1",
+      "score": -4.20891217356345,
+      "mirror": {
+        "win_rate": 0.3125,
+        "loss_rate": 0.3125,
+        "draw_rate": 0.375,
+        "timeout_rate": 0,
+        "seconds_mean": 3.6958333333333333,
+        "seconds_median": 3.5583333333333336,
+        "first_capture_rate": 0.6875,
+        "slot_capture_rates": [
+          0.5,
+          0.875
+        ]
+      },
+      "proxy": {
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.6145833333333335,
+        "seconds_median": 3.65,
+        "first_capture_rate": 1,
+        "slot_capture_rates": [
+          0.5,
+          0.5
+        ]
+      }
+    }
+  ]
+}

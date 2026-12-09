@@ -1,0 +1,16 @@
+# Optional bounded recovery of Hard navigation using labels from the scripted runner.
+[runner]
+epsilon_start = 0.20
+epsilon_decay_steps = 12000
+optimization_interval = 32
+learning_rate = 0.0006
+warmup_steps = 128
+batch_size = 64
+replay_capacity = 24000
+[training]
+runner_steps = 24000
+teacher_probability = 0.85
+imitation_epochs = 12
+evaluation_interval = 4000
+evaluation_episodes = 4
+threads = 4

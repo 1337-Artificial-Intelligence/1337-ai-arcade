@@ -1,0 +1,28 @@
+# Omitted physics, world and rewards inherit the validated difficulty preset.
+[environment]
+difficulty = "hard"
+match_duration_seconds = 180
+simulation_hz = 60
+agent_decision_hz = 15
+
+[runner]
+epsilon_start = 0.35
+gamma = 0.99
+
+[ghost]
+epsilon_start = 1.0
+gamma = 0.99
+
+[training]
+device = "cpu"
+threads = 4
+progression = "budget"
+runner_steps = 200000
+ghost_steps = 200000
+# Steps in each alternating phase are per learner per round.
+adversarial_rounds = 2
+adversarial_runner_steps = 100000
+adversarial_ghost_steps = 100000
+competitive_rounds = 2
+competitive_runner_steps = 100000
+competitive_ghost_steps = 100000

@@ -72,8 +72,8 @@ def build_parser() -> argparse.ArgumentParser:
             difficulty.value
             for difficulty in Difficulty
         ),
-        default=Difficulty.NORMAL.value,
-        help="Initial game difficulty. Default: normal.",
+        default=None,
+        help="Override the experiment difficulty.",
     )
 
     parser.add_argument(
@@ -107,6 +107,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Application logging verbosity. Default: INFO.",
     )
 
+    parser.add_argument("--config", default=None)
+    parser.add_argument(
+        "--mode", choices=("competitive", "solo", "spectator"), default="competitive"
+    )
+    parser.add_argument("--duration", type=int)
+    parser.add_argument("--runner-weights", default="models/release/runner.pt")
+    parser.add_argument("--ghost-weights", default="models/release/ghost.pt")
+    parser.add_argument(
+        "--scripted", action="store_true", help="Use labeled scripted demo opponents."
+    )
+    parser.add_argument(
+        "--playtest-log", help="Append human match outcomes to this local JSONL file."
+    )
+    parser.add_argument(
+        "--verify-game",
+        action="store_true",
+        help="Render a menu and a short match, then exit.",
+    )
     return parser
 
 
@@ -127,7 +145,7 @@ def main(
     )
 
     try:
-        device = resolve_device(args.device)
+        device = resolve_device("cpu" if args.play and args.device == "auto" else args.device)
 
         seed_everything(
             seed=args.seed,
@@ -188,20 +206,19 @@ def main(
             "Launching Ghost Chase gameplay."
         )
 
-        LOGGER.info(
-            "Current milestone: M05 - Keyboard Gameplay"
-        )
-
-        LOGGER.info(
-            "Opponents currently use scripted controllers."
-        )
-
+        from pathlib import Path
+        import torch
+        if device.type == "cpu":
+            torch.set_num_threads(1)
+        packaged = Path(args.ghost_weights).parent / "config.json"
+        profile = args.config or (packaged if packaged.is_file() else "configs/club-fair.toml")
         return run_game(
-            difficulty=args.difficulty,
-            seed=args.seed,
+            difficulty=args.difficulty, seed=args.seed, mode=args.mode, profile=profile,
+            duration=args.duration, runner_weights=args.runner_weights, ghost_weights=args.ghost_weights,
+            scripted=args.scripted, device=device, verify=args.verify_game, playtest_log=args.playtest_log,
         )
 
-    except (ImportError, RuntimeError, OSError) as exc:
+    except (ImportError, RuntimeError, OSError, ValueError, KeyError) as exc:
         LOGGER.error(
             "Unable to launch graphical gameplay: %s",
             exc,

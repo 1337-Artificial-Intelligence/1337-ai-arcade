@@ -65,3 +65,7 @@ Thumbs.db
 # Local runner training outputs
 models/**/*.pt
 models/**/.trainer.lock
+
+# The two small event policies are distributable with their manifest.
+!models/release/runner.pt
+!models/release/ghost.pt

@@ -1,0 +1,11 @@
+[runner]
+epsilon_start = 0.35
+[training]
+progression = "strict"
+evaluation_episodes = 24
+runner_win_threshold = 0.75
+ghost_capture_threshold = 0.80
+runner_steps = 800000
+ghost_steps = 800000
+adversarial_rounds = 8
+competitive_rounds = 8

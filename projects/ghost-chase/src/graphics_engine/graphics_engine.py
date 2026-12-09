@@ -366,14 +366,16 @@ class GraphicsEngine:
 
         return self.graphics.runner_color
 
-    @staticmethod
     def _entity_label(
+        self,
         entity: MovingEntity,
         human_id: str,
     ) -> str:
         if isinstance(entity, Ghost):
             return "GHOST"
 
+        if getattr(self, "mode", "") == "spectator":
+            return f"AI RUNNER {entity.entity_id[-1]}"
         if entity.entity_id == human_id:
             return "YOU"
 
@@ -837,7 +839,7 @@ class GraphicsEngine:
         )
 
         self._text(
-            "GHOST CHASE",
+            getattr(self, "mode", "Ghost Chase").upper() + (" • SCRIPTED" if getattr(self,"scripted",False) else ""),
             (18, self.header_height - 10),
             font="medium",
             anchor="bottomleft",
@@ -1019,7 +1021,7 @@ class GraphicsEngine:
 
         self._text(
             "W / S or UP / DOWN: Move    |    "
-            "P: Pause    |    ESC: Menu",
+            "P: Pause    |    R: Restart    |    ESC: End match",
             (self.width // 2, self.height - 8),
             font="small",
             color=self.graphics.secondary_text_color,
@@ -1070,13 +1072,14 @@ class GraphicsEngine:
             (
                 "competitive",
                 "COMPETITIVE CHASE",
-                "Compete against a scripted runner",
+                "Outlast the other runner",
             ),
             (
                 "solo",
                 "SOLO SURVIVAL",
                 "Survive alone against the ghost",
             ),
+            ("spectator", "AI SPECTATOR", "Watch both runners and the ghost"),
         )
 
         card_width = round(self.width * 0.52)
@@ -1084,7 +1087,7 @@ class GraphicsEngine:
 
         for index, (mode, title, subtitle) in enumerate(options):
             y = round(
-                self.height * (0.42 + index * 0.135)
+                self.height * (0.345 + index * 0.122)
             )
 
             rect = pg.Rect(
@@ -1162,7 +1165,7 @@ class GraphicsEngine:
         )
 
         self._text(
-            "M05 PREVIEW - SCRIPTED OPPONENTS",
+            "SCRIPTED DEMO" if getattr(self, "scripted", False) else "FROZEN DQN POLICIES",
             (center_x, self.height - 12),
             color=self.graphics.secondary_text_color,
             font="small",
@@ -1305,11 +1308,11 @@ class GraphicsEngine:
 
             title, color = {
                 RunnerOutcome.WIN: (
-                    "YOU SURVIVED!",
+                    "WIN",
                     self.graphics.success_color,
                 ),
                 RunnerOutcome.LOSS: (
-                    "GHOST GOT YOU",
+                    "LOSS",
                     self.graphics.danger_color,
                 ),
                 RunnerOutcome.DRAW: (
@@ -1324,9 +1327,15 @@ class GraphicsEngine:
 
             elapsed = state.result.elapsed_seconds
 
+            captured = state.result.captured_runner_ids
+            reason = {"capture": "Ghost caught " + " and ".join(
+                self._entity_label(state.get_runner(i), human_id) for i in captured),
+                "timeout": "Time limit reached", "aborted": "Match ended by player"}[state.result.reason.value]
+            if getattr(self, "mode", "") == "spectator":
+                title = f"AI RUNNER 0 • {outcome.value.upper()}"
             self._draw_overlay(
                 title,
-                f"Survived {elapsed:.1f}s"
+                f"{reason} ({elapsed:.1f}s)"
                 "    |    R / ENTER: Replay    |    ESC: Menu",
                 color,
             )

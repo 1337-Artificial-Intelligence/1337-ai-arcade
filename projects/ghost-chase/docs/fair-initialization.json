@@ -1,0 +1,3522 @@
+{
+  "selected": "models/runner/checkpoints/000000494802.pt",
+  "checkpoints": {
+    "models/runner/checkpoints/000000494802.pt": {
+      "identity": "7371bc97ee67ab77f71869691d2f320fa3a3c01e6887270a93092179a50e366c",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 8.360416666666667,
+        "seconds_median": 6.141666666666667,
+        "seconds_min": 2.95,
+        "seconds_max": 20.6,
+        "capture_mean": 8.360416666666667,
+        "capture_median": 6.141666666666667,
+        "apples_min": 20.632942935459752,
+        "penalties_min": 10.765013705457262,
+        "ghost_apples": 13,
+        "distance_mean": 257.5816775755716,
+        "distance_min": 33.99999999999998,
+        "decisions_s": 1260.5064718011504,
+        "ticks_s": 5028.243013258465,
+        "cpu_process_seconds": 0.7959769630000002,
+        "wall_seconds": 0.7980918959999599,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 6.083333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 92,
+            "ticks": 365,
+            "distance_mean": 238.0061524727677,
+            "distance_min": 34.00000000000011,
+            "apples": {
+              "runner_0": 2,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                26,
+                45,
+                21
+              ],
+              "ghost_0": [
+                31,
+                35,
+                26
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 239.35679348596756,
+              "ghost_0": 52.79634781691523
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 16.533333333333335,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 248,
+            "ticks": 992,
+            "distance_mean": 263.6470759510855,
+            "distance_min": 34.000000000000234,
+            "apples": {
+              "runner_0": 6,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                48,
+                138,
+                62
+              ],
+              "ghost_0": [
+                67,
+                101,
+                80
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.96818548309489,
+              "ghost_0": 52.32932661299621
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 146.77753334899452,
+            "distance_min": 34.00000000000001,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                18,
+                16,
+                11
+              ],
+              "ghost_0": [
+                19,
+                13,
+                13
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.06513334719864,
+              "ghost_0": 45.34859999694162
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.183333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 63,
+            "ticks": 251,
+            "distance_mean": 153.4556853041867,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                35,
+                17,
+                11
+              ],
+              "ghost_0": [
+                25,
+                29,
+                9
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 214.18917457782615,
+              "ghost_0": 46.459222233799714
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 6.2,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 93,
+            "ticks": 372,
+            "distance_mean": 231.79897239924662,
+            "distance_min": 34.00000000000002,
+            "apples": {
+              "runner_0": 1,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                40,
+                32,
+                21
+              ],
+              "ghost_0": [
+                33,
+                35,
+                25
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 223.4692042953435,
+              "ghost_0": 49.057569887286604
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 7.316666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 110,
+            "ticks": 439,
+            "distance_mean": 201.7728667554138,
+            "distance_min": 34.00000000000006,
+            "apples": {
+              "runner_0": 2,
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                28,
+                62,
+                20
+              ],
+              "ghost_0": [
+                31,
+                55,
+                24
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 226.81951818826326,
+              "ghost_0": 50.049781826931984
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 20.6,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 309,
+            "ticks": 1236,
+            "distance_mean": 340.2726327744406,
+            "distance_min": 34.00000000000016,
+            "apples": {
+              "runner_0": 12,
+              "ghost_0": 5
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                71,
+                171,
+                67
+              ],
+              "ghost_0": [
+                93,
+                128,
+                88
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 226.73282524231325,
+              "ghost_0": 54.84531391138759
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.0166666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 181,
+            "distance_mean": 145.1492673753274,
+            "distance_min": 33.99999999999998,
+            "apples": {},
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                17,
+                16,
+                13
+              ],
+              "ghost_0": [
+                17,
+                17,
+                12
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 223.7191086885065,
+              "ghost_0": 46.42436955316003
+            }
+          }
+        ],
+        "runner_actions": [
+          283,
+          497,
+          226
+        ],
+        "ghost_actions": [
+          316,
+          413,
+          277
+        ]
+      }
+    },
+    "models/runner/checkpoints/000000519760.pt": {
+      "identity": "d689a12bd48cabdaa74cbc82ab85e7e9889d8de00512274c5a10b31ac0d8f1fb",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.46875,
+        "seconds_median": 3.175,
+        "seconds_min": 2.8833333333333333,
+        "seconds_max": 9.216666666666667,
+        "capture_mean": 4.46875,
+        "capture_median": 3.175,
+        "apples_min": 11.748251748251748,
+        "penalties_min": 16.783216783216783,
+        "ghost_apples": 3,
+        "distance_mean": 159.3343237190813,
+        "distance_min": 33.999999999999794,
+        "decisions_s": 1284.2714299931663,
+        "ticks_s": 5091.9819174405575,
+        "cpu_process_seconds": 0.420308667,
+        "wall_seconds": 0.4212505139998939,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.016666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 61,
+            "ticks": 241,
+            "distance_mean": 129.96087840305717,
+            "distance_min": 33.999999999999936,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                21,
+                14,
+                26
+              ],
+              "ghost_0": [
+                22,
+                12,
+                27
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.18745902523216,
+              "ghost_0": 47.5570491774112
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 9.216666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 139,
+            "ticks": 553,
+            "distance_mean": 164.24245070865817,
+            "distance_min": 34.000000000000036,
+            "apples": {
+              "runner_0": 3,
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                27,
+                77,
+                35
+              ],
+              "ghost_0": [
+                23,
+                85,
+                31
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 217.3638848839702,
+              "ghost_0": 50.22934533208304
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.966666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 178,
+            "distance_mean": 147.14366922839707,
+            "distance_min": 33.99999999999996,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                16,
+                19,
+                10
+              ],
+              "ghost_0": [
+                20,
+                11,
+                14
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 223.74895556822588,
+              "ghost_0": 46.428133332988686
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.033333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 182,
+            "distance_mean": 145.43585798238988,
+            "distance_min": 33.99999999999998,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                10,
+                23,
+                13
+              ],
+              "ghost_0": [
+                10,
+                24,
+                12
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 220.51567391965526,
+              "ghost_0": 45.64802173698137
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.0166666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 181,
+            "distance_mean": 145.3355037293917,
+            "distance_min": 33.99999999999998,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                16,
+                8,
+                22
+              ],
+              "ghost_0": [
+                16,
+                9,
+                21
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.73769563650737,
+              "ghost_0": 48.12343478949081
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 7.3,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 110,
+            "ticks": 438,
+            "distance_mean": 193.8388172991882,
+            "distance_min": 33.999999999999794,
+            "apples": {
+              "runner_0": 3,
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                28,
+                61,
+                21
+              ],
+              "ghost_0": [
+                36,
+                45,
+                29
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.1543999977029,
+              "ghost_0": 49.123845468040436
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.8833333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 44,
+            "ticks": 173,
+            "distance_mean": 154.7467576957791,
+            "distance_min": 34.00000000000007,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                20,
+                12,
+                12
+              ],
+              "ghost_0": [
+                16,
+                19,
+                9
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 216.98927272692265,
+              "ghost_0": 45.5089772696159
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.316666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 50,
+            "ticks": 199,
+            "distance_mean": 146.28959810776428,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                15,
+                15,
+                20
+              ],
+              "ghost_0": [
+                16,
+                14,
+                20
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 207.6257400085524,
+              "ghost_0": 44.40989999693555
+            }
+          }
+        ],
+        "runner_actions": [
+          153,
+          229,
+          159
+        ],
+        "ghost_actions": [
+          159,
+          219,
+          163
+        ]
+      }
+    },
+    "models/runner/latest.pt": {
+      "identity": "b1fb98db9a50b88feea11c7003c977ff0e837371396750c7f09f2bf8b85b41af",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 6.49375,
+        "seconds_median": 4.9,
+        "seconds_min": 2.95,
+        "seconds_max": 13.55,
+        "capture_mean": 6.49375,
+        "capture_median": 4.9,
+        "apples_min": 23.099133782483154,
+        "penalties_min": 16.169393647738207,
+        "ghost_apples": 9,
+        "distance_mean": 206.40110676868173,
+        "distance_min": 33.999999999999964,
+        "decisions_s": 1286.8334589305796,
+        "ticks_s": 5122.681853750468,
+        "cpu_process_seconds": 0.6070052930000003,
+        "wall_seconds": 0.6084703460001037,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 5.416666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 82,
+            "ticks": 325,
+            "distance_mean": 221.52364436666565,
+            "distance_min": 33.999999999999964,
+            "apples": {
+              "runner_0": 1,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                28,
+                21,
+                33
+              ],
+              "ghost_0": [
+                26,
+                25,
+                31
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 214.32740244862782,
+              "ghost_0": 48.69414634945647
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.383333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 66,
+            "ticks": 263,
+            "distance_mean": 156.1617894570797,
+            "distance_min": 33.999999999999964,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                32,
+                11,
+                23
+              ],
+              "ghost_0": [
+                30,
+                15,
+                21
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 217.6236515100699,
+              "ghost_0": 49.49793938204962
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 8.966666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 135,
+            "ticks": 538,
+            "distance_mean": 228.38576442655918,
+            "distance_min": 33.999999999999964,
+            "apples": {
+              "runner_0": 3,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                41,
+                59,
+                35
+              ],
+              "ghost_0": [
+                40,
+                60,
+                35
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 216.57323704184142,
+              "ghost_0": 49.42862221839646
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 146.7565270085294,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                16,
+                14,
+                15
+              ],
+              "ghost_0": [
+                17,
+                13,
+                15
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.6971999940919,
+              "ghost_0": 47.19995555812299
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 8.2,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 123,
+            "ticks": 492,
+            "distance_mean": 236.80748422101323,
+            "distance_min": 34.00000000000016,
+            "apples": {
+              "runner_0": 4,
+              "ghost_0": 4
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                52,
+                23,
+                48
+              ],
+              "ghost_0": [
+                43,
+                42,
+                38
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 217.1556991988023,
+              "ghost_0": 52.73448780316378
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.366666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 66,
+            "ticks": 262,
+            "distance_mean": 138.72486921478452,
+            "distance_min": 34.0,
+            "apples": {
+              "runner_0": 2
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                29,
+                17,
+                20
+              ],
+              "ghost_0": [
+                22,
+                31,
+                13
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 217.0847575819084,
+              "ghost_0": 49.22848485090401
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.116666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 62,
+            "ticks": 247,
+            "distance_mean": 131.35625210316653,
+            "distance_min": 33.999999999999986,
+            "apples": {
+              "runner_0": 2
+            },
+            "hits": {
+              "runner_0": 4
+            },
+            "actions": {
+              "runner_0": [
+                32,
+                5,
+                25
+              ],
+              "ghost_0": [
+                27,
+                16,
+                19
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 214.61208063277394,
+              "ghost_0": 48.041354815605665
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 13.55,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 204,
+            "ticks": 813,
+            "distance_mean": 241.5543048378329,
+            "distance_min": 34.00000000000029,
+            "apples": {
+              "runner_0": 7,
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                69,
+                60,
+                75
+              ],
+              "ghost_0": [
+                74,
+                51,
+                79
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 217.16627451514444,
+              "ghost_0": 51.37029900955286
+            }
+          }
+        ],
+        "runner_actions": [
+          299,
+          210,
+          274
+        ],
+        "ghost_actions": [
+          279,
+          253,
+          251
+        ]
+      }
+    },
+    "models/runner/stages/R1/best.pt": {
+      "identity": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.5729166666666665,
+        "seconds_median": 3.6166666666666667,
+        "seconds_min": 2.95,
+        "seconds_max": 4.35,
+        "capture_mean": 3.5729166666666665,
+        "capture_median": 3.6166666666666667,
+        "apples_min": 2.099125364431487,
+        "penalties_min": 16.793002915451897,
+        "ghost_apples": 5,
+        "distance_mean": 157.50239024950676,
+        "distance_min": 33.99999999999994,
+        "decisions_s": 1275.3783613608723,
+        "ticks_s": 5063.134004013648,
+        "cpu_process_seconds": 0.3379190730000001,
+        "wall_seconds": 0.3387230120001732,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.05,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 183,
+            "distance_mean": 145.78101835079093,
+            "distance_min": 34.000000000000014,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                19,
+                26,
+                1
+              ],
+              "ghost_0": [
+                17,
+                28,
+                1
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 211.09652171795142,
+              "ghost_0": 44.88008693462452
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.35,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 66,
+            "ticks": 261,
+            "distance_mean": 150.2949402029504,
+            "distance_min": 34.0,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                10,
+                55,
+                1
+              ],
+              "ghost_0": [
+                10,
+                55,
+                1
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 232.69039393130006,
+              "ghost_0": 49.5989242374366
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 146.61052013826398,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                9,
+                34,
+                2
+              ],
+              "ghost_0": [
+                12,
+                28,
+                5
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 222.50893335795902,
+              "ghost_0": 45.61675555123656
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.183333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 63,
+            "ticks": 251,
+            "distance_mean": 161.48257599272156,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                26,
+                36,
+                1
+              ],
+              "ghost_0": [
+                24,
+                31,
+                8
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.139412705589,
+              "ghost_0": 45.23011112824963
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.966666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 178,
+            "distance_mean": 146.7700933481944,
+            "distance_min": 33.99999999999994,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                11,
+                26,
+                8
+              ],
+              "ghost_0": [
+                13,
+                22,
+                10
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.38991111608792,
+              "ghost_0": 47.63419999310119
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.85,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 58,
+            "ticks": 231,
+            "distance_mean": 154.62918691376967,
+            "distance_min": 33.99999999999997,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                24,
+                32,
+                2
+              ],
+              "ghost_0": [
+                18,
+                38,
+                2
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 221.11598276171281,
+              "ghost_0": 46.987051738487324
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6333333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 55,
+            "ticks": 218,
+            "distance_mean": 196.71640451461508,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                4,
+                39,
+                12
+              ],
+              "ghost_0": [
+                11,
+                26,
+                18
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 218.36850909577066,
+              "ghost_0": 44.594800002331866
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 54,
+            "ticks": 216,
+            "distance_mean": 152.81879086150457,
+            "distance_min": 34.000000000000014,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                15,
+                34,
+                5
+              ],
+              "ghost_0": [
+                17,
+                30,
+                7
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.33892590923315,
+              "ghost_0": 46.15070371595788
+            }
+          }
+        ],
+        "runner_actions": [
+          118,
+          282,
+          32
+        ],
+        "ghost_actions": [
+          122,
+          258,
+          52
+        ]
+      }
+    },
+    "models/runner/stages/R1/boundary.pt": {
+      "identity": "7383c92923bacf41c08c1bb71f6fefbf1d528bdb19fbefbbcb89b85d348160ef",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.5729166666666665,
+        "seconds_median": 3.6166666666666667,
+        "seconds_min": 2.95,
+        "seconds_max": 4.35,
+        "capture_mean": 3.5729166666666665,
+        "capture_median": 3.6166666666666667,
+        "apples_min": 2.099125364431487,
+        "penalties_min": 16.793002915451897,
+        "ghost_apples": 5,
+        "distance_mean": 157.50239024950676,
+        "distance_min": 33.99999999999994,
+        "decisions_s": 1275.3783613608723,
+        "ticks_s": 5063.134004013648,
+        "cpu_process_seconds": 0.3379190730000001,
+        "wall_seconds": 0.3387230120001732,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.05,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 183,
+            "distance_mean": 145.78101835079093,
+            "distance_min": 34.000000000000014,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                19,
+                26,
+                1
+              ],
+              "ghost_0": [
+                17,
+                28,
+                1
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 211.09652171795142,
+              "ghost_0": 44.88008693462452
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.35,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 66,
+            "ticks": 261,
+            "distance_mean": 150.2949402029504,
+            "distance_min": 34.0,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                10,
+                55,
+                1
+              ],
+              "ghost_0": [
+                10,
+                55,
+                1
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 232.69039393130006,
+              "ghost_0": 49.5989242374366
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 146.61052013826398,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                9,
+                34,
+                2
+              ],
+              "ghost_0": [
+                12,
+                28,
+                5
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 222.50893335795902,
+              "ghost_0": 45.61675555123656
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.183333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 63,
+            "ticks": 251,
+            "distance_mean": 161.48257599272156,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                26,
+                36,
+                1
+              ],
+              "ghost_0": [
+                24,
+                31,
+                8
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.139412705589,
+              "ghost_0": 45.23011112824963
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.966666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 178,
+            "distance_mean": 146.7700933481944,
+            "distance_min": 33.99999999999994,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                11,
+                26,
+                8
+              ],
+              "ghost_0": [
+                13,
+                22,
+                10
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.38991111608792,
+              "ghost_0": 47.63419999310119
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.85,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 58,
+            "ticks": 231,
+            "distance_mean": 154.62918691376967,
+            "distance_min": 33.99999999999997,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                24,
+                32,
+                2
+              ],
+              "ghost_0": [
+                18,
+                38,
+                2
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 221.11598276171281,
+              "ghost_0": 46.987051738487324
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6333333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 55,
+            "ticks": 218,
+            "distance_mean": 196.71640451461508,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                4,
+                39,
+                12
+              ],
+              "ghost_0": [
+                11,
+                26,
+                18
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 218.36850909577066,
+              "ghost_0": 44.594800002331866
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 54,
+            "ticks": 216,
+            "distance_mean": 152.81879086150457,
+            "distance_min": 34.000000000000014,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                15,
+                34,
+                5
+              ],
+              "ghost_0": [
+                17,
+                30,
+                7
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.33892590923315,
+              "ghost_0": 46.15070371595788
+            }
+          }
+        ],
+        "runner_actions": [
+          118,
+          282,
+          32
+        ],
+        "ghost_actions": [
+          122,
+          258,
+          52
+        ]
+      }
+    },
+    "models/runner/stages/R2/best.pt": {
+      "identity": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.2770833333333336,
+        "seconds_median": 2.975,
+        "seconds_min": 2.95,
+        "seconds_max": 4.25,
+        "capture_mean": 3.2770833333333336,
+        "capture_median": 2.975,
+        "apples_min": 0.0,
+        "penalties_min": 22.88620470438652,
+        "ghost_apples": 3,
+        "distance_mean": 179.15081189014194,
+        "distance_min": 33.99999999999995,
+        "decisions_s": 1284.4744323245275,
+        "ticks_s": 5089.365949739249,
+        "cpu_process_seconds": 0.3082074379999997,
+        "wall_seconds": 0.309075828999994,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.116666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 62,
+            "ticks": 247,
+            "distance_mean": 205.85358537042003,
+            "distance_min": 34.00000000000002,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                9,
+                21,
+                32
+              ],
+              "ghost_0": [
+                16,
+                14,
+                32
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 216.9290806602564,
+              "ghost_0": 44.63933869887583
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.05,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 183,
+            "distance_mean": 173.93768080968547,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                20,
+                26
+              ],
+              "ghost_0": [
+                2,
+                26,
+                18
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 214.6517826244947,
+              "ghost_0": 46.385869569823384
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 153.2197516371731,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                20,
+                25
+              ],
+              "ghost_0": [
+                1,
+                26,
+                18
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.85499998258865,
+              "ghost_0": 44.040400012414054
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 148.46872620415164,
+            "distance_min": 34.00000000000004,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                10,
+                23,
+                12
+              ],
+              "ghost_0": [
+                14,
+                16,
+                15
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 225.79108889052202,
+              "ghost_0": 45.58695555816585
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.0,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 180,
+            "distance_mean": 146.6922116802836,
+            "distance_min": 33.99999999999998,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                11,
+                17,
+                17
+              ],
+              "ghost_0": [
+                12,
+                16,
+                17
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.2264888839757,
+              "ghost_0": 45.543377766282184
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 151.84487646461008,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                18,
+                27
+              ],
+              "ghost_0": [
+                0,
+                28,
+                17
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 210.77333335597362,
+              "ghost_0": 44.56873333664489
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.25,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 64,
+            "ticks": 255,
+            "distance_mean": 254.22987415568304,
+            "distance_min": 33.99999999999995,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                30,
+                34
+              ],
+              "ghost_0": [
+                17,
+                14,
+                33
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 212.7675781373739,
+              "ghost_0": 43.61756249693372
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 157.28787321847176,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                18,
+                27
+              ],
+              "ghost_0": [
+                3,
+                22,
+                20
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.52893333339796,
+              "ghost_0": 46.907622203838784
+            }
+          }
+        ],
+        "runner_actions": [
+          30,
+          167,
+          200
+        ],
+        "ghost_actions": [
+          65,
+          162,
+          170
+        ]
+      }
+    },
+    "models/runner/stages/R2/boundary.pt": {
+      "identity": "6b20eddb53b991f4403658a8a8e04c25efa1e97096c9c98f7655f1b8d2fa3023",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.2770833333333336,
+        "seconds_median": 2.975,
+        "seconds_min": 2.95,
+        "seconds_max": 4.25,
+        "capture_mean": 3.2770833333333336,
+        "capture_median": 2.975,
+        "apples_min": 0.0,
+        "penalties_min": 22.88620470438652,
+        "ghost_apples": 3,
+        "distance_mean": 179.15081189014194,
+        "distance_min": 33.99999999999995,
+        "decisions_s": 1284.4744323245275,
+        "ticks_s": 5089.365949739249,
+        "cpu_process_seconds": 0.3082074379999997,
+        "wall_seconds": 0.309075828999994,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.116666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 62,
+            "ticks": 247,
+            "distance_mean": 205.85358537042003,
+            "distance_min": 34.00000000000002,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                9,
+                21,
+                32
+              ],
+              "ghost_0": [
+                16,
+                14,
+                32
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 216.9290806602564,
+              "ghost_0": 44.63933869887583
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.05,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 183,
+            "distance_mean": 173.93768080968547,
+            "distance_min": 34.00000000000001,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                20,
+                26
+              ],
+              "ghost_0": [
+                2,
+                26,
+                18
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 214.6517826244947,
+              "ghost_0": 46.385869569823384
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 153.2197516371731,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                20,
+                25
+              ],
+              "ghost_0": [
+                1,
+                26,
+                18
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.85499998258865,
+              "ghost_0": 44.040400012414054
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 148.46872620415164,
+            "distance_min": 34.00000000000004,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                10,
+                23,
+                12
+              ],
+              "ghost_0": [
+                14,
+                16,
+                15
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 225.79108889052202,
+              "ghost_0": 45.58695555816585
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.0,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 180,
+            "distance_mean": 146.6922116802836,
+            "distance_min": 33.99999999999998,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                11,
+                17,
+                17
+              ],
+              "ghost_0": [
+                12,
+                16,
+                17
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 215.2264888839757,
+              "ghost_0": 45.543377766282184
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 151.84487646461008,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                18,
+                27
+              ],
+              "ghost_0": [
+                0,
+                28,
+                17
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 210.77333335597362,
+              "ghost_0": 44.56873333664489
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.25,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 64,
+            "ticks": 255,
+            "distance_mean": 254.22987415568304,
+            "distance_min": 33.99999999999995,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                30,
+                34
+              ],
+              "ghost_0": [
+                17,
+                14,
+                33
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 212.7675781373739,
+              "ghost_0": 43.61756249693372
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 157.28787321847176,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                0,
+                18,
+                27
+              ],
+              "ghost_0": [
+                3,
+                22,
+                20
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.52893333339796,
+              "ghost_0": 46.907622203838784
+            }
+          }
+        ],
+        "runner_actions": [
+          30,
+          167,
+          200
+        ],
+        "ghost_actions": [
+          65,
+          162,
+          170
+        ]
+      }
+    },
+    "models/runner/stages/R3/best.pt": {
+      "identity": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.191666666666667,
+        "seconds_median": 3.033333333333333,
+        "seconds_min": 2.95,
+        "seconds_max": 3.6,
+        "capture_mean": 3.191666666666667,
+        "capture_median": 3.033333333333333,
+        "apples_min": 4.699738903394255,
+        "penalties_min": 23.498694516971277,
+        "ghost_apples": 1,
+        "distance_mean": 147.58074398127061,
+        "distance_min": 33.99999999999996,
+        "decisions_s": 1260.4163410524798,
+        "ticks_s": 5002.481436508806,
+        "cpu_process_seconds": 0.30550546999999995,
+        "wall_seconds": 0.3062480129999585,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.45,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 52,
+            "ticks": 207,
+            "distance_mean": 141.539387857522,
+            "distance_min": 34.000000000000085,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                17,
+                27,
+                8
+              ],
+              "ghost_0": [
+                19,
+                23,
+                10
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 227.25740385654854,
+              "ghost_0": 48.665826918400285
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.533333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 53,
+            "ticks": 212,
+            "distance_mean": 147.0388291975446,
+            "distance_min": 33.99999999999997,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                33,
+                12,
+                8
+              ],
+              "ghost_0": [
+                29,
+                11,
+                13
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 216.79037735647972,
+              "ghost_0": 49.458169799453465
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 54,
+            "ticks": 216,
+            "distance_mean": 152.05175622802872,
+            "distance_min": 34.0,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                22,
+                19,
+                13
+              ],
+              "ghost_0": [
+                24,
+                15,
+                15
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.8427407182328,
+              "ghost_0": 46.628833337712805
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.033333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 182,
+            "distance_mean": 148.6438822036058,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                24,
+                12,
+                10
+              ],
+              "ghost_0": [
+                25,
+                10,
+                11
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 227.31223911567062,
+              "ghost_0": 46.77900001396388
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.033333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 182,
+            "distance_mean": 147.9250059390494,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                23,
+                9,
+                14
+              ],
+              "ghost_0": [
+                23,
+                9,
+                14
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 222.25573911782703,
+              "ghost_0": 46.546130439982456
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 146.1787625221423,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                18,
+                16,
+                11
+              ],
+              "ghost_0": [
+                19,
+                14,
+                12
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 222.2713555460763,
+              "ghost_0": 46.27826668487008
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 149.23608359763924,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                5,
+                22,
+                18
+              ],
+              "ghost_0": [
+                9,
+                15,
+                21
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 220.57244445932156,
+              "ghost_0": 45.23126665137372
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.9833333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 179,
+            "distance_mean": 148.14287320985753,
+            "distance_min": 33.99999999999996,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                26,
+                5,
+                14
+              ],
+              "ghost_0": [
+                26,
+                5,
+                14
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.2192888792811,
+              "ghost_0": 46.649266652012635
+            }
+          }
+        ],
+        "runner_actions": [
+          168,
+          122,
+          96
+        ],
+        "ghost_actions": [
+          174,
+          102,
+          110
+        ]
+      }
+    },
+    "models/runner/stages/R3/boundary.pt": {
+      "identity": "b85e606b13ea966c1fdf110934a7405307a4627e9a7afc7358e9c62fce324ce5",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 3.191666666666667,
+        "seconds_median": 3.033333333333333,
+        "seconds_min": 2.95,
+        "seconds_max": 3.6,
+        "capture_mean": 3.191666666666667,
+        "capture_median": 3.033333333333333,
+        "apples_min": 4.699738903394255,
+        "penalties_min": 23.498694516971277,
+        "ghost_apples": 1,
+        "distance_mean": 147.58074398127061,
+        "distance_min": 33.99999999999996,
+        "decisions_s": 1260.4163410524798,
+        "ticks_s": 5002.481436508806,
+        "cpu_process_seconds": 0.30550546999999995,
+        "wall_seconds": 0.3062480129999585,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.45,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 52,
+            "ticks": 207,
+            "distance_mean": 141.539387857522,
+            "distance_min": 34.000000000000085,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                17,
+                27,
+                8
+              ],
+              "ghost_0": [
+                19,
+                23,
+                10
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 227.25740385654854,
+              "ghost_0": 48.665826918400285
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.533333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 53,
+            "ticks": 212,
+            "distance_mean": 147.0388291975446,
+            "distance_min": 33.99999999999997,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                33,
+                12,
+                8
+              ],
+              "ghost_0": [
+                29,
+                11,
+                13
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 216.79037735647972,
+              "ghost_0": 49.458169799453465
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 54,
+            "ticks": 216,
+            "distance_mean": 152.05175622802872,
+            "distance_min": 34.0,
+            "apples": {
+              "ghost_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                22,
+                19,
+                13
+              ],
+              "ghost_0": [
+                24,
+                15,
+                15
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.8427407182328,
+              "ghost_0": 46.628833337712805
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.033333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 182,
+            "distance_mean": 148.6438822036058,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                24,
+                12,
+                10
+              ],
+              "ghost_0": [
+                25,
+                10,
+                11
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 227.31223911567062,
+              "ghost_0": 46.77900001396388
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.033333333333333,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 46,
+            "ticks": 182,
+            "distance_mean": 147.9250059390494,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                23,
+                9,
+                14
+              ],
+              "ghost_0": [
+                23,
+                9,
+                14
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 222.25573911782703,
+              "ghost_0": 46.546130439982456
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 146.1787625221423,
+            "distance_min": 34.0,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                18,
+                16,
+                11
+              ],
+              "ghost_0": [
+                19,
+                14,
+                12
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 222.2713555460763,
+              "ghost_0": 46.27826668487008
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.95,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 177,
+            "distance_mean": 149.23608359763924,
+            "distance_min": 33.99999999999999,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                5,
+                22,
+                18
+              ],
+              "ghost_0": [
+                9,
+                15,
+                21
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 220.57244445932156,
+              "ghost_0": 45.23126665137372
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 2.9833333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 45,
+            "ticks": 179,
+            "distance_mean": 148.14287320985753,
+            "distance_min": 33.99999999999996,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                26,
+                5,
+                14
+              ],
+              "ghost_0": [
+                26,
+                5,
+                14
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.2192888792811,
+              "ghost_0": 46.649266652012635
+            }
+          }
+        ],
+        "runner_actions": [
+          168,
+          122,
+          96
+        ],
+        "ghost_actions": [
+          174,
+          102,
+          110
+        ]
+      }
+    },
+    "models/runner/stages/R4/best.pt": {
+      "identity": "0a38cd52006dc079fe078b64c1f8e538e982aee61ad64c79d48abb9ba7d2068c",
+      "validation": {
+        "episodes": 8,
+        "win_rate": 0,
+        "loss_rate": 1,
+        "draw_rate": 0,
+        "first_capture_rate": 1,
+        "capture_rate": 1.0,
+        "timeout_rate": 0,
+        "seconds_mean": 4.872916666666667,
+        "seconds_median": 4.525,
+        "seconds_min": 3.1,
+        "seconds_max": 8.5,
+        "capture_mean": 4.872916666666667,
+        "capture_median": 4.525,
+        "apples_min": 16.930312099187688,
+        "penalties_min": 16.930312099187688,
+        "ghost_apples": 4,
+        "distance_mean": 167.2704414615498,
+        "distance_min": 33.99999999999989,
+        "decisions_s": 1267.244980044813,
+        "ticks_s": 5032.404088836702,
+        "cpu_process_seconds": 0.46361088000000006,
+        "wall_seconds": 0.46478779500012024,
+        "target_switches": 0,
+        "overtakes": 0,
+        "runners_passing_ghost": 0,
+        "slot_capture_rates": [
+          1
+        ],
+        "rows": [
+          {
+            "seed": 1073741866,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 8.5,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 128,
+            "ticks": 510,
+            "distance_mean": 205.08079533932872,
+            "distance_min": 33.99999999999989,
+            "apples": {
+              "runner_0": 4,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                66,
+                6,
+                56
+              ],
+              "ghost_0": [
+                56,
+                25,
+                47
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 220.27278906300302,
+              "ghost_0": 53.191398432517204
+            }
+          },
+          {
+            "seed": 1073741867,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.6166666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 55,
+            "ticks": 217,
+            "distance_mean": 141.42251595105208,
+            "distance_min": 34.000000000000135,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                30,
+                1,
+                24
+              ],
+              "ghost_0": [
+                26,
+                8,
+                21
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 220.83870910798655,
+              "ghost_0": 48.923290891748785
+            }
+          },
+          {
+            "seed": 1073741868,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.366666666666666,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 66,
+            "ticks": 262,
+            "distance_mean": 143.09567599301087,
+            "distance_min": 34.00000000000005,
+            "apples": {
+              "runner_0": 1
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                41,
+                3,
+                22
+              ],
+              "ghost_0": [
+                37,
+                9,
+                20
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 213.2587727360123,
+              "ghost_0": 49.45290909704039
+            }
+          },
+          {
+            "seed": 1073741869,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.1,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 47,
+            "ticks": 186,
+            "distance_mean": 146.3236163923973,
+            "distance_min": 34.00000000000007,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                26,
+                0,
+                21
+              ],
+              "ghost_0": [
+                26,
+                1,
+                20
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 218.99680852603774,
+              "ghost_0": 46.513723375144444
+            }
+          },
+          {
+            "seed": 1073741870,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 6.166666666666667,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 93,
+            "ticks": 370,
+            "distance_mean": 228.8554187690825,
+            "distance_min": 33.999999999999986,
+            "apples": {
+              "runner_0": 1,
+              "ghost_0": 2
+            },
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                52,
+                2,
+                39
+              ],
+              "ghost_0": [
+                41,
+                19,
+                33
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 225.04064516211386,
+              "ghost_0": 49.30222582750561
+            }
+          },
+          {
+            "seed": 1073741871,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 3.1,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 47,
+            "ticks": 186,
+            "distance_mean": 146.24370554376077,
+            "distance_min": 33.99999999999998,
+            "apples": {},
+            "hits": {
+              "runner_0": 1
+            },
+            "actions": {
+              "runner_0": [
+                24,
+                5,
+                18
+              ],
+              "ghost_0": [
+                23,
+                7,
+                17
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 219.887808507918,
+              "ghost_0": 46.144595744214946
+            }
+          },
+          {
+            "seed": 1073741872,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 5.45,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 82,
+            "ticks": 327,
+            "distance_mean": 124.07453584744647,
+            "distance_min": 34.0,
+            "apples": {
+              "runner_0": 2
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                47,
+                1,
+                34
+              ],
+              "ghost_0": [
+                38,
+                18,
+                26
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 217.77041466776151,
+              "ghost_0": 49.986829273022025
+            }
+          },
+          {
+            "seed": 1073741873,
+            "slot": 0,
+            "reason": "capture",
+            "seconds": 4.683333333333334,
+            "captured": [
+              "runner_0"
+            ],
+            "outcome": "loss",
+            "decisions": 71,
+            "ticks": 281,
+            "distance_mean": 138.60655223320381,
+            "distance_min": 34.000000000000014,
+            "apples": {
+              "runner_0": 2
+            },
+            "hits": {
+              "runner_0": 2
+            },
+            "actions": {
+              "runner_0": [
+                38,
+                0,
+                33
+              ],
+              "ghost_0": [
+                31,
+                14,
+                26
+              ]
+            },
+            "target_switches": 0,
+            "overtakes": 0,
+            "runners_passing_ghost": 0,
+            "inference_us": {
+              "runner_0": 226.1964507013058,
+              "ghost_0": 50.63530985468569
+            }
+          }
+        ],
+        "runner_actions": [
+          324,
+          18,
+          247
+        ],
+        "ghost_actions": [
+          278,
+          101,
+          210
+        ]
+      }
+    }
+  }
+}
