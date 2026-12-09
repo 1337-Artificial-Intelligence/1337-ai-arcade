@@ -1,0 +1,10 @@
+# dist contains the hand-written source for this static game, not a build output.
+# Override the repository-wide Python dist/ ignore rule.
+!/dist/
+!/dist/**
+
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.cache/

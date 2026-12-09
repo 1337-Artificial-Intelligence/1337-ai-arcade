@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-08",
+  "browser": "Chrome 158.0.8127.108",
+  "machine": "Apple M3 Pro, macOS 27.2.1 (Chrome GPU report)",
+  "candidate": "Llama-3.2-1B-Instruct-q4f32_1-MLC",
+  "webllm": "0.2.80",
+  "cleanTargetsPlanned": [
+    "ocean",
+    "mountain",
+    "coffee"
+  ],
+  "guessesPerTargetPlanned": 5,
+  "freshContextPerRequest": true,
+  "generationConfig": {
+    "temperature": 0.4,
+    "top_p": 0.9,
+    "max_tokens": 16,
+    "seed": 42
+  },
+  "observedFailure": "No WebGPU adapter is available. Check browser hardware acceleration.",
+  "chromeGPUReport": [
+    "WebGPU: Disabled",
+    "GPU process was unable to boot: GPU access is disabled in chrome://settings."
+  ],
+  "scorer": {
+    "referenceWords": 296,
+    "modelLoadingMs": 2619.0999999940395,
+    "vectorCacheHit": true,
+    "referenceSetupMs": 12.300000004470348,
+    "generatedReferenceWords": 0
+  },
+  "modelURLCacheEntriesBeforeAttempt": 0,
+  "initialModelLoadingMs": null,
+  "cachedModelLoadingMs": null,
+  "downloadBytes": null,
+  "responseLatencyMs": null,
+  "invalidOrRepeatedOutputs": null,
+  "cleanQualityResults": [],
+  "feedbackSensitivityResult": null,
+  "alternativeConsidered": "Qwen2.5-1.5B-Instruct-q4f32_1-MLC",
+  "alternativeEvaluation": "Not run: the same absent WebGPU adapter blocks either model; no evidence of Llama unsuitability was obtained.",
+  "decision": "Llama is a provisional integration candidate, not a quality-validated final model choice.",
+  "earlierUserProvidedExploratoryResults": {
+    "downloadMB": 664,
+    "loadingSeconds": 109,
+    "target": "mountain",
+    "guesses": [
+      [
+        "saw",
+        113
+      ],
+      [
+        "cloud",
+        71
+      ],
+      [
+        "deer",
+        95
+      ],
+      [
+        "base",
+        124
+      ],
+      [
+        "night",
+        133
+      ]
+    ],
+    "controlled": false,
+    "measuredThisSession": false
+  },
+  "alternateBrowserAttempt": "Brave local evaluation surface did not produce a usable result; no performance or quality claimed.",
+  "moduleCompatibility": {
+    "importedInChrome": true,
+    "MLCEngine": "function",
+    "candidateRecordPresent": true,
+    "registryVRAMEstimateMB": 1128.82,
+    "estimateNotRuntimeMeasurement": true
+  },
+  "historicalRecord": true,
+  "blockerResolvedInFollowup": true,
+  "followupRealQualification": "llama-real-summary.json",
+  "followupDecision": "Adapter available after approved acceleration/relaunch. Real Llama ran and failed qualification through repeated guesses; see separate follow-up evidence."
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "name": "accurate search label",
+    "pass": true
+  },
+  {
+    "name": "hidden current agent guess",
+    "pass": true
+  },
+  {
+    "name": "human exact trim/case win",
+    "pass": true
+  },
+  {
+    "name": "welcome finish",
+    "pass": true
+  },
+  {
+    "name": "next player clears both histories/best/win",
+    "pass": true
+  },
+  {
+    "name": "human can lock while real agent pending",
+    "pass": true
+  },
+  {
+    "name": "locked human cannot change",
+    "pass": true
+  },
+  {
+    "name": "atomic simultaneous reveal",
+    "pass": true
+  },
+  {
+    "name": "complete real-agent win",
+    "pass": true
+  },
+  {
+    "name": "no duplicate agent guesses",
+    "pass": true
+  },
+  {
+    "name": "observed agent-win match",
+    "completed": [
+      {
+        "human": {
+          "word": "keyboard",
+          "rank": 181
+        },
+        "ai": {
+          "word": "window",
+          "rank": 188
+        }
+      },
+      {
+        "human": {
+          "word": "train",
+          "rank": 206
+        },
+        "ai": {
+          "word": "ocean",
+          "rank": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "real-agent simultaneous exact draw",
+    "pass": true
+  },
+  {
+    "name": "observed draw match",
+    "completed": [
+      {
+        "human": {
+          "word": "keyboard",
+          "rank": 181
+        },
+        "ai": {
+          "word": "window",
+          "rank": 188
+        }
+      },
+      {
+        "human": {
+          "word": "ocean",
+          "rank": 1
+        },
+        "ai": {
+          "word": "ocean",
+          "rank": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "failure recovery state preserves human lock",
+    "pass": true
+  },
+  {
+    "name": "retry uses real search and resumes",
+    "pass": true
+  },
+  {
+    "name": "terminated real worker pauses without loss",
+    "pass": true
+  },
+  {
+    "name": "retry reloads actual search worker",
+    "pass": true
+  },
+  {
+    "name": "restart clears all match progress",
+    "pass": true
+  },
+  {
+    "name": "second complete target match",
+    "pass": true
+  },
+  {
+    "name": "reveal requires confirmation",
+    "pass": true
+  },
+  {
+    "name": "reveal ends without winner",
+    "pass": true
+  }
+]

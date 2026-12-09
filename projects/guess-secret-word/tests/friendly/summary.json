@@ -1,0 +1,162 @@
+{
+  "audit": {
+    "passed": true,
+    "decisionPayloads": 3661,
+    "friendlyExactRankKeys": 0,
+    "openingScheduleIdenticalAcrossTargets": true,
+    "noDerivedClueOrdering": true
+  },
+  "protocol": {
+    "stage": "protocol",
+    "budget": 10,
+    "targets": [
+      "ocean",
+      "forest",
+      "music",
+      "coffee",
+      "mountain",
+      "garden",
+      "pizza",
+      "bicycle",
+      "library",
+      "moon",
+      "camera",
+      "bread",
+      "football",
+      "train",
+      "rainbow",
+      "honey",
+      "bridge",
+      "elephant",
+      "computer",
+      "umbrella"
+    ],
+    "openers": [
+      "mountain",
+      "dog",
+      "door",
+      "work",
+      "network",
+      "shoe",
+      "seat",
+      "farm",
+      "child",
+      "wood",
+      "drink",
+      "fox",
+      "radio",
+      "path",
+      "exercise",
+      "desert",
+      "air",
+      "music",
+      "forest",
+      "guess"
+    ],
+    "openingSeed": 20261209,
+    "conditions": [
+      "solo",
+      "paired-random-human"
+    ],
+    "humanSeed": 2026,
+    "definition": "Win by either player ends paired match; simultaneous exacts are draws. AI win and either-player finish are reported separately. Official rounds include opener. All openings reused across all targets, independent of secret."
+  },
+  "groups": [
+    {
+      "mode": "challenge",
+      "condition": "solo",
+      "matches": 20,
+      "aiWins": 20,
+      "draws": 0,
+      "humanWins": 0,
+      "budgetReached": 0,
+      "failures": [],
+      "medianRounds": 2,
+      "maxRounds": 3,
+      "roundDistribution": {
+        "2": 14,
+        "3": 6
+      },
+      "solvedByTwo": 14,
+      "solvedExactlyTwo": 14,
+      "medianDecisionMs": 0.8000000007450581,
+      "maxDecisionMs": 25.899999998509884,
+      "duplicates": 0,
+      "invalid": 0
+    },
+    {
+      "mode": "challenge",
+      "condition": "paired-random-human",
+      "matches": 20,
+      "aiWins": 20,
+      "draws": 0,
+      "humanWins": 0,
+      "budgetReached": 0,
+      "failures": [],
+      "medianRounds": 2,
+      "maxRounds": 2,
+      "roundDistribution": {
+        "2": 20
+      },
+      "solvedByTwo": 20,
+      "solvedExactlyTwo": 20,
+      "medianDecisionMs": 6.050000000745058,
+      "maxDecisionMs": 17.299999997019768,
+      "duplicates": 0,
+      "invalid": 0
+    },
+    {
+      "mode": "friendly",
+      "condition": "solo",
+      "matches": 400,
+      "aiWins": 400,
+      "draws": 0,
+      "humanWins": 0,
+      "budgetReached": 0,
+      "failures": [],
+      "medianRounds": 5,
+      "maxRounds": 7,
+      "roundDistribution": {
+        "1": 3,
+        "2": 3,
+        "3": 25,
+        "4": 80,
+        "5": 118,
+        "6": 135,
+        "7": 36
+      },
+      "solvedByTwo": 6,
+      "solvedExactlyTwo": 3,
+      "medianDecisionMs": 0.4000000059604645,
+      "maxDecisionMs": 27.19999999552965,
+      "duplicates": 0,
+      "invalid": 0
+    },
+    {
+      "mode": "friendly",
+      "condition": "paired-random-human",
+      "matches": 400,
+      "aiWins": 400,
+      "draws": 0,
+      "humanWins": 0,
+      "budgetReached": 0,
+      "failures": [],
+      "medianRounds": 4,
+      "maxRounds": 6,
+      "roundDistribution": {
+        "1": 3,
+        "2": 31,
+        "3": 93,
+        "4": 201,
+        "5": 61,
+        "6": 11
+      },
+      "solvedByTwo": 34,
+      "solvedExactlyTwo": 31,
+      "medianDecisionMs": 0.30000000447034836,
+      "maxDecisionMs": 9.899999998509884,
+      "duplicates": 0,
+      "invalid": 0
+    }
+  ]
+}

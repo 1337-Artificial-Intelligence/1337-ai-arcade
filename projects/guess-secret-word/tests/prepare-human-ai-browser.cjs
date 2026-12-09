@@ -1,0 +1,12 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const source=path.resolve(__dirname,'../dist'),dest=fs.mkdtempSync(path.join(os.tmpdir(),'human-ai-browser-test-'));
+for(const file of fs.readdirSync(source))fs.copyFileSync(path.join(source,file),path.join(dest,file));
+let app=fs.readFileSync(path.join(dest,'app.js'),'utf8').replace('function chooseTarget(){',"function chooseTarget(){return 'ocean';").replace("'Llama 3.2 · 1B Instruct'","'SIMULATED OPPONENT · TEST ONLY'");
+fs.writeFileSync(path.join(dest,'app.js'),app);
+let html=fs.readFileSync(path.join(dest,'index.html'),'utf8');
+html=html.replace('<body><main>','<body><main><section class="card" style="border:3px solid orange"><h2>TEST COPY · SIMULATED AI (not Llama)</h2><p>Tests use actual MiniLM scoring but controlled AI responses and target ocean.</p><button id="run-tests">Run browser checks</button><table id="test-results"></table></section>');
+html=html.replace('<script src="./app.js"></script>','<script src="./fixture.js"></script><script src="./app.js"></script><script src="./browser-tests.js"></script>');
+fs.writeFileSync(path.join(dest,'index.html'),html);
+fs.copyFileSync(path.join(__dirname,'human-ai-fixture.js'),path.join(dest,'fixture.js'));
+fs.copyFileSync(path.join(__dirname,'human-ai-browser-tests.js'),path.join(dest,'browser-tests.js'));
+console.log('file://'+path.join(dest,'index.html'));

@@ -150,6 +150,7 @@ If you have a new project idea you'd like to implement, add it to the table belo
 | Arcade Launcher | — | — | Planned |
 | Leaderboard | ayoub soudani | asoudani | Testing |
 | Rock, Paper, Scissors | Youssef Ennajar | yousenna | Planned |
+| Guess the Secret Word | Mohamed Aqlil | [mohamedaqlil](https://github.com/mohamedaqlil) | Testing |
 
 ### Project Status
 
@@ -187,6 +188,7 @@ artificial intelligence.
 | [Flappy Bird](projects/flappy-bird) | Compete against an AI-trained bird | Reinforcement Learning & Neuroevolution |
 | [Human or AI](projects/human-or-ai) | Distinguish authentic content from AI-generated content | Classification & Generative AI |
 | [AI Fruit Ninja](projects/ai-fruit-ninja) | Slice virtual fruits using hand gestures | Computer Vision & Hand Tracking |
+| [Guess the Secret Word](projects/guess-secret-word) | Find the hidden word before a browser-local search agent; see its README for setup and AI details | Semantic Embeddings & Search |
 
 ## Infrastructure
 
@@ -207,7 +209,8 @@ artificial intelligence.
 │   ├── hack-the-ai/
 │   ├── flappy-bird/
 │   ├── human-or-ai/
-│   └── ai-fruit-ninja/
+│   ├── ai-fruit-ninja/
+│   └── guess-secret-word/
 ├── launcher/
 ├── leaderboard/
 ├── shared/
@@ -233,6 +236,7 @@ evolving AI playground where club members can:
 | Contributor | GitHub | Contributions |
 |---|---|---|
 | | | |
+| Mohamed Aqlil | [mohamedaqlil](https://github.com/mohamedaqlil) | Guess the Secret Word — Human vs AI |
 
 ## Contributing
 
