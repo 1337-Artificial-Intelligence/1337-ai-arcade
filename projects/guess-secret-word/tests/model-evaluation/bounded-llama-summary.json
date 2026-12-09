@@ -1,0 +1,305 @@
+{
+  "source": "tests/model-evaluation/bounded-llama-comparison.json",
+  "kind": "Real local Llama comparison; excludes simulated UI results",
+  "protocol": {
+    "stage": "protocol",
+    "at": "2026-12-08T23:18:57.335Z",
+    "kind": "REAL local Llama, no simulated opponent",
+    "targets": [
+      "ocean",
+      "mountain",
+      "coffee",
+      "bicycle",
+      "honey"
+    ],
+    "maxAccepted": 10,
+    "maxAttemptsPerTurn": 3,
+    "noHumanClues": true,
+    "generation": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_tokens": 16,
+      "seed": 42
+    },
+    "context": 4096,
+    "correction": "explicit assistant/user rejection reason; matching quotes around a single word only",
+    "stop": "exact win, 10 accepted guesses, or first exhausted/technical turn; no rescue turns",
+    "qualificationGate": "5/5 reach win or ten guesses without failure and >=3/5 exact wins; necessary small-sample screen, not event certification"
+  },
+  "models": [
+    {
+      "model": "Llama-3.2-1B-Instruct-q4f32_1-MLC",
+      "registryVramEstimateMB": 1128.82,
+      "initialization": {
+        "ms": 1734.5,
+        "cacheEntriesBefore": 25,
+        "cacheEntriesAfter": 25,
+        "coldModelCache": false,
+        "finalProgress": "Finish loading on WebGPU - apple"
+      },
+      "cachedNewWorkerMs": 1391.6999999955297,
+      "loadFailures": [],
+      "engineFailures": [],
+      "rawGenerations": 54,
+      "accepted": 20,
+      "duplicateRejections": 28,
+      "duplicateRate": 0.5185185185185185,
+      "invalidRejections": 6,
+      "invalidRate": 0.1111111111111111,
+      "acceptedQuoted": 5,
+      "acceptedSingleLetters": [
+        {
+          "target": "bicycle",
+          "word": "f",
+          "rank": 159
+        },
+        {
+          "target": "bicycle",
+          "word": "b",
+          "rank": 159
+        },
+        {
+          "target": "bicycle",
+          "word": "s",
+          "rank": 293
+        },
+        {
+          "target": "bicycle",
+          "word": "a",
+          "rank": 74
+        },
+        {
+          "target": "bicycle",
+          "word": "t",
+          "rank": 257
+        }
+      ],
+      "medianAcceptedTurnMs": 815.6000000014901,
+      "slowestAcceptedTurnMs": 2429.60000000149,
+      "matchesCompleted": 0,
+      "matchesAttempted": 5,
+      "validationExhaustions": 5,
+      "wins": 0,
+      "targets": [
+        {
+          "target": "ocean",
+          "outcome": "failure",
+          "accepted": 3,
+          "bestRank": 26,
+          "bestWords": [
+            "cloud"
+          ],
+          "guesses": [
+            "cloud",
+            "fence",
+            "door"
+          ]
+        },
+        {
+          "target": "mountain",
+          "outcome": "failure",
+          "accepted": 3,
+          "bestRank": 71,
+          "bestWords": [
+            "cloud"
+          ],
+          "guesses": [
+            "cloud",
+            "fence",
+            "door"
+          ]
+        },
+        {
+          "target": "coffee",
+          "outcome": "failure",
+          "accepted": 3,
+          "bestRank": 95,
+          "bestWords": [
+            "cloud"
+          ],
+          "guesses": [
+            "cloud",
+            "fence",
+            "door"
+          ]
+        },
+        {
+          "target": "bicycle",
+          "outcome": "failure",
+          "accepted": 8,
+          "bestRank": 74,
+          "bestWords": [
+            "a"
+          ],
+          "guesses": [
+            "cloud",
+            "fog",
+            "mold",
+            "f",
+            "b",
+            "s",
+            "a",
+            "t"
+          ]
+        },
+        {
+          "target": "honey",
+          "outcome": "failure",
+          "accepted": 3,
+          "bestRank": 137,
+          "bestWords": [
+            "door"
+          ],
+          "guesses": [
+            "cloud",
+            "fence",
+            "door"
+          ]
+        }
+      ],
+      "auditedRequests": 54,
+      "qualified": false
+    },
+    {
+      "model": "Llama-3.2-3B-Instruct-q4f32_1-MLC",
+      "registryVramEstimateMB": 2951.51,
+      "initialization": {
+        "ms": 351399,
+        "cacheEntriesBefore": 0,
+        "cacheEntriesAfter": 61,
+        "coldModelCache": true,
+        "finalProgress": "Finish loading on WebGPU - apple"
+      },
+      "cachedNewWorkerMs": 9771.90000000596,
+      "loadFailures": [],
+      "engineFailures": [],
+      "rawGenerations": 69,
+      "accepted": 49,
+      "duplicateRejections": 20,
+      "duplicateRate": 0.2898550724637681,
+      "invalidRejections": 0,
+      "invalidRate": 0,
+      "acceptedQuoted": 0,
+      "acceptedSingleLetters": [],
+      "medianAcceptedTurnMs": 1323.7000000029802,
+      "slowestAcceptedTurnMs": 6699.70000000298,
+      "matchesCompleted": 4,
+      "matchesAttempted": 5,
+      "validationExhaustions": 1,
+      "wins": 0,
+      "targets": [
+        {
+          "target": "ocean",
+          "outcome": "limit",
+          "accepted": 10,
+          "bestRank": 21,
+          "bestWords": [
+            "garden"
+          ],
+          "guesses": [
+            "house",
+            "cloud",
+            "tree",
+            "fence",
+            "table",
+            "book",
+            "bloom",
+            "flower",
+            "night",
+            "garden"
+          ]
+        },
+        {
+          "target": "mountain",
+          "outcome": "limit",
+          "accepted": 10,
+          "bestRank": 31,
+          "bestWords": [
+            "tree"
+          ],
+          "guesses": [
+            "house",
+            "cloud",
+            "tree",
+            "fence",
+            "book",
+            "branch",
+            "night",
+            "grass",
+            "bark",
+            "moss"
+          ]
+        },
+        {
+          "target": "coffee",
+          "outcome": "limit",
+          "accepted": 10,
+          "bestRank": 74,
+          "bestWords": [
+            "bark"
+          ],
+          "guesses": [
+            "house",
+            "cloud",
+            "tree",
+            "fence",
+            "book",
+            "branch",
+            "garden",
+            "bark",
+            "night",
+            "leaf"
+          ]
+        },
+        {
+          "target": "bicycle",
+          "outcome": "failure",
+          "accepted": 9,
+          "bestRank": 129,
+          "bestWords": [
+            "leaf"
+          ],
+          "guesses": [
+            "house",
+            "cloud",
+            "tree",
+            "fence",
+            "book",
+            "paper",
+            "branch",
+            "pen",
+            "leaf"
+          ]
+        },
+        {
+          "target": "honey",
+          "outcome": "limit",
+          "accepted": 10,
+          "bestRank": 71,
+          "bestWords": [
+            "night"
+          ],
+          "guesses": [
+            "house",
+            "cloud",
+            "tree",
+            "fence",
+            "book",
+            "branch",
+            "table",
+            "chair",
+            "shelf",
+            "night"
+          ]
+        }
+      ],
+      "auditedRequests": 69,
+      "qualified": false
+    }
+  ],
+  "limitations": [
+    "One fixed seed, one desktop GPU/browser, no simultaneous human opponent; five targets only.",
+    "A-Z validation is not an English dictionary; single letters and invented words may be accepted and are reported separately.",
+    "Loading progress MB are runtime-reported parameter volumes, not HTTP wire bytes. Cached loading means a new worker on the same page."
+  ]
+}

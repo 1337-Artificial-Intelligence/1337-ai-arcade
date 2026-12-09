@@ -1,0 +1,124 @@
+[
+  {
+    "name": "all 296 public reference words in alphabetical order",
+    "pass": true
+  },
+  {
+    "name": "panel and search available before model loading",
+    "pass": true
+  },
+  {
+    "name": "case-insensitive substring search and accurate counts",
+    "pass": true
+  },
+  {
+    "name": "pre-match selection fills input without submission",
+    "pass": true
+  },
+  {
+    "name": "pre-match draft survives first model load",
+    "pass": true
+  },
+  {
+    "name": "selection never locks or submits",
+    "pass": true
+  },
+  {
+    "name": "manual submit locks human while AI pending",
+    "pass": true
+  },
+  {
+    "name": "locked human disables every word but search remains usable",
+    "pass": true
+  },
+  {
+    "name": "locked selection cannot change input",
+    "pass": true
+  },
+  {
+    "name": "completed human word is marked used and disabled",
+    "pass": true
+  },
+  {
+    "name": "AI current choice does not add highlighting",
+    "pass": true
+  },
+  {
+    "name": "unused words have no selected or AI state",
+    "pass": true
+  },
+  {
+    "name": "used word cannot be selected",
+    "pass": true
+  },
+  {
+    "name": "typed duplicate rejected by existing validation",
+    "pass": true
+  },
+  {
+    "name": "direct typing is retained without automatic submission",
+    "pass": true
+  },
+  {
+    "name": "empty search has zero count and clear message",
+    "pass": true
+  },
+  {
+    "name": "restart clears history, used markers, draft and locks",
+    "pass": true
+  },
+  {
+    "name": "every word uses a keyboard-native non-submit button",
+    "pass": true
+  },
+  {
+    "name": "no horizontal overflow at 1579px",
+    "pass": true
+  },
+  {
+    "name": "compact independently scrolling word list at 1579px",
+    "pass": true
+  },
+  {
+    "name": "readable touch targets at 1579px",
+    "pass": true
+  },
+  {
+    "name": "human and AI panels stay side by side on desktop",
+    "pass": true
+  },
+  {
+    "layout": {
+      "width": 1579,
+      "height": 959,
+      "listHeight": 224,
+      "buttonHeight": 44,
+      "documentWidth": 1579
+    }
+  },
+  {
+    "name": "no horizontal overflow at 390px",
+    "pass": true
+  },
+  {
+    "name": "compact independently scrolling word list at 390px",
+    "pass": true
+  },
+  {
+    "name": "readable touch targets at 390px",
+    "pass": true
+  },
+  {
+    "name": "human and AI panels stack on mobile",
+    "pass": true
+  },
+  {
+    "layout": {
+      "width": 390,
+      "height": 844,
+      "listHeight": 196,
+      "buttonHeight": 46,
+      "documentWidth": 390
+    }
+  }
+]

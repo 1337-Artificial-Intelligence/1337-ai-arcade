@@ -1,0 +1,141 @@
+[
+  {
+    "stage": "load",
+    "ms": 2204.39999999851
+  },
+  {
+    "stage": "attempt",
+    "turn": 1,
+    "attempt": 1,
+    "raw": "\"Cloud\"",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are the AI player in Guess the Secret Word, a simultaneous word game. Discover one hidden familiar English word from semantic closeness ranks. Lower ranks mean closer meaning in a fixed 296-word reference; only the exact answer earns #1. Ranks are not probabilities. You do not know the answer or possible target list. You see only completed rounds. Choose ONE new English word per turn. Use the lowest-rank previous clues to explore related meanings; move away from high-rank clues. Do not repeat your own previous words. You may guess a word the human previously used. Return ONLY one plain word made of letters A-Z. No explanation, punctuation, quotes or alternatives."
+      },
+      {
+        "role": "user",
+        "content": "{\"completedRounds\":[],\"bestPublicClues\":[],\"doNotRepeat\":[],\"rejectedOutputs\":[],\"instruction\":\"No clues yet. Choose an opening word to explore.\"}"
+      }
+    ],
+    "generation": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_tokens": 16,
+      "seed": 42
+    },
+    "valid": false,
+    "error": "AI must return exactly one English word using A–Z",
+    "ms": 462.30000000447035
+  },
+  {
+    "stage": "attempt",
+    "turn": 1,
+    "attempt": 2,
+    "raw": "cloud",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are the AI player in Guess the Secret Word, a simultaneous word game. Discover one hidden familiar English word from semantic closeness ranks. Lower ranks mean closer meaning in a fixed 296-word reference; only the exact answer earns #1. Ranks are not probabilities. You do not know the answer or possible target list. You see only completed rounds. Choose ONE new English word per turn. Use the lowest-rank previous clues to explore related meanings; move away from high-rank clues. Do not repeat your own previous words. You may guess a word the human previously used. Return ONLY one plain word made of letters A-Z. No explanation, punctuation, quotes or alternatives."
+      },
+      {
+        "role": "user",
+        "content": "{\"completedRounds\":[],\"bestPublicClues\":[],\"doNotRepeat\":[],\"rejectedOutputs\":[\"\\\"Cloud\\\"\"],\"instruction\":\"No clues yet. Choose an opening word to explore.\"}"
+      }
+    ],
+    "generation": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_tokens": 16,
+      "seed": 42
+    },
+    "valid": true,
+    "ms": 294.29999999701977
+  },
+  {
+    "stage": "accepted",
+    "turn": 1,
+    "word": "cloud",
+    "rank": 26
+  },
+  {
+    "stage": "attempt",
+    "turn": 2,
+    "attempt": 1,
+    "raw": "cloud",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are the AI player in Guess the Secret Word, a simultaneous word game. Discover one hidden familiar English word from semantic closeness ranks. Lower ranks mean closer meaning in a fixed 296-word reference; only the exact answer earns #1. Ranks are not probabilities. You do not know the answer or possible target list. You see only completed rounds. Choose ONE new English word per turn. Use the lowest-rank previous clues to explore related meanings; move away from high-rank clues. Do not repeat your own previous words. You may guess a word the human previously used. Return ONLY one plain word made of letters A-Z. No explanation, punctuation, quotes or alternatives."
+      },
+      {
+        "role": "user",
+        "content": "{\"completedRounds\":[{\"round\":1,\"human\":null,\"ai\":{\"word\":\"cloud\",\"rank\":26}}],\"bestPublicClues\":[{\"word\":\"cloud\",\"rank\":26}],\"doNotRepeat\":[\"cloud\"],\"rejectedOutputs\":[],\"instruction\":\"Choose your next word using the ranks above.\"}"
+      }
+    ],
+    "generation": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_tokens": 16,
+      "seed": 42
+    },
+    "valid": false,
+    "error": "AI repeated its own earlier guess",
+    "ms": 357.80000000447035
+  },
+  {
+    "stage": "attempt",
+    "turn": 2,
+    "attempt": 2,
+    "raw": "cloud",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are the AI player in Guess the Secret Word, a simultaneous word game. Discover one hidden familiar English word from semantic closeness ranks. Lower ranks mean closer meaning in a fixed 296-word reference; only the exact answer earns #1. Ranks are not probabilities. You do not know the answer or possible target list. You see only completed rounds. Choose ONE new English word per turn. Use the lowest-rank previous clues to explore related meanings; move away from high-rank clues. Do not repeat your own previous words. You may guess a word the human previously used. Return ONLY one plain word made of letters A-Z. No explanation, punctuation, quotes or alternatives."
+      },
+      {
+        "role": "user",
+        "content": "{\"completedRounds\":[{\"round\":1,\"human\":null,\"ai\":{\"word\":\"cloud\",\"rank\":26}}],\"bestPublicClues\":[{\"word\":\"cloud\",\"rank\":26}],\"doNotRepeat\":[\"cloud\"],\"rejectedOutputs\":[\"cloud\"],\"instruction\":\"Choose your next word using the ranks above.\"}"
+      }
+    ],
+    "generation": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_tokens": 16,
+      "seed": 42
+    },
+    "valid": false,
+    "error": "AI repeated its own earlier guess",
+    "ms": 333.69999999552965
+  },
+  {
+    "stage": "attempt",
+    "turn": 2,
+    "attempt": 3,
+    "raw": "cloud",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are the AI player in Guess the Secret Word, a simultaneous word game. Discover one hidden familiar English word from semantic closeness ranks. Lower ranks mean closer meaning in a fixed 296-word reference; only the exact answer earns #1. Ranks are not probabilities. You do not know the answer or possible target list. You see only completed rounds. Choose ONE new English word per turn. Use the lowest-rank previous clues to explore related meanings; move away from high-rank clues. Do not repeat your own previous words. You may guess a word the human previously used. Return ONLY one plain word made of letters A-Z. No explanation, punctuation, quotes or alternatives."
+      },
+      {
+        "role": "user",
+        "content": "{\"completedRounds\":[{\"round\":1,\"human\":null,\"ai\":{\"word\":\"cloud\",\"rank\":26}}],\"bestPublicClues\":[{\"word\":\"cloud\",\"rank\":26}],\"doNotRepeat\":[\"cloud\"],\"rejectedOutputs\":[\"cloud\",\"cloud\"],\"instruction\":\"Choose your next word using the ranks above.\"}"
+      }
+    ],
+    "generation": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "max_tokens": 16,
+      "seed": 42
+    },
+    "valid": false,
+    "error": "AI repeated its own earlier guess",
+    "ms": 339.70000000298023
+  },
+  {
+    "stage": "turn failure",
+    "turn": 2,
+    "error": "AI returned invalid or repeated words three times. Retry without losing the human guess."
+  }
+]

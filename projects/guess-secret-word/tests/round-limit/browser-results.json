@@ -1,0 +1,1538 @@
+[
+  {
+    "name": "friendly human label round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 1",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 2",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 3",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 4",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 5",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 6",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 7",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 8",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "friendly human no early end 9",
+    "pass": true
+  },
+  {
+    "name": "friendly human label round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly human keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly human paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "friendly round ten human",
+    "pass": true
+  },
+  {
+    "name": "friendly human final display",
+    "pass": true
+  },
+  {
+    "name": "friendly human remains visible",
+    "pass": true
+  },
+  {
+    "mode": "friendly",
+    "result": "human",
+    "title": "You found it first!",
+    "finalPair": {
+      "human": {
+        "word": "ocean",
+        "range": "1"
+      },
+      "ai": {
+        "word": "branch",
+        "range": "81+"
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "friendly human new match reset",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 1",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 2",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 3",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 4",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 5",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 6",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 7",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 8",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "friendly ai no early end 9",
+    "pass": true
+  },
+  {
+    "name": "friendly ai label round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly ai keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly ai paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "friendly round ten ai",
+    "pass": true
+  },
+  {
+    "name": "friendly ai final display",
+    "pass": true
+  },
+  {
+    "name": "friendly ai remains visible",
+    "pass": true
+  },
+  {
+    "mode": "friendly",
+    "result": "ai",
+    "title": "The AI found this one!",
+    "finalPair": {
+      "human": {
+        "word": "boat",
+        "range": "2-10"
+      },
+      "ai": {
+        "word": "ocean",
+        "range": "1"
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "friendly ai new match reset",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 1",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 2",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 3",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 4",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 5",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 6",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 7",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 8",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "friendly draw no early end 9",
+    "pass": true
+  },
+  {
+    "name": "friendly draw label round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly draw keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly draw paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "friendly round ten draw",
+    "pass": true
+  },
+  {
+    "name": "friendly draw final display",
+    "pass": true
+  },
+  {
+    "name": "friendly draw remains visible",
+    "pass": true
+  },
+  {
+    "mode": "friendly",
+    "result": "draw",
+    "title": "Great minds, same word!",
+    "finalPair": {
+      "human": {
+        "word": "ocean",
+        "range": "1"
+      },
+      "ai": {
+        "word": "ocean",
+        "range": "1"
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "friendly draw new match reset",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 1",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 2",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 3",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 4",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 5",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 6",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 7",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 8",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "friendly limit no early end 9",
+    "pass": true
+  },
+  {
+    "name": "friendly limit label round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly empty input consumes no round",
+    "pass": true
+  },
+  {
+    "name": "friendly duplicate consumes no round",
+    "pass": true
+  },
+  {
+    "name": "friendly AI failure holds round ten",
+    "pass": true
+  },
+  {
+    "name": "friendly limit keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "friendly limit paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "friendly round ten limit",
+    "pass": true
+  },
+  {
+    "name": "friendly limit final display",
+    "pass": true
+  },
+  {
+    "name": "friendly no-winner copy",
+    "pass": true
+  },
+  {
+    "name": "friendly limit remains visible",
+    "pass": true
+  },
+  {
+    "mode": "friendly",
+    "result": "limit",
+    "title": "Round limit reached — no winner",
+    "finalPair": {
+      "human": {
+        "word": "boat",
+        "range": "2-10"
+      },
+      "ai": {
+        "word": "branch",
+        "range": "81+"
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "friendly limit new match reset",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 1",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 2",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 3",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 4",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 5",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 6",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 7",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 8",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "challenge human no early end 9",
+    "pass": true
+  },
+  {
+    "name": "challenge human label round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge human keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge human paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "challenge round ten human",
+    "pass": true
+  },
+  {
+    "name": "challenge human final display",
+    "pass": true
+  },
+  {
+    "name": "challenge human remains visible",
+    "pass": true
+  },
+  {
+    "mode": "challenge",
+    "result": "human",
+    "title": "You found it first!",
+    "finalPair": {
+      "human": {
+        "word": "ocean",
+        "rank": 1
+      },
+      "ai": {
+        "word": "branch",
+        "rank": 270
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "challenge human new match reset",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 1",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 2",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 3",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 4",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 5",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 6",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 7",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 8",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "challenge ai no early end 9",
+    "pass": true
+  },
+  {
+    "name": "challenge ai label round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge ai keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge ai paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "challenge round ten ai",
+    "pass": true
+  },
+  {
+    "name": "challenge ai final display",
+    "pass": true
+  },
+  {
+    "name": "challenge ai remains visible",
+    "pass": true
+  },
+  {
+    "mode": "challenge",
+    "result": "ai",
+    "title": "The AI found this one!",
+    "finalPair": {
+      "human": {
+        "word": "boat",
+        "rank": 8
+      },
+      "ai": {
+        "word": "ocean",
+        "rank": 1
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "challenge ai new match reset",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 1",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 2",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 3",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 4",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 5",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 6",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 7",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 8",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "challenge draw no early end 9",
+    "pass": true
+  },
+  {
+    "name": "challenge draw label round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge draw keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge draw paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "challenge round ten draw",
+    "pass": true
+  },
+  {
+    "name": "challenge draw final display",
+    "pass": true
+  },
+  {
+    "name": "challenge draw remains visible",
+    "pass": true
+  },
+  {
+    "mode": "challenge",
+    "result": "draw",
+    "title": "Great minds, same word!",
+    "finalPair": {
+      "human": {
+        "word": "ocean",
+        "rank": 1
+      },
+      "ai": {
+        "word": "ocean",
+        "rank": 1
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "challenge draw new match reset",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 1",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 1",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 1",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 2",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 2",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 2",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 3",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 3",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 3",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 4",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 4",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 4",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 5",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 5",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 5",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 6",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 6",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 6",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 7",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 7",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 7",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 8",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 8",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 8",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 9",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 9",
+    "pass": true
+  },
+  {
+    "name": "challenge limit no early end 9",
+    "pass": true
+  },
+  {
+    "name": "challenge limit label round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge empty input consumes no round",
+    "pass": true
+  },
+  {
+    "name": "challenge duplicate consumes no round",
+    "pass": true
+  },
+  {
+    "name": "challenge AI failure holds round ten",
+    "pass": true
+  },
+  {
+    "name": "challenge limit keeps secret round 10",
+    "pass": true
+  },
+  {
+    "name": "challenge limit paired completion 10",
+    "pass": true
+  },
+  {
+    "name": "challenge round ten limit",
+    "pass": true
+  },
+  {
+    "name": "challenge limit final display",
+    "pass": true
+  },
+  {
+    "name": "challenge no-winner copy",
+    "pass": true
+  },
+  {
+    "name": "challenge limit remains visible",
+    "pass": true
+  },
+  {
+    "mode": "challenge",
+    "result": "limit",
+    "title": "Round limit reached — no winner",
+    "finalPair": {
+      "human": {
+        "word": "boat",
+        "rank": 8
+      },
+      "ai": {
+        "word": "branch",
+        "rank": 270
+      }
+    },
+    "rounds": 10
+  },
+  {
+    "name": "challenge limit new match reset",
+    "pass": true
+  }
+]

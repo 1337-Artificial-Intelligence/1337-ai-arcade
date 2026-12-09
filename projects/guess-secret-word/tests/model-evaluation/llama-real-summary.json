@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-08",
+  "type": "REAL Llama GPU inference, not simulated",
+  "model": "Llama-3.2-1B-Instruct-q4f32_1-MLC",
+  "webllm": "0.2.80",
+  "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "device": "",
+    "description": ""
+  },
+  "hardwareAccelerationEnabledWithUserApproval": true,
+  "otherBrowserSecuritySettingsChanged": false,
+  "workerBootstrapFix": "Standard Blob worker with dynamic import; module-worker startup failed under the file URL. Public-message-only worker boundary retained.",
+  "generation": {
+    "temperature": 0.4,
+    "top_p": 0.9,
+    "seed": 42,
+    "max_tokens": 16,
+    "context_window_size": 4096,
+    "maxAttemptsPerTurn": 3
+  },
+  "firstModelLoadMs": 170513.5,
+  "cachedEngineReloadMs": 1691,
+  "cacheURLMatchesBefore": 0,
+  "cacheURLMatchesAfter": 25,
+  "runtimeReportedParameterDownloadMB": 664,
+  "runtimeReportedFetchSeconds": 165,
+  "parameterBytesExact": null,
+  "targetTrials": [
+    {
+      "stage": "ocean",
+      "word": "1 \u00b7 cloud",
+      "value": "#26 \u00b7 711.0 ms \u00b7 2 attempts",
+      "target": "ocean",
+      "turn": 1,
+      "chosenWord": "cloud",
+      "rank": 26,
+      "ms": 711,
+      "attempts": [
+        {
+          "attempt": 1,
+          "raw": "\"Cloud\"",
+          "valid": false,
+          "error": "AI must return exactly one English word using A\u2013Z",
+          "ms": 425.5
+        },
+        {
+          "attempt": 2,
+          "raw": "cloud",
+          "valid": true,
+          "ms": 285.30000000447035
+        }
+      ]
+    },
+    {
+      "stage": "mountain",
+      "word": "1 \u00b7 cloud",
+      "value": "#71 \u00b7 613.6 ms \u00b7 2 attempts",
+      "target": "mountain",
+      "turn": 1,
+      "chosenWord": "cloud",
+      "rank": 71,
+      "ms": 613.6000000014901,
+      "attempts": [
+        {
+          "attempt": 1,
+          "raw": "\"Cloud\"",
+          "valid": false,
+          "error": "AI must return exactly one English word using A\u2013Z",
+          "ms": 314.6000000014901
+        },
+        {
+          "attempt": 2,
+          "raw": "cloud",
+          "valid": true,
+          "ms": 298.19999999552965
+        }
+      ]
+    },
+    {
+      "stage": "coffee",
+      "word": "1 \u00b7 cloud",
+      "value": "#95 \u00b7 603.3 ms \u00b7 2 attempts",
+      "target": "coffee",
+      "turn": 1,
+      "chosenWord": "cloud",
+      "rank": 95,
+      "ms": 603.2999999970198,
+      "attempts": [
+        {
+          "attempt": 1,
+          "raw": "\"Cloud\"",
+          "valid": false,
+          "error": "AI must return exactly one English word using A\u2013Z",
+          "ms": 313.69999999552965
+        },
+        {
+          "attempt": 2,
+          "raw": "cloud",
+          "valid": true,
+          "ms": 289.5
+        }
+      ]
+    }
+  ],
+  "failedTurns": [
+    {
+      "target": "ocean",
+      "turn": 2,
+      "ms": 997.6000000014901,
+      "reason": "AI returned invalid or repeated words three times. Retry without losing the human guess."
+    },
+    {
+      "target": "mountain",
+      "turn": 2,
+      "ms": 993.7999999970198,
+      "reason": "AI returned invalid or repeated words three times. Retry without losing the human guess."
+    },
+    {
+      "target": "coffee",
+      "turn": 2,
+      "ms": 997.8999999985099,
+      "reason": "AI returned invalid or repeated words three times. Retry without losing the human guess."
+    }
+  ],
+  "gameTrialOutputCounts": {
+    "rawGenerations": 15,
+    "acceptedWords": 3,
+    "invalidFormat": 3,
+    "repeatedOwnGuess": 9,
+    "turnsExhaustingRetries": 3,
+    "exactWins": 0,
+    "targets": 3
+  },
+  "perGenerationLatencyMs": {
+    "samples": 15,
+    "min": 285.30000000447035,
+    "median": 331.30000000447035,
+    "mean": 327.66666666617,
+    "max": 425.5
+  },
+  "acceptedTurnLatencyMs": {
+    "samples": 3,
+    "min": 603.2999999970198,
+    "median": 613.6000000014901,
+    "max": 711
+  },
+  "feedbackProbe": {
+    "temperature": 0,
+    "seed": 42,
+    "conditions": [
+      {
+        "publicWordsAndRanks": "beach #2 / keyboard #181",
+        "output": "cloud",
+        "ms": 375.3999999985099
+      },
+      {
+        "publicWordsAndRanks": "beach #181 / keyboard #2",
+        "output": "piano",
+        "ms": 387.79999999701977
+      },
+      {
+        "publicWordsAndRanks": "beach #2 / keyboard #181",
+        "output": "cloud",
+        "ms": 377.70000000298023
+      },
+      {
+        "publicWordsAndRanks": "beach #181 / keyboard #2",
+        "output": "piano",
+        "ms": 390.80000000447035
+      }
+    ],
+    "rawGenerations": 4,
+    "invalidOrRepeated": 0,
+    "interpretation": "Ranks and derived best-clue ordering changed output consistently. This demonstrates sensitivity to public feedback, not reliable reasoning or successful convergence."
+  },
+  "qualification": "NOT suitable as the event opponent with this unchanged prompt/generation/validation setup: every clean target trial stalled at turn 2 through repeated guesses. No scripted or random fallback supplied.",
+  "limitations": [
+    "One device, one model and one prompt/configuration; not an estimate of general model capability.",
+    "Five accepted guesses per target were planned; strict retries stopped all three trials at the second turn.",
+    "AI-only histories isolate the model; these are not full human-vs-AI matches.",
+    "Cached reload used a new worker in the same page, not a separate page navigation.",
+    "Parameter download MB/time are WebLLM progress reports, not exact measured HTTP wire bytes.",
+    "No alternative model or prompt tuning performed in this qualification."
+  ]
+}

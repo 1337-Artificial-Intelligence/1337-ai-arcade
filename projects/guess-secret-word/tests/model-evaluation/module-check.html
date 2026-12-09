@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><title>WebLLM module compatibility check</title><h1>WebLLM module check (no model download)</h1><pre id="result">Importing…</pre><script type="module">
+try {const lib=await import('https://esm.run/@mlc-ai/web-llm@0.2.80');const record=lib.prebuiltAppConfig.model_list.find(r=>r.model_id==='Llama-3.2-1B-Instruct-q4f32_1-MLC');document.querySelector('#result').textContent=JSON.stringify({imported:true,engine:typeof lib.MLCEngine,record},null,2);}catch(e){document.querySelector('#result').textContent=String(e.stack||e);}
+</script>
