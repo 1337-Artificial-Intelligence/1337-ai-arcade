@@ -1,0 +1,16 @@
+{
+  "title": "Rock Paper Predictor",
+  "shortDescription": "An adversarial Markov-chain bot that reads your psychological patterns in real time.",
+  "detailedDescription": "Humans are terrible at being truly random. Every round you play feeds a live N-gram sequence predictor that detects your habits after wins, losses, and streaks—can you stay unpredictable across 15 rounds?",
+  "howToPlay": [
+    "Choose Rock (1), Paper (2), or Scissors (3) before the 3-second shot clock ends.",
+    "Beat the AI in a Best-of-15 arcade match.",
+    "Watch the live confidence meter to see how well the AI is reading you."
+  ],
+  "gameUrl": "http://localhost:3006",
+  "image": "",
+  "author": "1337AI Member",
+  "aiType": "Markov Predictor",
+  "genre": "Mind Game",
+  "order": 6
+}

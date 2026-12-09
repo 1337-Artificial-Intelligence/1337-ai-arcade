@@ -1,0 +1,16 @@
+{
+  "title": "Neon Pong RL",
+  "shortDescription": "Face a reinforcement-learning paddle trained over 50k matches that adapts to your spin and speed.",
+  "detailedDescription": "Neon Pong RL pits your human reflexes against a Deep Q-Network agent trained purely through self-play. As rallies heat up, the AI predicts bounce angles and attempts to trap you in high-velocity corners.",
+  "howToPlay": [
+    "Move your paddle up and down using W / S or the Arrow Up / Down keys.",
+    "Strike the ball while moving to impart curve and accelerate the rally.",
+    "First player to reach 7 points wins the cabinet."
+  ],
+  "gameUrl": "http://localhost:3001",
+  "image": "assets/games/neon-pong.svg",
+  "author": "1337AI Member",
+  "aiType": "Deep Q-Network",
+  "genre": "Reflex Arcade",
+  "order": 1
+}

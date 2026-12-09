@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#120d20" />
+  <title>1337AI — Human vs AI Arcade</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="arcade-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="1337AI Arcade home">
+        <span class="logo-plate">
+          <img src="assets/logo-1337ai.png" alt="1337AI Club Logo" class="club-logo" />
+        </span>
+        <span class="brand-text">1337<span class="brand-highlight">AI</span> ARCADE</span>
+      </a>
+      <div class="top-status">
+        <span class="status-light"></span> HUMAN <b>VS</b> MACHINE
+      </div>
+      <div class="credits">CREDITS <span>&infin;</span></div>
+    </header>
+
+    <section class="lobby" aria-labelledby="headline">
+      <div class="headline-row">
+        <div>
+          <p class="eyebrow">&#10022; PLAYER ONE, YOUR MOVE &#10022;</p>
+          <h1 id="headline">THE <span>ARCADE</span></h1>
+        </div>
+        <div class="headline-note">
+          <span class="pixel-star">&#9733;</span>
+          <p id="headline-count">0 GAMES<br />1 HIGH SCORE</p>
+        </div>
+      </div>
+
+      <div class="cabinet-row" id="games-grid" data-count="0" aria-live="polite">
+        <div class="loading">POWERING UP THE MACHINES<span> &#9646;</span></div>
+      </div>
+
+      <footer class="floor">
+        <span class="floor-label">SELECT YOUR CHALLENGER</span>
+        <span class="floor-rule"></span>
+        <span class="floor-hint">HOVER TO PREVIEW &bull; CLICK TO PLAY <b>&#10022;</b></span>
+      </footer>
+    </section>
+
+    <div class="bottom-rail">
+      <span>1337AI CLUB SHOWCASE</span>
+      <span class="rail-center">&#9733; &nbsp; GOOD LUCK, PLAYER &nbsp; &#9733;</span>
+      <span id="status-tag">EST. 1337</span>
+    </div>
+  </main>
+
+  <!-- Game Detail Modal (Arcade-Arena info view style) -->
+  <div
+    id="game-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    hidden
+  >
+    <div class="modal-panel">
+      <div class="info-header">
+        <button id="modal-back-top" class="back-btn" type="button">&larr; BACK TO ARCADE</button>
+        <span class="header-title">1337<b>AI</b> ARCADE</span>
+        <button id="modal-close" class="player-close" type="button" aria-label="Close modal">[X]</button>
+      </div>
+
+      <div class="game-info">
+        <div class="detail-art">
+          <span class="detail-sticker" id="modal-sticker">VS AI<br />ARCADE</span>
+          <div id="modal-media" class="modal-media"></div>
+        </div>
+
+        <div class="detail-copy">
+          <p class="eyebrow" id="modal-eyebrow">&#10022; AI CHALLENGER &#10022;</p>
+          <h2 id="modal-title"></h2>
+          <p id="modal-detailed-desc" class="description"></p>
+
+          <h3 class="how-title">HOW TO PLAY</h3>
+          <ol id="modal-how-to-play" class="how-list"></ol>
+
+          <div class="actions">
+            <a
+              id="modal-play-btn"
+              class="action action-play"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              &#9654; INSERT COIN &amp; PLAY
+            </a>
+            <button id="modal-back-btn" class="action action-back" type="button">
+              ESC &bull; BACK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

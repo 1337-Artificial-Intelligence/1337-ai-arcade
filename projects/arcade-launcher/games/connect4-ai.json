@@ -1,0 +1,16 @@
+{
+  "title": "Connect-4 Alpha",
+  "shortDescription": "Drop discs against a Minimax + Alpha-Beta search engine calculating 8 moves deep in milliseconds.",
+  "detailedDescription": "Think you can set a double-trap? Connect-4 Alpha evaluates thousands of future board states every turn using Alpha-Beta pruning and positional heuristics to counter forks before you finish building them.",
+  "howToPlay": [
+    "Click any column (or press keys 1–7) to drop your neon disc.",
+    "Align 4 discs horizontally, vertically, or diagonally to win.",
+    "Select Standard or Grandmaster AI difficulty before starting."
+  ],
+  "gameUrl": "http://localhost:3003",
+  "image": "assets/games/connect4-ai.svg",
+  "author": "1337AI Member",
+  "aiType": "Alpha-Beta Minimax",
+  "genre": "Strategy",
+  "order": 3
+}

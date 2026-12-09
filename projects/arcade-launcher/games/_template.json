@@ -1,0 +1,16 @@
+{
+  "title": "Your Game Title",
+  "shortDescription": "1-2 punchy sentences shown when hovering over the card.",
+  "detailedDescription": "A fuller explanation shown in the popup modal: what the game is about, how the AI opponent works, and why it is fun to play.",
+  "howToPlay": [
+    "Step 1: Controls (e.g., Move with Arrow keys / WASD or Mouse).",
+    "Step 2: Core objective or rule.",
+    "Step 3: How to beat the AI."
+  ],
+  "gameUrl": "http://localhost:3001",
+  "image": "assets/games/your-game-cover.png",
+  "author": "Your Name / 1337 Login",
+  "aiType": "RL / Minimax / Neural Net / LLM",
+  "genre": "Arcade / Strategy / Reflex",
+  "order": 1
+}

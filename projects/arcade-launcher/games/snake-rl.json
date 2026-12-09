@@ -1,0 +1,16 @@
+{
+  "title": "Snake RL Duel",
+  "shortDescription": "Two snakes, one arena. Out-eat and box in an autonomous PPO snake fighting for every orb.",
+  "detailedDescription": "Enter a shared cyber-grid against a Proximal Policy Optimization agent. You both start equal, hunting energy orbs while trying to cut off the opponent's path without crashing into walls or tails.",
+  "howToPlay": [
+    "Steer your neon snake with WASD or Arrow keys.",
+    "Collect amber energy orbs to grow longer and score points.",
+    "Force the AI snake to collide with a wall or body trail before you do."
+  ],
+  "gameUrl": "http://localhost:3002",
+  "image": "assets/games/snake-rl.svg",
+  "author": "1337AI Member",
+  "aiType": "PPO Agent",
+  "genre": "Arena Duel",
+  "order": 2
+}
