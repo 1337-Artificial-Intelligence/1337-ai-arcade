@@ -1,0 +1,16 @@
+{
+  "title": "Chess Blitz NN",
+  "shortDescription": "60-second bullet chess against a lightweight neural evaluation engine with zero mercy.",
+  "detailedDescription": "A fast-paced arcade twist on chess built for the 1337 stand. You have 60 seconds on the clock to outmaneuver a neural-network-guided opponent trained on tactical puzzles and blitz endgames.",
+  "howToPlay": [
+    "Click a piece and then click a highlighted legal square to move.",
+    "Watch your 60-second arcade timer—running out of time counts as a loss.",
+    "Checkmate the AI king or win on time before the machine flags you."
+  ],
+  "gameUrl": "http://localhost:3005",
+  "image": "assets/games/chess-blitz.svg",
+  "author": "1337AI Member",
+  "aiType": "Neural Eval + MCTS",
+  "genre": "Speed Chess",
+  "order": 5
+}

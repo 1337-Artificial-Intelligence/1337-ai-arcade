@@ -1,0 +1,16 @@
+{
+  "title": "Cyber Invaders AI",
+  "shortDescription": "A retro wave-shooter where the alien swarm learns your dodging habits and coordinates flanks.",
+  "detailedDescription": "Unlike classic scripted invaders, this enemy fleet uses an evolutionary strategy to track where you camp and how you strafe. Every wave mutates enemy firing patterns to counter your playstyle.",
+  "howToPlay": [
+    "Move left and right with A / D or Left / Right arrows.",
+    "Press Spacebar to fire plasma bolts at incoming formations.",
+    "Keep moving so the AI targeting model cannot lock onto your rhythm."
+  ],
+  "gameUrl": "http://localhost:3004",
+  "image": "assets/games/cyber-invaders.svg",
+  "author": "1337AI Member",
+  "aiType": "Evolutionary AI",
+  "genre": "Bullet Arcade",
+  "order": 4
+}
