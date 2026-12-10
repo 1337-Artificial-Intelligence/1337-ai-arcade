@@ -3,15 +3,15 @@ CONFIG ?= configs/club-fair.toml
 OUTPUT_DIR ?= runs/club-fair
 RELEASE_DIR ?= $(OUTPUT_DIR)/release
 PLAY_DIR ?= $(if $(wildcard $(RELEASE_DIR)/manifest.json),$(RELEASE_DIR),models/release)
-FLAGS = --config "$(CONFIG)" --output-dir "$(OUTPUT_DIR)" $(if $(DEVICE),--device $(DEVICE)) $(if $(THREADS),--threads $(THREADS)) $(if $(SEED),--seed $(SEED)) $(if $(STEPS),--max-steps $(STEPS)) $(if $(ROUNDS),--rounds $(ROUNDS)) $(if $(RUNNER_WEIGHTS),--runner-weights "$(RUNNER_WEIGHTS)") $(if $(GHOST_WEIGHTS),--ghost-weights "$(GHOST_WEIGHTS)") $(EXTRA)
+FLAGS = $(if $(DURATION),--duration $(DURATION)) --config "$(CONFIG)" --output-dir "$(OUTPUT_DIR)" $(if $(DEVICE),--device $(DEVICE)) $(if $(THREADS),--threads $(THREADS)) $(if $(SEED),--seed $(SEED)) $(if $(STEPS),--max-steps $(STEPS)) $(if $(ROUNDS),--rounds $(ROUNDS)) $(if $(RUNNER_WEIGHTS),--runner-weights "$(RUNNER_WEIGHTS)") $(if $(GHOST_WEIGHTS),--ghost-weights "$(GHOST_WEIGHTS)") $(EXTRA)
 PIPELINE = $(PYTHON) -m src.training.pipeline
-PLAY = $(PYTHON) -m src.main --play $(if $(filter command line environment,$(origin CONFIG)),--config "$(CONFIG)") $(if $(DEVICE),--device $(DEVICE)) $(if $(SEED),--seed $(SEED)) $(EXTRA) --runner-weights "$(or $(RUNNER_WEIGHTS),$(PLAY_DIR)/runner.pt)" --ghost-weights "$(or $(GHOST_WEIGHTS),$(PLAY_DIR)/ghost.pt)"
+PLAY = $(PYTHON) -m src.main --play $(if $(DURATION),--duration $(DURATION)) $(if $(filter command line environment,$(origin CONFIG)),--config "$(CONFIG)") $(if $(DEVICE),--device $(DEVICE)) $(if $(SEED),--seed $(SEED)) $(EXTRA) --runner-weights "$(or $(RUNNER_WEIGHTS),$(PLAY_DIR)/runner.pt)" --ghost-weights "$(or $(GHOST_WEIGHTS),$(PLAY_DIR)/ghost.pt)"
 .PHONY: help setup test benchmark smoke train-runner train-ghost train-adversarial train-competitive train-all evaluate release play spectate tensorboard
 
 help:
 	@echo 'setup test benchmark smoke | train-runner train-ghost train-adversarial train-competitive train-all'
 	@echo 'evaluate release play spectate tensorboard'
-	@echo 'CONFIG DEVICE THREADS SEED STEPS ROUNDS OUTPUT_DIR RELEASE_DIR PLAY_DIR RUNNER_WEIGHTS GHOST_WEIGHTS EXTRA'
+	@echo 'CONFIG DURATION DEVICE THREADS SEED STEPS ROUNDS OUTPUT_DIR RELEASE_DIR PLAY_DIR RUNNER_WEIGHTS GHOST_WEIGHTS EXTRA'
 
 setup:
 	@test -x $(PYTHON) || python3.12 -m venv .ghost
@@ -21,11 +21,11 @@ test:
 	OMP_NUM_THREADS=1 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy $(PYTHON) -m pytest -q
 
 benchmark:
-	$(PIPELINE) --phase competitive --rounds 1 --max-steps $(or $(STEPS),1000) --device $(or $(DEVICE),cpu) --threads $(or $(THREADS),4) --runner-weights "$(or $(RUNNER_WEIGHTS),$(PLAY_DIR)/runner.pt)" --ghost-weights "$(or $(GHOST_WEIGHTS),$(PLAY_DIR)/ghost.pt)" --config "$(CONFIG)" --output-dir "$$(mktemp -d)" --set runner.warmup_steps=128 --set ghost.warmup_steps=128 --set training.evaluation_episodes=1
+	$(PYTHON) -m src.training.benchmark_escape --config "$(CONFIG)" --device $(or $(DEVICE),cpu) --threads $(or $(THREADS),4) --steps $(or $(STEPS),1500) $(if $(DURATION),--duration $(DURATION)) --runner-weights "$(or $(RUNNER_WEIGHTS),$(PLAY_DIR)/runner.pt)" --ghost-weights "$(or $(GHOST_WEIGHTS),$(PLAY_DIR)/ghost.pt)"
 
 smoke:
-	$(PYTHON) -m pytest -q tests/test_fair_pipeline.py
-	$(PIPELINE) --phase all --config configs/smoke-test.toml --output-dir "$$(mktemp -d)" $(if $(RUNNER_WEIGHTS),--runner-weights "$(RUNNER_WEIGHTS)")
+	$(PYTHON) -m pytest -q tests/test_fair_pipeline.py tests/test_escape.py
+	$(PIPELINE) --phase all --config configs/smoke-test.toml --output-dir "$$(mktemp -d)" --runner-weights "$(or $(RUNNER_WEIGHTS),models/release/runner.pt)" --ghost-weights "$(or $(GHOST_WEIGHTS),models/release/ghost.pt)"
 
 train-runner train-ghost train-adversarial train-competitive train-all:
 	$(PIPELINE) --phase $(@:train-%=%) $(FLAGS) --release-dir "$(RELEASE_DIR)"

@@ -112,6 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--mode", choices=("competitive", "solo", "spectator"), default="competitive"
     )
     parser.add_argument("--duration", type=int)
+    parser.add_argument("--set", action="append", default=[], metavar="GROUP.FIELD=VALUE")
     parser.add_argument("--runner-weights", default="models/release/runner.pt")
     parser.add_argument("--ghost-weights", default="models/release/ghost.pt")
     parser.add_argument(
@@ -214,7 +215,7 @@ def main(
         profile = args.config or (packaged if packaged.is_file() else "configs/club-fair.toml")
         return run_game(
             difficulty=args.difficulty, seed=args.seed, mode=args.mode, profile=profile,
-            duration=args.duration, runner_weights=args.runner_weights, ghost_weights=args.ghost_weights,
+            duration=args.duration, settings=args.set, runner_weights=args.runner_weights, ghost_weights=args.ghost_weights,
             scripted=args.scripted, device=device, verify=args.verify_game, playtest_log=args.playtest_log,
         )
 

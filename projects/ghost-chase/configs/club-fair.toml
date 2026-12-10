@@ -2,18 +2,46 @@
 [environment]
 difficulty = "hard"
 match_duration_seconds = 180
+available_durations = [60, 120, 180]
 simulation_hz = 60
 agent_decision_hz = 15
 
 [runner]
 epsilon_start = 0.35
-gamma = 0.99
+gamma = 0.995
 
 [ghost]
 epsilon_start = 1.0
 gamma = 0.99
 
+[escape]
+enabled = true
+preview_seconds = 10.0
+grace_seconds = 8.0
+door_width = 64.0
+door_height = 180.0
+approach_length = 240.0
+preview_distance = 0.0
+window_policy = "reachable"
+early_arrival = "wait_at_gate"
+unlock_at = "survival_deadline"
+stop_generation_at_exit = true
+require_door_entry = true
+
+[effects]
+particles = true
+speed_trails = true
+proximity_warning = true
+warning_distance = 260.0
+screen_shake = true
+final_countdown = true
+sound = true
+
 [training]
+sample_durations = true
+durations = [60, 120, 180]
+duration_weights = [0.25, 0.25, 0.50]
+gate_practice_probability = 0.10
 device = "cpu"
 threads = 4
 progression = "budget"

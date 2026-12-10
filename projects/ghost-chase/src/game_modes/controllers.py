@@ -66,7 +66,7 @@ class ScriptedGhostController:
         if not runners:
             return Action.STAY
 
-        plan = plan_pursuit(ghost, runners, observation.tick, self.config)
+        plan = plan_pursuit(ghost, runners, observation.tick, self.config, observation.door)
         target_y = plan.aim_y
         # A runner about to enter a section must steer into one of its passages.
         # Refine the vertical aim for the runner chosen by horizontal physics.
@@ -196,6 +196,9 @@ class ScriptedRunnerController:
         runner = observation.entity
         section = self._next_section(observation)
         if not section:
+            if observation.door:
+                return action_towards(runner.y, observation.door.y,
+                                      runner.vertical_speed / self.config.game.agent_decision_hz / 2)
             return Action.STAY
         c = self.config
         quantum = runner.vertical_speed / c.game.agent_decision_hz

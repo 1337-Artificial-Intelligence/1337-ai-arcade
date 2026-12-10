@@ -7,7 +7,7 @@ import math
 from dataclasses import dataclass
 
 from src.environment.physics import plan_pursuit
-from src.config import Config, DEFAULT_CONFIG
+from src.config import CHALLENGE_NAMES, Config, DEFAULT_CONFIG
 
 from src.environment import (
     GameState,
@@ -182,6 +182,30 @@ class GraphicsEngine:
                 self.play_height,
             )
 
+            self.stats = {}
+            self.reset_effects()
+            self.vignette = pygame.Surface(self.play_rect.size, pygame.SRCALPHA)
+            for i in range(24):
+                pygame.draw.rect(self.vignette, (201, 29, 52, 140 - 5*i),
+                                 self.vignette.get_rect().inflate(-2*i, -2*i), 1)
+            self.sounds = {}
+            if config.effects.sound:
+                # Short arcade tones synthesized once using the standard library.
+                from array import array
+                try:
+                    pygame.mixer.init(frequency=22050, size=-16, channels=1, buffer=256)
+                    rate, _, channels = pygame.mixer.get_init()
+                    for name, hz, length, slide in (("apple", 500, .1, 1700), ("hit", 110, .1, -180),
+                                                    ("open", 330, .30, 850), ("escape", 460, .25, 1200)):
+                        wave = array("h")
+                        for i in range(int(rate*length)):
+                            t = i / rate
+                            sample = round(3000 * (1 - t/length) * math.sin(math.tau*(hz*t+slide*t*t/2)))
+                            wave.extend([sample]*channels)
+                        self.sounds[name] = pygame.mixer.Sound(buffer=wave)
+                except pygame.error:
+                    pass
+
         except Exception:
             self.close()
             raise
@@ -202,6 +226,8 @@ class GraphicsEngine:
         if self._closed:
             return
 
+        if self.pg.mixer.get_init():
+            self.pg.mixer.quit()
         self.pg.font.quit()
         self.pg.display.quit()
 
@@ -352,6 +378,100 @@ class GraphicsEngine:
             round(a + (b - a) * alpha)
             for a, b in zip(first, second)
         )
+
+    def reset_effects(self):
+        self.effect_clock = 0.0
+        self.bursts = []
+        self.shake_until = 0.0
+        self.opened_at = None
+
+    def feedback(self, state, events, human_id):
+        def tone(key):
+            if self.config.effects.sound and key in self.sounds:
+                self.sounds[key].play()
+        if state.door and state.tick == state.door.unlock_tick and state.instant_tick == state.tick:
+            self.opened_at = self.effect_clock
+            tone("open")
+        for kind, contacts in (("apple", events.collected_apples), ("hit", events.obstacle_collisions),
+                               ("escape", events.escapes)):
+            for event in contacts:
+                entity = state.ghost if event.entity_id == "ghost_0" else state.get_runner(event.entity_id)
+                if self.config.effects.particles or kind == "escape":
+                    self.bursts.append((self.effect_clock, kind, entity.x, entity.y))
+                if kind == "hit" and entity.entity_id == human_id and self.config.effects.screen_shake:
+                    self.shake_until = self.effect_clock + .13
+                tone(kind)
+
+    def _draw_bursts(self, viewport):
+        self.bursts = [b for b in self.bursts if self.effect_clock - b[0] < .45]
+        for born, kind, wx, wy in self.bursts:
+            t = (self.effect_clock - born) / .45
+            x, y = self.world_to_screen(wx, wy)
+            color = {"apple": self.graphics.apple_color, "hit": self.graphics.danger_color,
+                     "escape": (109, 255, 174)}[kind]
+            if kind == "escape":
+                self.pg.draw.circle(viewport, color, (x+round(12*t), y), max(1, round(14*(1-t))), 2)
+            if self.config.effects.particles:
+                for i in range(8):
+                    a = i * math.tau / 8
+                    self.pg.draw.circle(viewport, color, (x+round(28*t*math.cos(a)), y+round(28*t*math.sin(a))),
+                                        max(1, round(3*(1-t))))
+
+    def _draw_exit(self, viewport, state):
+        door = state.door
+        if door is None:
+            return
+        pg = self.pg
+        x, y = self.world_to_screen(door.x, door.y)
+        w, h = max(16, round(door.width*self.world_scale)), round(door.height*self.world_scale)
+        if x > self.width + w or x < -2*w:
+            return
+        rect = pg.Rect(x, y-h//2, w, h)
+        opened = door.unlocked(state.instant_tick)
+        light = (111, 255, 172) if opened else (66, 153, 112)
+        for start, end in ((0, rect.top), (rect.bottom, self.play_height)):
+            pg.draw.line(viewport, (51, 103, 82), (x, start), (x, end), 3)
+            for yy in range(start+6, end, 18):
+                pg.draw.line(viewport, (63, 135, 100), (x, yy), (x+6, yy-5), 2)
+        pg.draw.rect(viewport, (23, 60, 48), rect.inflate(12, 12), border_radius=9)
+        pg.draw.rect(viewport, (10, 32, 28), rect, border_radius=5)
+        pg.draw.rect(viewport, light, rect, 3, border_radius=5)
+        opening = min(1.0, max(0.0, (state.instant_tick-door.unlock_tick)/state.simulation_hz/.35))
+        if opened and self.opened_at is not None:
+            opening = max(opening, min(1, (self.effect_clock-self.opened_at)/.35))
+        panel = round((w-6)*(1-opening)/2)
+        if panel:
+            for left in (rect.left+3, rect.right-3-panel):
+                pg.draw.rect(viewport, (38, 89, 66), (left, rect.top+4, panel, h-8))
+        if not opened:
+            pg.draw.circle(viewport, light, (rect.centerx,y-4), 5, 2)
+            pg.draw.rect(viewport, light, (rect.centerx-7,y-3,14,10), border_radius=2)
+        elif self.config.effects.particles:
+            for i in range(7):
+                phase = (state.elapsed_seconds*.6+i/7)%1
+                pg.draw.circle(viewport, light, (x+5+int((w-10)*((i*.37)%1)),rect.bottom-4-int((h-8)*phase)), 2)
+        self._text("EXIT", (rect.centerx, rect.top-8), color=light, font="small", anchor="midbottom", surface=viewport)
+
+    def _draw_progress(self, state, human_id):
+        game = self.config.game
+        # Two scales: the clock is temporal; markers use shared physical coordinates.
+        y = self.header_height - 11
+        left, right = self.width*0.66, self.width*0.85
+        pg = self.pg
+        pg.draw.line(self.canvas, (62, 71, 78), (left,y), (right,y), 2)
+        entities = [*state.runners, *([state.ghost] if state.ghost else [])]
+        lo = state.door.progress_origin if state.door else min(e.x for e in entities)
+        hi = state.door.x if state.door else max(e.x for e in entities)
+        for e in entities:
+            x = left+(right-left)*min(1,max(0,(e.x-lo)/max(1,hi-lo)))
+            pg.draw.circle(self.canvas, self._entity_color(e, human_id), (round(x),y), 4)
+        if state.door:
+            pg.draw.line(self.canvas, (103,248,152), (right,y-6),(right,y+6),2)
+        else:
+            fraction = min(1, state.tick/game.match_duration_ticks)
+            pg.draw.line(self.canvas, (97,135,140), (left,y+6),(left+(right-left)*fraction,y+6),2)
+        self._text("FIELD TO EXIT" if state.door else "FIELD  /  CLOCK", (left,y-8),
+                   font="small", anchor="bottomleft", color=self.graphics.secondary_text_color)
 
     def _entity_color(
         self,
@@ -645,6 +765,9 @@ class GraphicsEngine:
             ),
         )
 
+        if isinstance(entity, Runner) and entity.escaped:
+            return
+
         if x + radius < 0 or x - radius > self.width:
             self._draw_offscreen_indicator(
                 surface,
@@ -664,10 +787,13 @@ class GraphicsEngine:
         if not alive:
             color = self.graphics.danger_color
 
-        if alive:
+        if alive and self.config.effects.speed_trails:
             # Velocity-based visual trail. This is not
             # part of the simulation state.
-            for index in range(4, 0, -1):
+            count = 6 if entity.has_active_boost(state.tick) else 4
+            if isinstance(entity, Runner) and entity.has_active_penalty(state.tick):
+                count = 2
+            for index in range(count, 0, -1):
                 offset = entity.velocity * (
                     index * 0.035
                 )
@@ -849,6 +975,12 @@ class GraphicsEngine:
             self.config.game.match_duration_ticks
         )
 
+        open_gate = bool(state.door and state.door.unlocked(state.instant_tick))
+        if open_gate:
+            remaining = max(0, state.door.deadline_tick-state.instant_tick)/state.simulation_hz
+        phase = "ESCAPE WINDOW" if open_gate else ("FINAL STRETCH" if state.door else "PURSUIT")
+        self._text(phase, (self.width//2, self.header_height-5), anchor="midbottom", font="small",
+                   color=(108, 230, 161) if state.door else self.graphics.secondary_text_color)
         seconds = math.ceil(remaining)
 
         timer = (
@@ -897,6 +1029,8 @@ class GraphicsEngine:
         tick: int,
         pursuit_mode: str = "",
     ) -> str:
+        if isinstance(entity, Runner) and entity.escaped:
+            return "ESCAPED"
         if isinstance(entity, Runner) and not entity.alive:
             return "CAPTURED"
 
@@ -910,15 +1044,12 @@ class GraphicsEngine:
         if isinstance(entity, Ghost) and pursuit_mode:
             return pursuit_mode + (" + BOOST" if boosted else "")
 
-        if boosted and slowed:
-            return "BOOSTED + SLOWED"
-
-        if boosted:
-            return "BOOSTED"
-
-        if slowed:
-            return "SLOWED"
-
+        if boosted or slowed:
+            effects = []
+            for label, mod in (("BOOST",entity.boost), ("SLOW",getattr(entity, "penalty",None))):
+                if mod and mod.is_active(tick):
+                    effects.append(f"{label} {mod.remaining_ticks(tick)/self.config.game.simulation_hz:.1f}s")
+            return "  ".join(effects)
         return "PURSUING" if isinstance(entity, Ghost) else "NORMAL"
 
     def _draw_footer(
@@ -992,19 +1123,21 @@ class GraphicsEngine:
             status = self._entity_status(
                 entity,
                 state.tick,
-                plan_pursuit(entity, state.active_runners, state.tick, self.config).mode
+                plan_pursuit(entity, state.active_runners, state.tick, self.config, state.door).mode
                 if isinstance(entity, Ghost) and not state.is_finished else "",
             )
 
             self._text(
-                self._entity_label(entity, human_id),
+                self._entity_label(entity, human_id) + (
+                    f"   {self.stats[entity.entity_id]['apples']} apples   {self.stats[entity.entity_id]['obstacles']} hits"
+                    if entity.entity_id in self.stats else ""),
                 (left + 10, rect.top + 5),
                 color=color,
                 font="small",
             )
 
             self._text(
-                f"{speed:+.0f} u/s",
+                f"{(entity.velocity.x if state.door else speed):+.0f} u/s",
                 (left + 10, rect.centery + 7),
                 color=color,
                 font="medium",
@@ -1036,6 +1169,7 @@ class GraphicsEngine:
         self,
         selected_mode: str,
         difficulty: str,
+        duration: int | None = None,
     ) -> None:
         pg = self.pg
 
@@ -1061,7 +1195,7 @@ class GraphicsEngine:
         )
 
         self._text(
-            "Escape the ghost. Outlast the other runner.",
+            "Reach the green exit when the clock runs out.",
             (center_x, round(self.height * 0.30)),
             color=self.graphics.secondary_text_color,
             font="normal",
@@ -1071,13 +1205,13 @@ class GraphicsEngine:
         options = (
             (
                 "competitive",
-                "COMPETITIVE CHASE",
-                "Outlast the other runner",
+                "HUMAN VS AI",
+                "Escape or let the ghost catch your rival first",
             ),
             (
                 "solo",
-                "SOLO SURVIVAL",
-                "Survive alone against the ghost",
+                "SOLO ESCAPE",
+                "One runner, one ghost, one exit",
             ),
             ("spectator", "AI SPECTATOR", "Watch both runners and the ghost"),
         )
@@ -1141,8 +1275,10 @@ class GraphicsEngine:
                 anchor="center",
             )
 
+        seconds = duration or self.config.game.match_duration_seconds
+        length = f"{seconds//60} min" if seconds % 60 == 0 else f"{seconds}s"
         self._text(
-            f"<  {difficulty.upper()}  >",
+            f"<  {difficulty.upper()}  >     {CHALLENGE_NAMES.get(seconds,'Custom Escape')}  •  Gate unlocks after {length}",
             (center_x, round(self.height * 0.74)),
             font="medium",
             color=self.graphics.apple_color,
@@ -1150,7 +1286,7 @@ class GraphicsEngine:
         )
 
         self._text(
-            "UP / DOWN: Mode    |    LEFT / RIGHT: Difficulty",
+            "UP / DOWN: Mode    |    LEFT / RIGHT: Difficulty    |    TAB: Duration",
             (center_x, round(self.height * 0.83)),
             color=self.graphics.secondary_text_color,
             font="normal",
@@ -1237,8 +1373,11 @@ class GraphicsEngine:
 
         human = state.get_runner(human_id)
 
+        focus = human
+        if getattr(self, "mode", "") == "spectator" and human.escaped and state.active_runners:
+            focus = state.active_runners[0]
         self.camera.update(
-            target_x=human.x,
+            target_x=focus.x,
             visible_width=self.visible_world_width,
             anchor=self.graphics.camera_lookahead,
             smoothing=self.graphics.camera_smoothing,
@@ -1253,7 +1392,14 @@ class GraphicsEngine:
             self.play_rect
         )
 
+        self.effect_clock += dt
+        original_camera = self.camera.x
+        if self.shake_until > self.effect_clock:
+            self.camera.x += 2 * math.sin(110*self.effect_clock)
         self._draw_background(viewport)
+        if state.door:
+            viewport.fill((3, 10, 5), special_flags=self.pg.BLEND_RGB_ADD)
+        self._draw_exit(viewport, state)
         self._draw_obstacles(viewport, state)
         self._draw_apples(viewport, state)
 
@@ -1283,7 +1429,22 @@ class GraphicsEngine:
             human_id,
         )
 
+        self._draw_bursts(viewport)
+        self.camera.x = original_camera
+        if state.ghost:
+            distance = human.position.distance_to(state.ghost.position)
+            intensity = max(0, 1-distance/self.config.effects.warning_distance)
+            if self.config.effects.proximity_warning and intensity and not human.escaped:
+                self.vignette.set_alpha(round(255*intensity))
+                viewport.blit(self.vignette, (0,0))
+            self._text(f"GHOST  {distance:.0f} u", (12, 8), font="small", surface=viewport)
+        if state.door and self.config.effects.final_countdown:
+            opened = state.door.unlocked(state.instant_tick)
+            msg = ("EXIT OPEN  •  ALIGN WITH THE GATE" if opened else
+                   f"FINAL STRETCH    EXIT AHEAD  ›    OPENS IN {math.ceil(state.remaining_seconds(self.config.game.match_duration_ticks))}s")
+            self._text(msg, (self.width//2, 12), color=(133,255,180), font="normal", anchor="midtop", surface=viewport)
         self._draw_header(state)
+        self._draw_progress(state, human_id)
         self._draw_footer(state, human_id)
 
         if countdown is not None:
@@ -1301,41 +1462,34 @@ class GraphicsEngine:
                 self.graphics.text_color,
             )
 
-        elif state.result is not None:
-            outcome = state.result.outcome_for_runner(
-                human_id
-            )
-
-            title, color = {
-                RunnerOutcome.WIN: (
-                    "WIN",
-                    self.graphics.success_color,
-                ),
-                RunnerOutcome.LOSS: (
-                    "LOSS",
-                    self.graphics.danger_color,
-                ),
-                RunnerOutcome.DRAW: (
-                    "DRAW",
-                    self.graphics.apple_color,
-                ),
-                RunnerOutcome.ABORTED: (
-                    "MATCH ABORTED",
-                    self.graphics.secondary_text_color,
-                ),
-            }[outcome]
-
-            elapsed = state.result.elapsed_seconds
-
-            captured = state.result.captured_runner_ids
-            reason = {"capture": "Ghost caught " + " and ".join(
-                self._entity_label(state.get_runner(i), human_id) for i in captured),
-                "timeout": "Time limit reached", "aborted": "Match ended by player"}[state.result.reason.value]
-            if getattr(self, "mode", "") == "spectator":
-                title = f"AI RUNNER 0 • {outcome.value.upper()}"
-            self._draw_overlay(
-                title,
-                f"{reason} ({elapsed:.1f}s)"
-                "    |    R / ENTER: Replay    |    ESC: Menu",
-                color,
-            )
+        elif state.result is not None or (human.escaped and getattr(self,"mode","") != "spectator"):
+            if any(b[1] == "escape" for b in self.bursts):
+                return  # Presentation only; authoritative play has already stopped.
+            reason = state.reason_for(human_id)
+            title, description = {
+                "escaped": ("ESCAPED", "You reached the escape door."),
+                "timeout": ("VICTORY", "You survived the challenge."),
+                "capture": ("CAPTURED", "The ghost caught you."),
+                "opponent_capture": ("VICTORY", "The ghost caught your competitor."),
+                "simultaneous_capture": ("DRAW", "Both runners were captured simultaneously."),
+                "escape_expired": ("ESCAPE FAILED", "You missed the exit before the escape window closed."),
+                "aborted": ("MATCH ABORTED", "You ended the match."),
+            }[reason]
+            result = state.result.outcome_for_runner(human_id).value if state.result else "win"
+            if getattr(self,"mode","") == "spectator":
+                description = f"AI runner 0  •  {reason.replace('_',' ')}"
+            color = self.graphics.success_color if result == "win" else (
+                self.graphics.danger_color if result == "loss" else self.graphics.apple_color)
+            self._draw_overlay(title, description, color)
+            cy = self.header_height + self.play_height//2
+            survived = human.escaped_at/state.simulation_hz if human.escaped else state.result.elapsed_seconds
+            detail = f"{result.upper()}    •    {self.config.game.match_duration_seconds}s challenge    •    {survived:.2f}s survived"
+            if state.door and state.door.unlocked(state.instant_tick):
+                detail += f"    •    {max(0,survived-self.config.game.match_duration_seconds):.2f}s in escape"
+            self._text(detail, (self.width//2,cy+80), font="small", anchor="center")
+            if human_id in self.stats:
+                stats = self.stats[human_id]
+                self._text(f"{stats['apples']} apples    •    {stats['obstacles']} obstacles    •    Closest ghost {stats['closest_ghost']:.1f} u",
+                           (self.width//2,cy+106), font="small", anchor="center")
+            self._text("ENTER  Play again     TAB  Change settings     ESC  Menu     Q  Exit",
+                       (self.width//2,cy+140), font="normal", anchor="center")

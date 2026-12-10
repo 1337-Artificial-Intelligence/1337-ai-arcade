@@ -204,7 +204,7 @@ class GhostChaseParallelEnv(ParallelEnv):
             )
 
         state = self.simulation.reset(
-            seed=self.episode_seed
+            seed=self.episode_seed, gate_practice=bool(options and options.get("gate_practice"))
         )
 
         self.agents = list(
@@ -237,6 +237,7 @@ class GhostChaseParallelEnv(ParallelEnv):
         infos = {
             agent_id: {
                 "tick": state.tick,
+                "challenge_seconds": self.config.game.match_duration_seconds,
                 "decision": 0,
                 "episode_seed": self.episode_seed,
                 "observation_version": OBSERVATION_VERSION,
@@ -327,9 +328,9 @@ class GhostChaseParallelEnv(ParallelEnv):
         # 1. Repeat the selected actions.
         # ----------------------------------------------------
 
-        for _ in range(
-            self.config.game.ticks_per_decision
-        ):
+        retired = {}
+        period = self.config.game.ticks_per_decision
+        for _ in range(period - previous.tick % period):
             current, step_events = (
                 self.simulation.step(validated)
             )
@@ -338,14 +339,18 @@ class GhostChaseParallelEnv(ParallelEnv):
 
             if current.is_finished:
                 break
+            if step_events.escapes:
+                # Save each personal terminal transition at entry. Survivors hold
+                # their original action until the normal decision boundary.
+                partial = calculate_reward_breakdowns(previous, current, events, self.config)
+                for entry in step_events.escapes:
+                    key = entry.entity_id
+                    retired[key] = (self.observe(key), partial[key], current.tick)
+                    validated.pop(key)
 
         self.last_events = tuple(events)
 
         self.decision_count += 1
-
-        executed_ticks = (
-            current.tick - previous.tick
-        )
 
         # ----------------------------------------------------
         # 2. Calculate aggregated rewards.
@@ -357,6 +362,9 @@ class GhostChaseParallelEnv(ParallelEnv):
             events,
             self.config,
         )
+
+        for key, (_, personal_reward, _) in retired.items():
+            breakdowns[key] = personal_reward
 
         rewards = {
             agent_id: float(
@@ -395,12 +403,12 @@ class GhostChaseParallelEnv(ParallelEnv):
         )
 
         terminations = {
-            agent_id: bool(terminated)
+            agent_id: bool(terminated or (agent_id.startswith("runner") and current.get_runner(agent_id).escaped))
             for agent_id in acting_agents
         }
 
         truncations = {
-            agent_id: bool(truncated)
+            agent_id: bool(truncated and not terminations[agent_id])
             for agent_id in acting_agents
         }
 
@@ -409,7 +417,7 @@ class GhostChaseParallelEnv(ParallelEnv):
         # ----------------------------------------------------
 
         observations = {
-            agent_id: self.observe(agent_id)
+            agent_id: retired[agent_id][0] if agent_id in retired else self.observe(agent_id)
             for agent_id in acting_agents
         }
 
@@ -440,18 +448,22 @@ class GhostChaseParallelEnv(ParallelEnv):
                         result.ghost_succeeded
                     )
 
+            escaped = agent_id.startswith("runner") and current.get_runner(agent_id).escaped
+            final_tick = retired[agent_id][2] if agent_id in retired else current.tick
+            elapsed = (current.get_runner(agent_id).escaped_at / current.simulation_hz
+                       if escaped else current.result.elapsed_seconds if current.result else current.elapsed_seconds)
             infos[agent_id] = {
-                "tick": current.tick,
+                "tick": final_tick,
                 "decision": self.decision_count,
-                "executed_ticks": executed_ticks,
-                "elapsed_seconds": current.elapsed_seconds,
+                "executed_ticks": final_tick - previous.tick,
+                "elapsed_seconds": elapsed,
 
                 "episode_seed": self.episode_seed,
 
                 "observation_version": OBSERVATION_VERSION,
 
-                "termination_reason": reason,
-                "runner_outcome": runner_outcome,
+                "termination_reason": "escaped" if escaped else reason,
+                "runner_outcome": "win" if escaped else runner_outcome,
                 "ghost_succeeded": ghost_succeeded,
 
                 "apples_collected": sum(
@@ -477,6 +489,8 @@ class GhostChaseParallelEnv(ParallelEnv):
 
         if terminated or truncated:
             self.agents = []
+        elif current.door:
+            self.agents = list(self.simulation.active_entity_ids)
 
         return (
             observations,

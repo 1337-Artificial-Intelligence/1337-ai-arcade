@@ -7,7 +7,11 @@ learning_rate = 0.0006
 warmup_steps = 128
 batch_size = 64
 replay_capacity = 24000
+[escape]
+enabled = true
+
 [training]
+sample_durations = true
 runner_steps = 24000
 teacher_probability = 0.85
 imitation_epochs = 12

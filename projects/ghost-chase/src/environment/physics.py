@@ -48,7 +48,7 @@ def _validate_radius(radius: float) -> None:
         )
 
 def _is_active_entity(entity: MovingEntity) -> bool:
-    return not isinstance(entity, Runner) or entity.alive
+    return not isinstance(entity, Runner) or (entity.alive and not entity.escaped)
 
 
 # Speed modifiers
@@ -214,14 +214,15 @@ def _axis_intercept(
             speed = goal if duration == ramp else speed + acceleration * duration
             elapsed = until if duration == remaining else elapsed + duration
         if expiry is not None:
-            runner_vx = get_effective_speed(runner, expiry, physics)
+            if runner_vx:
+                runner_vx = get_effective_speed(runner, expiry, physics)
             base = ghost.base_speed if side > 0 else physics.ghost_reverse_speed
             cap = base * get_speed_multiplier(ghost, expiry, physics)
     raise AssertionError("unbounded final cruise must resolve interception")
 
 
 def plan_pursuit(
-    ghost: Ghost, runners: tuple[Runner, ...], tick: int, config: Config
+    ghost: Ghost, runners: tuple[Runner, ...], tick: int, config: Config, door=None
 ) -> PursuitPlan:
     """Choose a physical intercept and the signed velocity of the next swept segment."""
     physics = config.physics
@@ -230,7 +231,7 @@ def plan_pursuit(
     reverse = physics.ghost_reverse_speed * multiplier
 
     def opportunity(runner):
-        vx = get_effective_speed(runner, tick, physics)
+        vx = 0.0 if door and runner.x >= door.x else get_effective_speed(runner, tick, physics)
         dx = runner.x - ghost.x
         reach = runner.radius + ghost.capture_radius
         tx = _axis_intercept(ghost, runner, dx, vx, tick, config, forward, reverse)

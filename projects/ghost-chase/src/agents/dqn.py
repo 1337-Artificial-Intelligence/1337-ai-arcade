@@ -129,6 +129,31 @@ def bellman_targets(online: QNetwork, target: QNetwork, batch: ReplayBatch,
         return batch.rewards + gamma * (~batch.terminated).float() * next_q
 
 
+def migrate_v4(payload, role):
+    """Return v5 inference weights; incompatible training state is deliberately discarded."""
+    from src.environment.observations import ESCAPE_OFFSET, OBSERVATION_SIZE, OBSERVATION_VERSION
+
+    if payload.get("observation_version") != 4:
+        return payload
+    if payload.get("role") != role:
+        raise ValueError("Checkpoint role mismatch.")
+    if payload.get("observation_size") != ESCAPE_OFFSET or payload.get("action_size") != 3:
+        raise ValueError("Invalid v4 observation_size or action_size.")
+    source = payload["online"]
+    key = "network.0.weight"
+    first = source[key]
+    if tuple(first.shape) != (payload["settings"]["hidden_layers"][0], ESCAPE_OFFSET):
+        raise ValueError("Invalid v4 input architecture.")
+    expanded = first.new_zeros(first.shape[0], OBSERVATION_SIZE)
+    expanded[:, :ESCAPE_OFFSET] = first
+    return {
+        **{k: payload[k] for k in ("role", "checkpoint_version", "settings", "action_size")},
+        "observation_size": OBSERVATION_SIZE, "observation_version": OBSERVATION_VERSION,
+        "online": {**source, key: expanded},
+        "provenance": {**payload.get("provenance", {}), "migration": "v4 to v5, zero appended columns"},
+    }
+
+
 class FrozenPolicy:
     """Independent inference-only snapshot implementing Controller.select_action."""
     def __init__(self, model: QNetwork, *, role: Role, observation_version: int,
@@ -198,6 +223,8 @@ class FrozenPolicy:
                 observation_size = schema.OBSERVATION_SIZE
             if observation_version is None:
                 observation_version = schema.OBSERVATION_VERSION
+        if observation_version == 5:
+            payload = migrate_v4(payload, role)
         expected = dict(
             checkpoint_version=CHECKPOINT_VERSION,
             role=role,
@@ -390,6 +417,8 @@ class DQNAgent:
     def restore(self, payload: dict, *, resume: bool = True) -> None:
         """Validate metadata and restore training state or start fresh from weights."""
         expected = self._metadata()
+        if not resume and self.observation_version == 5:
+            payload = migrate_v4(payload, self.role)
         for key in ('checkpoint_version', 'role', 'observation_size', 'observation_version', 'action_size'):
             if payload.get(key) != expected[key]:
                 raise ValueError(f'Checkpoint {key} mismatch.')

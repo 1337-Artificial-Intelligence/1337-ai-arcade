@@ -61,14 +61,23 @@ def digest(data):
 
 
 def snapshot(path, role):
-    data = read_agent(path, role)
+    return policy_snapshot(read_agent(path, role), path, role)
+
+
+def policy_snapshot(data, path, role):
+    """Normalize both file-backed policies and historical entries from a full run."""
+    from src.agents.dqn import migrate_v4
+    origin = data
+    data = migrate_v4(data, role)
     FrozenPolicy.from_state(data, role=role)
     provenance = {"source": str(path), **data.get("provenance", {})}
+    if origin is not data:
+        provenance.update(original_identity=digest(origin), original_checkpoint=str(path), original_schema=4)
     for key in ("seed", "decisions", "updates"):
-        if key in data:
-            provenance[key] = data[key]
-    if "experiment" in data and "training_experiment" not in provenance:
-        provenance["training_experiment"] = data["experiment"]
+        if key in origin:
+            provenance[key] = origin[key]
+    if "experiment" in origin and "training_experiment" not in provenance:
+        provenance["training_experiment"] = origin["experiment"]
     return {
         **lightweight(data),
         "source": str(path),

@@ -55,6 +55,7 @@ class WorldGenerator:
         self._next_x = config.world.safe_spawn_distance
         self._section_index = 0
         self._previous = None
+        self.finished = False
         self._orientation = self._rng.choice((-1, 1))
         self._fallback_budget = config.travel_budget(
             config.world.section_spacing_min
@@ -113,7 +114,13 @@ class WorldGenerator:
             for b in others
         )
 
+    def finish(self):
+        """Seal the generated frontier, retaining every published section and RNG state."""
+        self.finished = True
+
     def generate_section(self) -> ObstacleSection:
+        if self.finished:
+            raise RuntimeError("World generation ended at the exit approach.")
         c, rng = self.config, self._rng
         w, r = c.world, c.physics.runner_radius
         # Any window contains an adjacent phase 0/1 pair. Their physical gaps
@@ -241,7 +248,7 @@ class WorldGenerator:
 
         sections: list[ObstacleSection] = []
 
-        while self._next_x <= world_x:
+        while not self.finished and self._next_x <= world_x:
             sections.append(self.generate_section())
 
         return tuple(sections)

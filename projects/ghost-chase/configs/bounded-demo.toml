@@ -9,7 +9,11 @@ epsilon_start = 0.60
 epsilon_decay_steps = 4000
 warmup_steps = 128
 replay_capacity = 16000
+[escape]
+enabled = true
+
 [training]
+sample_durations = true
 runner_steps = 12000
 ghost_steps = 16000
 adversarial_rounds = 1

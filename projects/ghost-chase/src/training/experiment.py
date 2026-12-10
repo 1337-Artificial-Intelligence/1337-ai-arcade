@@ -44,6 +44,10 @@ class Schedule:
     ghost_stages: tuple = ("G1", "G2", "G3", "G4")
     imitation_epochs: int = 0
     teacher_probability: float = 0.8
+    durations: tuple = (60, 120, 180)
+    duration_weights: tuple = (0.25, 0.25, 0.50)
+    sample_durations: bool = False
+    gate_practice_probability: float = 0.0
     pursuit_strengths: tuple = (1.0,)
     runner_opponents: tuple = ()
     ghost_opponents: tuple = ()
@@ -53,6 +57,12 @@ class Schedule:
     target_timeout_rate: float = 0.25
 
     def __post_init__(self):
+        if (not self.durations or len(set(self.durations)) != len(self.durations)
+                or any(type(d) is not int or d <= 0 for d in self.durations)
+                or len(self.durations) != len(self.duration_weights)
+                or any(type(w) not in (float, int) or not math.isfinite(w) or w < 0 for w in self.duration_weights)
+                or not math.isclose(sum(self.duration_weights), 1.0)):
+            raise ValueError("Duration sampling needs distinct positive durations and probabilities summing to one.")
         if self.device not in ("cpu", "cuda", "auto") or self.progression not in (
             "budget",
             "strict",
@@ -79,7 +89,7 @@ class Schedule:
             "runner_win_threshold",
             "ghost_capture_threshold",
             "target_timeout_rate",
-            "teacher_probability",
+            "teacher_probability", "gate_practice_probability",
         ):
             if not 0 <= getattr(self, key) <= 1:
                 raise ValueError(f"{key} must be a probability.")
@@ -116,6 +126,7 @@ class Experiment:
         c = self.config
         return dict(
             environment=dict(difficulty=c.difficulty.value, **asdict(c.game)),
+            escape=asdict(c.escape), effects=asdict(c.effects),
             physics=asdict(c.physics),
             world=asdict(c.world),
             rewards=asdict(c.rewards),
@@ -152,7 +163,7 @@ def _update(obj, values):
 
 def resolve(data=None, overrides=()):
     groups = {
-        "environment",
+        "environment", "escape", "effects",
         "physics",
         "world",
         "rewards",
@@ -173,6 +184,7 @@ def resolve(data=None, overrides=()):
         if group not in groups or not dot:
             raise ValueError(f"Expected group.setting, got {key}.")
         tables[group][name] = value
+    tables["escape"].setdefault("enabled", True)
     timing = tables["environment"]
     c = create_config(Difficulty(timing.pop("difficulty", "hard")))
     c = replace(
@@ -180,14 +192,22 @@ def resolve(data=None, overrides=()):
         game=_update(c.game, {"match_duration_seconds": 180, **timing}),
         **{
             g: _update(getattr(c, g), tables[g])
-            for g in ("physics", "world", "rewards")
+            for g in ("physics", "world", "rewards", "escape", "effects")
         },
     )
     agents = {
         k: _update(DQNSettings.from_training_config(c.training), tables[k])
         for k in ("runner", "ghost")
     }
-    return Experiment(c, **agents, training=_update(Schedule(), tables["training"]))
+    schedule = _update(Schedule(), tables["training"])
+    if c.escape.enabled and c.escape.preview_seconds > min((*c.game.available_durations,
+            *(schedule.durations if schedule.sample_durations else (c.game.match_duration_seconds,)))):
+        raise ValueError("Escape preview exceeds a selectable duration.")
+    if c.escape.enabled and c.escape.window_policy == "fixed":
+        longest = max((*c.game.available_durations, *(schedule.durations if schedule.sample_durations else ()),
+                       c.game.match_duration_seconds))
+        replace(c, game=replace(c.game, match_duration_seconds=longest))
+    return Experiment(c, **agents, training=schedule)
 
 
 def load(path=None, overrides=()):
@@ -195,6 +215,7 @@ def load(path=None, overrides=()):
         data = {}
     elif Path(path).suffix == ".json":
         data = json.loads(Path(path).read_text())
+        data.setdefault("escape", {"enabled": False})
         # Packaged configs contain every resolved field. Changing difficulty at the
         # menu must also switch all inherited physics and generation preset values.
         old = data.get("environment", {}).get("difficulty", "hard")

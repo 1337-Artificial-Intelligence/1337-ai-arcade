@@ -5,6 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .escape import ExitDoor
+
 import math
 
 # Enums
@@ -27,6 +31,8 @@ class TerminationReason(str, Enum):
     """Controller-independent match termination reasons."""
 
     CAPTURE = "capture"
+    ESCAPED = "escaped"
+    ESCAPE_EXPIRED = "escape_expired"
     TIMEOUT = "timeout"
     ABORTED = "aborted"
 
@@ -248,6 +254,12 @@ class Runner(MovingEntity):
     """
 
     alive: bool = True
+    escaped_at: float | None = None  # Fractional simulation tick of successful entry.
+
+    @property
+    def escaped(self) -> bool:
+        return self.escaped_at is not None
+
 
     penalty: SpeedModifier | None = None
 
@@ -431,6 +443,8 @@ class GameResult:
     runner_ids: tuple[str, ...]
 
     captured_runner_ids: tuple[str, ...] = ()
+    escaped_runner_ids: tuple[str, ...] = ()
+    contact_fraction: float = 1.0
 
     def __post_init__(self) -> None:
         _validate_tick(self.tick)
@@ -460,6 +474,10 @@ class GameResult:
         if len(set(self.runner_ids)) != len(self.runner_ids):
             raise ValueError("Runner IDs must be unique.")
 
+        escaped = set(self.escaped_runner_ids)
+        if (len(escaped) != len(self.escaped_runner_ids) or not escaped.issubset(self.runner_ids)
+                or escaped.intersection(self.captured_runner_ids)):
+            raise ValueError("Invalid escaped runner history.")
         captured = set(self.captured_runner_ids)
 
         if len(captured) != len(self.captured_runner_ids):
@@ -485,7 +503,7 @@ class GameResult:
 
     @property
     def elapsed_seconds(self) -> float:
-        return self.tick / self.simulation_hz
+        return (self.tick - 1 + self.contact_fraction) / self.simulation_hz
 
     @property
     def surviving_runner_ids(self) -> tuple[str, ...]:
@@ -522,6 +540,10 @@ class GameResult:
                 f"Unknown runner: {runner_id}"
             )
 
+        if runner_id in self.escaped_runner_ids:
+            return RunnerOutcome.WIN
+        if self.reason is TerminationReason.ESCAPE_EXPIRED:
+            return RunnerOutcome.LOSS
         if self.reason is TerminationReason.ABORTED:
             return RunnerOutcome.ABORTED
 
@@ -562,6 +584,7 @@ class GameState:
 
     # None means the match has not ended.
     result: GameResult | None = None
+    door: ExitDoor | None = None
 
     def __post_init__(self) -> None:
         _validate_tick(self.tick)
@@ -661,8 +684,13 @@ class GameState:
             )
 
     @property
+    def instant_tick(self) -> float:
+        """Physical instant of this snapshot, including fractional terminal contacts."""
+        return self.tick - 1 + self.result.contact_fraction if self.result else self.tick
+
+    @property
     def elapsed_seconds(self) -> float:
-        return self.tick / self.simulation_hz
+        return self.instant_tick / self.simulation_hz
 
     @property
     def is_finished(self) -> bool:
@@ -680,7 +708,7 @@ class GameState:
         return tuple(
             runner
             for runner in self.runners
-            if runner.alive
+            if runner.alive and not runner.escaped
         )
 
     @property
@@ -690,6 +718,17 @@ class GameState:
             for apple in self.apples
             if not apple.consumed
         )
+
+    def reason_for(self, entity_id: str) -> str | None:
+        if self.get_runner(entity_id).escaped:
+            return "escaped"
+        if self.result is None:
+            return None
+        if self.result.is_draw:
+            return "simultaneous_capture"
+        if self.result.reason is TerminationReason.CAPTURE:
+            return "capture" if entity_id in self.result.captured_runner_ids else "opponent_capture"
+        return self.result.reason.value
 
     def get_runner(self, entity_id: str) -> Runner:
         for runner in self.runners:
@@ -706,7 +745,7 @@ class GameState:
 
         remaining_ticks = max(
             0,
-            match_duration_ticks - self.tick,
+            match_duration_ticks - self.instant_tick,
         )
 
         return remaining_ticks / self.simulation_hz

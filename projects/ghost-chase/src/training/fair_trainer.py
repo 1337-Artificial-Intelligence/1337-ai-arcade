@@ -6,10 +6,12 @@ import copy
 import json
 import random
 import resource
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
+
+from src.environment.observations import OBSERVATION_VERSION
 
 import torch
 import numpy as np
@@ -18,7 +20,7 @@ from src.agents import DQNAgent
 from src.agents.dqn import atomic_save
 from src.environment.multi_agent_wrapper import GhostChaseSingleAgentEnv
 from .experiment import resolve
-from .match_evaluation import panel, rank
+from .match_evaluation import duration_panel, rank
 from .metrics import MetricLog
 from .policies import controller, digest, lightweight
 from .runner_env import SEED_SPAN, evaluation_seeds
@@ -121,14 +123,14 @@ def validate(exp, phase, block, candidate, state):
         stages = exp.training.ghost_stages if block.stage == "mixed" else (block.stage,)
         rivals = [p for stage in stages for p in stage_opponents(stage, state)]
         # The same maps and opponents evaluate the incumbent and every challenger.
-        panels = [panel(exp.config, [rival], candidate, seeds) for rival in rivals]
+        panels = [duration_panel(exp, [rival], candidate, seeds) for rival in rivals]
     else:
         runner = candidate if block.role == "runner" else champs["runner"]
         ghost = candidate if block.role == "ghost" else champs.get("ghost", "scripted")
         if phase == "runner":
             ghost = "scripted"
         runners = [runner, champs["runner"]] if phase == "competitive" else [runner]
-        panels = [panel(exp.config, runners, ghost, seeds)]
+        panels = [duration_panel(exp, runners, ghost, seeds)]
     scores = list(zip(*(rank(block.role, p) for p in panels)))
     return [sum(values) / len(values) for values in scores], panels
 
@@ -144,7 +146,7 @@ def context(exp, phase, block, state):
     }[phase]
     refs = {k: [p["identity"] for p in state["pools"][k]] for k in roles}
     return {
-        **{k: settings[k] for k in ("environment", "physics", "world", "rewards")},
+        **{k: settings[k] for k in ("environment", "physics", "world", "rewards", "escape")},
         "phase": phase,
         "stage": block.stage,
         "pools": refs,
@@ -155,7 +157,7 @@ def context(exp, phase, block, state):
             exp.training.scripted_probability,
             exp.training.historical_probability,
             exp.training.pursuit_strengths,
-            exp.training.ghost_stages,
+            exp.training.ghost_stages, exp.training.gate_practice_probability, exp.training.sample_durations, exp.training.durations, exp.training.duration_weights,
         ),
     }
 
@@ -182,7 +184,7 @@ def initialize_agent(exp, block, seed, policy, carry, distribution):
     compatible = carry and carry.get("distribution") == distribution
     if distribution["phase"] == "adversarial" and carry and carry.get("distribution"):
         # Explicit off-policy retention across historical one-on-one opponents.
-        stable_keys = ("phase", "environment", "physics", "world", "rewards", "mixture")
+        stable_keys = ("phase", "environment", "physics", "world", "rewards", "escape", "mixture")
         compatible = all(
             carry["distribution"].get(k) == distribution[k] for k in stable_keys
         )
@@ -266,6 +268,7 @@ class PhaseTrainer:
             self.s = torch.load(resume, map_location="cpu", weights_only=True)
             if (
                 self.s.get("pipeline_version") != 1
+                or self.s.get("observation_version") != OBSERVATION_VERSION
                 or self.s["phase"] != phase
                 or resolve(self.s["resolved"]).resolved() != exp.resolved()
             ):
@@ -274,7 +277,7 @@ class PhaseTrainer:
                 )
         else:
             self.s = dict(
-                pipeline_version=1,
+                pipeline_version=1, observation_version=OBSERVATION_VERSION,
                 resolved=exp.resolved(),
                 phase=phase,
                 champions=champions,
@@ -411,18 +414,27 @@ class PhaseTrainer:
         learner = f"{block.role}_{slot}"
         specs = opponents(self.exp, self.phase, block, s, rng, learner)
         strength = rng.choice(t.pursuit_strengths) if self.phase == "runner" else 1
+        config = self.exp.config
+        if t.sample_durations:
+            # Counter-based stream. Its index (phase/block/episode) is checkpointed.
+            duration_rng = random.Random(f"duration/{t.seed}/{self.phase}/{s['index']}/{a['episodes']}")
+            seconds = duration_rng.choices(t.durations, weights=t.duration_weights)[0]
+            config = replace(config, game=replace(config.game, match_duration_seconds=seconds))
+        counts = a.setdefault("duration_counts", {})
+        seconds = str(config.game.match_duration_seconds)
+        counts[seconds] = counts.get(seconds, 0) + 1
         frozen = {
             key: controller(
                 spec,
                 key.split("_")[0],
-                self.exp.config,
+                config,
                 rng.randrange(SEED_SPAN),
                 strength=strength,
             )
             for key, spec in specs.items()
         }
         env = GhostChaseSingleAgentEnv(
-            self.exp.config,
+            config,
             learner_id=learner,
             runner_count=1 + (self.phase == "competitive"),
             include_ghost=True,
@@ -430,14 +442,17 @@ class PhaseTrainer:
             max_decisions=remaining,
         )
         teacher = (
-            controller("scripted", "runner", self.exp.config, seed)
+            controller("scripted", "runner", config, seed)
             if self.phase == "runner" and t.imitation_epochs
             else None
         )
         examples, labels = [], []
         start = perf_counter()
         try:
-            obs, _ = env.reset(seed=seed, options={"world_seed": seed})
+            practice = (config.escape.enabled and self.phase in ("runner", "ghost")
+                        and random.Random(f"gate-practice/{seed}").random() < t.gate_practice_probability)
+            a["practice_episodes"] = a.get("practice_episodes", 0) + int(practice)
+            obs, _ = env.reset(seed=seed, options={"world_seed": seed, "gate_practice": practice})
             while True:
                 action = self.agent.select_action(obs)
                 if teacher:
@@ -511,7 +526,7 @@ class PhaseTrainer:
                 stage=block.stage,
                 round=block.round,
                 steps=a["steps"],
-                episodes=a["episodes"],
+                episodes=a["episodes"], practice_episodes=a.get("practice_episodes", 0), duration_counts=a.get("duration_counts", {}),
                 updates=a["updates"],
                 imitation_updates=a.get("imitation_updates", 0),
                 mastered=mastered,

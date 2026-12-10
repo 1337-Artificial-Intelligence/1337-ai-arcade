@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     import numpy as np
 
 # Observation layout
-OBSERVATION_VERSION = 4
+OBSERVATION_VERSION = 5
 
 OWN_FEATURES = 9
 
@@ -50,11 +50,16 @@ APPLE_OFFSET = (
     + MAX_OBSTACLES * OBSTACLE_FEATURES
 )
 
-OBSERVATION_SIZE = (
+ESCAPE_OFFSET = (
     APPLE_OFFSET
     + MAX_APPLES * APPLE_FEATURES
 )
 
+ESCAPE_FEATURES = (
+    "escape_enabled", "absolute_survival_remaining", "challenge_duration", "door_present",
+    "door_dx", "door_dy", "door_height", "door_open", "escape_remaining", "other_escaped", "at_gate",
+)
+OBSERVATION_SIZE = ESCAPE_OFFSET + len(ESCAPE_FEATURES)
 OBSERVATION_SHAPE = (OBSERVATION_SIZE,)
 
 OBSERVATION_LOW = -1.0
@@ -551,19 +556,34 @@ def encode_observation(
     entity = observation.entity
     ghost = entity if isinstance(entity, Ghost) else observation.ghost
     runners = observation.other_runners
-    if isinstance(entity, Runner) and entity.alive:
+    if isinstance(entity, Runner) and entity.alive and not entity.escaped:
         runners = (*runners, entity)
     if pursuit is None and ghost and runners:
-        pursuit = plan_pursuit(ghost, runners, observation.tick, config)
+        pursuit = plan_pursuit(ghost, runners, observation.tick, config, observation.door)
     own = _encode_own_state(observation, config, pursuit)
     opponents, target_slot = _encode_opponents(observation, config, pursuit)
     if isinstance(entity, Ghost):
         own[6] = target_slot
+    door = observation.door
+    dx = door.x - entity.x if door else 0.0
+    instant = observation.tick if observation.terminal_instant is None else observation.terminal_instant
+    grace = (max(0, door.deadline_tick - instant) / observation.simulation_hz
+             if door and door.unlocked(instant) else 0.0)
+    seconds = observation.remaining_seconds
+    duration = config.game.match_duration_seconds
     features = [
         *own,
         *opponents,
         *_encode_obstacles(observation, config),
         *_encode_apples(observation, config),
+        float(config.escape.enabled), seconds / (seconds + 180), duration / (duration + 180),
+        float(door is not None), dx / (abs(dx) + config.world.generation_lookahead),
+        (door.y - entity.y) / observation.world_height if door else 0.0,
+        door.height / observation.world_height if door else 0.0,
+        float(bool(door and door.unlocked(instant))), grace / (grace + 8),
+        float(observation.other_escaped),
+        float(bool(door and entity.x >= door.x + (door.width if isinstance(entity, Ghost) else 0))),
+
     ]
 
     result = np.asarray(

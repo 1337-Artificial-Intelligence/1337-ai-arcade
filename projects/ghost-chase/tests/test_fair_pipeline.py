@@ -34,7 +34,7 @@ def parsed(*args):
 
 def tiny(**settings):
     return load(
-        "configs/smoke-test.toml",
+        "tests/fixtures/short-match.toml",
         [
             ("training.tensorboard", False),
             *((f"training.{k}", v) for k, v in settings.items()),
@@ -110,7 +110,7 @@ def test_reject_invalid_settings(key, value):
 
 
 def test_full_180_second_match_and_competitive_results():
-    config = load().config
+    config = load("configs/survival-only.toml").config
     env = GhostChaseEnvironment(config)
     state = env.reset(seed=10)
     # Keep the two runners at opposite walls, with the ghost steering level.
@@ -139,7 +139,7 @@ def test_full_180_second_match_and_competitive_results():
     "fraction,reason", [(0.99, "capture"), (1.0, "capture"), (1.01, "timeout")]
 )
 def test_swept_capture_at_deadline(fraction, reason):
-    config = load().config
+    config = load("configs/survival-only.toml").config
     env = GhostChaseEnvironment(config)
     state = env.reset(seed=10)
     ghost = replace(
@@ -194,7 +194,7 @@ def test_finetune_sync_architecture_replay_optimizer(runner):
         )
     with pytest.raises(ValueError, match="role"):
         snapshot(runner, "ghost")
-    x = [0.0] * 91
+    x = [0.0] * observations.OBSERVATION_SIZE
     for _ in range(8):
         agent.observe(x, 1, 1.0, x, False)
     full = agent.checkpoint_state()
@@ -257,13 +257,14 @@ def assert_tree(a, b):
 @pytest.mark.parametrize("phase", ["runner", "ghost", "adversarial", "competitive"])
 def test_exact_interrupted_phase_resume(tmp_path, runner, phase):
     exp = tiny(
-        runner_steps=90,
-        ghost_steps=90,
+        sample_durations=True, durations=[2,3,4], duration_weights=[.25,.25,.5],
+        runner_steps=512,
+        ghost_steps=512,
         ghost_stages=["G1"],
         adversarial_rounds=2,
         competitive_rounds=2,
-        adversarial_runner_steps=72,
-        competitive_runner_steps=72,
+        adversarial_runner_steps=512,
+        competitive_runner_steps=512,
     )
     g = tmp_path / "ghost.pt"
     DQNAgent(role="ghost", settings=exp.ghost, device="cpu").save_checkpoint(
@@ -323,7 +324,7 @@ def test_exact_interrupted_phase_resume(tmp_path, runner, phase):
 def test_strict_and_budget_modes(tmp_path, runner):
     opts = [
         "--config",
-        "configs/smoke-test.toml",
+        "tests/fixtures/short-match.toml",
         "--phase",
         "ghost",
         "--runner-weights",
@@ -351,7 +352,7 @@ def test_end_to_end_release_and_game(tmp_path, runner, monkeypatch):
         "--phase",
         "all",
         "--config",
-        "configs/smoke-test.toml",
+        "tests/fixtures/short-match.toml",
         "--runner-weights",
         runner,
         "--output-dir",
@@ -361,7 +362,7 @@ def test_end_to_end_release_and_game(tmp_path, runner, monkeypatch):
     release = root / "release"
     manifest = verify_files(release)
     assert (
-        manifest["observation_version"] == 4 and manifest["verification"]["cpu_reload"]
+        manifest["observation_version"] == 5 and manifest["verification"]["cpu_reload"]
     )
     assert (
         manifest["held_out"]["mirror"]["rows"][0]["seed"]
@@ -420,7 +421,7 @@ def test_end_to_end_release_and_game(tmp_path, runner, monkeypatch):
         verify_files(release)
 
 
-def test_competitive_paired_slots_and_v4(runner, tmp_path):
+def test_competitive_paired_slots_and_v5(runner, tmp_path):
     cfg = tiny().config
     p = snapshot(runner, "runner")
     state_before = digest(p)
@@ -431,7 +432,7 @@ def test_competitive_paired_slots_and_v4(runner, tmp_path):
         (2, 0),
         (2, 1),
     ]
-    assert digest(p) == state_before and observations.OBSERVATION_SIZE == 91
+    assert digest(p) == state_before and observations.OBSERVATION_SIZE == 102
 
 
 def test_custom_evaluation_without_models(tmp_path):
@@ -445,7 +446,7 @@ def test_custom_evaluation_without_models(tmp_path):
         "--match-ghost",
         "scripted",
         "--config",
-        "configs/smoke-test.toml",
+        "tests/fixtures/short-match.toml",
         "--output-dir",
         tmp_path,
     )
@@ -457,6 +458,7 @@ def test_custom_evaluation_without_models(tmp_path):
 
 def test_optional_runner_demonstrations_resume(tmp_path, runner):
     exp = tiny(runner_steps=40, imitation_epochs=2)
+    exp = replace(exp, config=replace(exp.config, escape=replace(exp.config.escape, enabled=False)))
     data = snapshot(runner, "runner")
 
     def trainer(name, resume=None):
@@ -538,7 +540,7 @@ def test_ghost_bidirectional_apple_priority():
     ordered = observations.nearby_apples(obs, config)
     assert [a.x - obs.entity.x for a in ordered] == [-10, 15, -20, 25, -30, 35, 40]
     encoded = observations.encode_observation(obs, config)[
-        observations.APPLE_OFFSET :
+        observations.APPLE_OFFSET : observations.ESCAPE_OFFSET
     ].reshape(6, 3)
     assert encoded[:, 1] * config.world.generation_lookahead == pytest.approx(
         [-10, 15, -20, 25, -30, 35]

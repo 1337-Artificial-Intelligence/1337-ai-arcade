@@ -83,6 +83,7 @@ def audit(episodes, seed, legacy=False):
         version=3 if legacy else schema.OBSERVATION_VERSION,
         features=79 if legacy else schema.OBSERVATION_SIZE,
         obstacle_capacity=capacity,
+        escape_features=[] if legacy else list(schema.ESCAPE_FEATURES),
         episodes_per_matchup=episodes,
         seed=seed,
         rows=rows,

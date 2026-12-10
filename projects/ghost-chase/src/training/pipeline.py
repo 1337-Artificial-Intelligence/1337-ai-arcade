@@ -12,8 +12,8 @@ import torch
 
 from .experiment import assignment, load, resolve
 from .fair_trainer import PhaseTrainer, add_history, blocks, json_file
-from .match_evaluation import panel, select_initial
-from .policies import candidates, snapshot
+from .match_evaluation import duration_panel, select_initial
+from .policies import candidates, snapshot, policy_snapshot
 from .release import evaluate_pairs, package, sha256
 from .runner_env import evaluation_seeds
 
@@ -29,6 +29,7 @@ def parser():
     for key in ("threads", "seed", "max-steps", "episodes", "rounds"):
         p.add_argument("--" + key, type=int)
     p.add_argument("--set", action="append", default=[], metavar="GROUP.FIELD=VALUE")
+    p.add_argument("--duration", type=int, help="Fix the episode and evaluation duration in seconds.")
     p.add_argument("--resume", type=Path)
     p.add_argument("--runner-weights", type=Path)
     p.add_argument("--ghost-weights", type=Path)
@@ -50,6 +51,8 @@ def parser():
 
 def experiment(args, saved=None):
     overrides = [assignment(x) for x in args.set]
+    if args.duration is not None:
+        overrides.extend([("environment.match_duration_seconds", args.duration), ("training.sample_durations", False)])
     for name in ("device", "threads", "seed", "progression"):
         if getattr(args, name) is not None:
             overrides.append(("training." + name, getattr(args, name)))
@@ -143,8 +146,9 @@ def initial(exp, phase, args, root, folder):
                 map_location="cpu",
             )
             for old in prev["pools"][role]:
-                pools[role] = add_history(pools[role], old, exp.training.pool_size)
-            if prior_path == path:
+                historical = policy_snapshot(old, old["source"], role)
+                pools[role] = add_history(pools[role], historical, exp.training.pool_size)
+            if prior_path == path and prev.get("observation_version") == policy["observation_version"]:
                 carry[role] = prev["carry"].get(role)
         for extra in extras:
             pools[role] = add_history(
@@ -157,7 +161,10 @@ def initial(exp, phase, args, root, folder):
         ):
             raw = torch.load(path, weights_only=True, map_location="cpu")
             agent = raw.get("agent", raw)
-            if agent and "optimizer" in agent:
+            if agent.get("observation_version") == 4:
+                if exp.training.optimizer == "restore":
+                    raise ValueError("Reset the optimizer when migrating v4 input weights.")
+            elif agent and "optimizer" in agent:
                 carry[role] = {
                     **{k: agent[k] for k in ("optimizer", "replay")},
                     "distribution": raw.get("distribution"),
@@ -236,6 +243,7 @@ def available(exp, args, root, role):
                 p.parents[1] / "latest.pt", map_location="cpu", weights_only=True
             )
             for old in state["pools"][role]:
+                old = policy_snapshot(old, old["source"], role)
                 result.setdefault(
                     old["identity"],
                     {**old, "source_checkpoint": str(p.parents[1] / "latest.pt")},
@@ -271,6 +279,9 @@ def execute(args):
         saved = torch.load(args.resume, map_location="cpu", weights_only=True)
         if saved.get("pipeline_version") != 1 or saved["phase"] not in phases:
             raise ValueError("Expected a matching full pipeline checkpoint.")
+        from src.environment.observations import OBSERVATION_VERSION
+        if saved.get("observation_version") != OBSERVATION_VERSION:
+            raise ValueError("Exact resume requires the same observation schema. Use --runner-weights or --ghost-weights to migrate.")
         phases = phases[phases.index(saved["phase"]) :]
         if (
             args.phase == "all"
@@ -312,8 +323,8 @@ def execute(args):
         seeds = evaluation_seeds(
             exp.training.seed, exp.training.evaluation_episodes, args.split
         )
-        result = panel(
-            exp.config,
+        result = duration_panel(
+            exp,
             runners,
             spec(args.match_ghost, "ghost"),
             seeds,

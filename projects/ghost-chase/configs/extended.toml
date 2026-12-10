@@ -1,6 +1,10 @@
 [runner]
 epsilon_start = 0.35
+[escape]
+enabled = true
+
 [training]
+sample_durations = true
 progression = "strict"
 evaluation_episodes = 24
 runner_win_threshold = 0.75

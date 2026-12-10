@@ -1,6 +1,10 @@
 [environment]
-match_duration_seconds = 2
+match_duration_seconds = 180
+[escape]
+enabled = true
+preview_seconds = 10.0
 [training]
+sample_durations = true
 assess_mastery = false
 runner_steps = 16
 ghost_steps = 32

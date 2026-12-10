@@ -197,7 +197,8 @@ class MatchSession:
 
     @property
     def is_finished(self) -> bool:
-        return self.environment.is_terminated()
+        return self.environment.is_terminated() or (
+            self.mode is not GameMode.SPECTATOR and self.state.get_runner(self.HUMAN_ID).escaped)
 
     def reset(self) -> GameState:
         """Restart the match using its original seed."""
@@ -206,12 +207,14 @@ class MatchSession:
             seed=self.seed
         )
 
+        self.stats = {r.entity_id: {"apples": 0, "obstacles": 0,
+                      "closest_ghost": r.position.distance_to(state.ghost.position)} for r in state.runners}
         self._actions.clear()
 
         return state
 
     def abort(self) -> GameState:
-        return self.environment.abort()
+        return self.state if self.is_finished else self.environment.abort()
 
     def _collect_actions(
         self,
@@ -224,6 +227,8 @@ class MatchSession:
         for entity_id, controller in (
             self.controllers.items()
         ):
+            if entity_id not in self.environment.active_entity_ids:
+                continue
             observation = (
                 self.environment.get_observation(
                     entity_id
@@ -271,9 +276,20 @@ class MatchSession:
                 human_action,
             )
 
-        return self.environment.step(
-            self._actions
-        )
+        if self.state.door:
+            active = self.environment.active_entity_ids
+            self._actions = {k: v for k, v in self._actions.items() if k in active}
+        state, events = self.environment.step(self._actions)
+        for event in events.collected_apples:
+            if event.entity_id in self.stats:
+                self.stats[event.entity_id]["apples"] += 1
+        for event in events.obstacle_collisions:
+            self.stats[event.entity_id]["obstacles"] += 1
+        for runner in state.runners:
+            if not runner.escaped or runner.escaped_at >= state.tick - 1:
+                stats = self.stats[runner.entity_id]
+                stats["closest_ghost"] = min(stats["closest_ghost"], runner.position.distance_to(state.ghost.position))
+        return state, events
 
 
 # Interactive application
@@ -283,6 +299,7 @@ def run_game(
     mode="competitive",
     profile="configs/club-fair.toml",
     duration=None,
+    settings=(),
     runner_weights="models/release/runner.pt",
     ghost_weights="models/release/ghost.pt",
     scripted=False,
@@ -297,7 +314,7 @@ def run_game(
     difficulties = tuple(Difficulty)
     modes = tuple(GameMode)
 
-    from src.training.experiment import load
+    from src.training.experiment import load, assignment
     from src.training.policies import match_policy
 
     overrides = (
@@ -305,9 +322,11 @@ def run_game(
         if duration is not None
         else []
     )
+    overrides = [*(assignment(x) for x in settings), *overrides]
     if difficulty is not None:
         overrides.append(("environment.difficulty", difficulty))
     config = load(profile, overrides).config
+    selected_duration = config.game.match_duration_seconds
     selected_mode = GameMode(mode)
     selected_difficulty = config.difficulty
 
@@ -350,10 +369,13 @@ def run_game(
                 seed=session.seed,
                 difficulty=session.config.difficulty.value,
                 limit=session.config.game.match_duration_seconds,
-                seconds=result.elapsed_seconds,
-                human=result.outcome_for_runner(session.HUMAN_ID).value,
-                reason=result.reason.value,
-                captured=list(result.captured_runner_ids),
+                seconds=result.elapsed_seconds if result else session.state.get_runner(session.HUMAN_ID).escaped_at / session.state.simulation_hz,
+                human=result.outcome_for_runner(session.HUMAN_ID).value if result else "win",
+                reason=session.state.reason_for(session.HUMAN_ID),
+                captured=list(result.captured_runner_ids) if result else [],
+                escaped={r.entity_id: r.escaped_at / session.state.simulation_hz for r in session.state.runners if r.escaped},
+                escape_seconds=max(0, session.state.elapsed_seconds-session.config.game.match_duration_seconds),
+                stats=session.stats,
                 scripted=scripted,
                 runner_weights=str(runner_weights),
                 ghost_weights=str(ghost_weights),
@@ -374,7 +396,8 @@ def run_game(
             recorded = False
             match_config = load(
                 profile,
-                [*overrides, ("environment.difficulty", selected_difficulty.value)],
+                [*overrides, ("environment.difficulty", selected_difficulty.value),
+                 ("environment.match_duration_seconds", selected_duration)],
             ).config
             runner = ghost = None
             if not scripted:
@@ -397,6 +420,8 @@ def run_game(
             # settings and world height. Update the
             # renderer's match-specific configuration.
             gfx.config = match_config
+            gfx.stats = session.stats
+            gfx.reset_effects()
 
             simulation_clock = FixedStepClock(match_config.game.delta_time)
 
@@ -426,7 +451,7 @@ def run_game(
             app_state = AppState.MAIN_MENU
 
         if verify:
-            gfx.draw_menu(selected_mode.value, selected_difficulty.value)
+            gfx.draw_menu(selected_mode.value, selected_difficulty.value, selected_duration)
             gfx.present()
             start_match(seed)
             gfx.draw_match(session.state, session.HUMAN_ID, countdown=countdown)
@@ -436,7 +461,8 @@ def run_game(
             samples = []
             for _ in range(config.game.simulation_hz * 2):
                 start = perf_counter()
-                session.step(Action.STAY)
+                _, events = session.step(Action.STAY)
+                gfx.feedback(session.state, events, session.HUMAN_ID)
                 gfx.draw_match(
                     session.state, session.HUMAN_ID, dt=config.game.delta_time
                 )
@@ -452,6 +478,7 @@ def run_game(
                         mode=selected_mode.value,
                         frames=len(samples),
                         frame_ms_mean=sum(samples) / len(samples),
+                        frame_ms_p50=ordered[len(samples)//2], frame_ms_p99=ordered[math.ceil(0.99 * len(samples)) - 1],
                         frame_ms_p95=ordered[math.ceil(0.95 * len(samples)) - 1],
                     )
                 )
@@ -525,6 +552,11 @@ def run_game(
                             (index + offset) % len(modes)
                         ]
 
+                    elif key == pygame.K_TAB:
+                        durations = config.game.available_durations
+                        index = durations.index(selected_duration) if selected_duration in durations else -1
+                        selected_duration = durations[(index + 1) % len(durations)]
+
                     elif key in (
                         pygame.K_LEFT,
                         pygame.K_RIGHT,
@@ -590,7 +622,9 @@ def run_game(
 
                 elif app_state is AppState.GAME_OVER:
 
-                    if key == pygame.K_ESCAPE:
+                    if key == pygame.K_q:
+                        app_state = AppState.EXIT
+                    elif key in (pygame.K_ESCAPE, pygame.K_TAB):
                         return_to_menu()
 
                     elif key in (
@@ -648,7 +682,8 @@ def run_game(
                 )
 
                 for _ in range(ticks):
-                    session.step(action)
+                    _, events = session.step(action)
+                    gfx.feedback(session.state, events, session.HUMAN_ID)
 
                     if session.is_finished:
                         simulation_clock.reset()
@@ -669,7 +704,7 @@ def run_game(
             if app_state is AppState.MAIN_MENU:
                 gfx.draw_menu(
                     selected_mode.value,
-                    selected_difficulty.value,
+                    selected_difficulty.value, selected_duration,
                 )
 
             else:
@@ -680,7 +715,7 @@ def run_game(
                     session.HUMAN_ID,
                     dt=(
                         min(frame_dt, 0.25)
-                        if app_state is AppState.HUMAN_PLAYING
+                        if app_state in (AppState.HUMAN_PLAYING, AppState.GAME_OVER)
                         else 0.0
                     ),
                     countdown=(

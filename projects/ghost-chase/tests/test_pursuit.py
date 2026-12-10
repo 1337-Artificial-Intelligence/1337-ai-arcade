@@ -132,8 +132,8 @@ def test_signed_velocity_and_reverse_apples_in_both_observer_roles():
                 env.config.physics.ghost_reverse_speed) * env.config.physics.max_speed_multiplier
     own = encode_observation(env.get_observation(before.entity_id))
     other = encode_observation(env.get_observation("runner_0"))[9:17]
-    assert OBSERVATION_VERSION == 4
-    assert own.shape == (91,) and own.dtype == np.float32
+    assert OBSERVATION_VERSION == 5
+    assert own.shape == (102,) and own.dtype == np.float32
     assert own[1] * scale == pytest.approx(chosen.next_vx)
     assert own[2] * scale == pytest.approx(before.velocity.x)
     assert other[3] == own[2] < 0

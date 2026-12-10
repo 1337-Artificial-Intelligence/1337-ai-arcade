@@ -53,6 +53,36 @@ class Difficulty(str, Enum):
     HARD = "hard"
 
 
+CHALLENGE_NAMES = {60: "Quick Escape", 120: "Standard Escape", 180: "Endurance Escape"}
+
+
+@dataclass(frozen=True, slots=True)
+class EscapeConfig:
+    enabled: bool = False  # Original curriculum stages retain their survival objective.
+    preview_seconds: float = 10.0
+    grace_seconds: float = 8.0
+    door_width: float = 64.0
+    door_height: float = 180.0
+    approach_length: float = 240.0
+    preview_distance: float = 0.0  # Optional minimum distance ahead of the leader.
+    window_policy: str = "reachable"
+    early_arrival: str = "wait_at_gate"
+    unlock_at: str = "survival_deadline"
+    stop_generation_at_exit: bool = True
+    require_door_entry: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class EffectsConfig:
+    particles: bool = True
+    speed_trails: bool = True
+    proximity_warning: bool = True
+    warning_distance: float = 260.0
+    screen_shake: bool = True
+    final_countdown: bool = True
+    sound: bool = True
+
+
 # Game configuration
 @dataclass(frozen=True, slots=True)
 class GameConfig:
@@ -62,6 +92,7 @@ class GameConfig:
     agent_decision_hz: int = 15
 
     match_duration_seconds: int = 60
+    available_durations: tuple = tuple(CHALLENGE_NAMES)
     countdown_seconds: int = 3
 
     initial_ghost_distance: float = 250.0
@@ -70,6 +101,9 @@ class GameConfig:
     runner_spawn_vertical_separation: float = 100.0
 
     def __post_init__(self) -> None:
+        if (not self.available_durations or any(type(d) is not int or d <= 0 for d in self.available_durations)
+                or len(set(self.available_durations)) != len(self.available_durations)):
+            raise ValueError("available_durations requires distinct positive whole seconds.")
         _positive_int("simulation_hz", self.simulation_hz)
         _positive_int(
             "agent_decision_hz",
@@ -376,6 +410,10 @@ class RewardConfig:
     runner_apple_reward: float = 1.0
     runner_obstacle_penalty: float = -1.0
     runner_capture_penalty: float = -20.0
+    runner_escape_reward: float = 20.0
+    runner_escape_failure_penalty: float = -20.0
+    ghost_escape_failure_penalty: float = -20.0
+    exit_progress_weight: float = 0.0
     runner_timeout_reward: float = 20.0
     runner_opponent_captured_reward: float = 20.0
 
@@ -405,7 +443,7 @@ class RewardConfig:
         for name in (
             "runner_survival_reward",
             "runner_apple_reward",
-            "runner_timeout_reward",
+            "runner_timeout_reward", "runner_escape_reward", "exit_progress_weight",
             "runner_opponent_captured_reward",
             "ghost_apple_reward",
             "ghost_capture_reward",
@@ -419,7 +457,7 @@ class RewardConfig:
             "runner_obstacle_penalty",
             "runner_capture_penalty",
             "ghost_time_penalty",
-            "ghost_timeout_penalty",
+            "ghost_timeout_penalty", "runner_escape_failure_penalty", "ghost_escape_failure_penalty",
         ):
             if getattr(self, name) > 0:
                 raise ValueError(
@@ -684,6 +722,8 @@ class Config:
     game: GameConfig = field(default_factory=GameConfig)
     physics: PhysicsConfig = field(default_factory=PhysicsConfig)
     world: WorldConfig = field(default_factory=WorldConfig)
+    escape: EscapeConfig = field(default_factory=EscapeConfig)
+    effects: EffectsConfig = field(default_factory=EffectsConfig)
     rewards: RewardConfig = field(default_factory=RewardConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)
     graphics: GraphicsConfig = field(default_factory=GraphicsConfig)
@@ -692,6 +732,33 @@ class Config:
     def __post_init__(self) -> None:
         runner_diameter = self.physics.runner_radius * 2.0
 
+        e = self.escape
+        for name in ("preview_seconds", "grace_seconds", "door_width", "door_height", "approach_length"):
+            _positive(name, getattr(e, name))
+        _positive("warning_distance", self.effects.warning_distance)
+        _non_negative("preview_distance", e.preview_distance)
+        if e.window_policy not in ("reachable", "fixed"):
+            raise ValueError("Unknown escape window policy.")
+        if e.early_arrival != "wait_at_gate" or e.unlock_at != "survival_deadline":
+            raise ValueError("Unsupported gate movement or unlock rule.")
+        if e.enabled:
+            if not e.stop_generation_at_exit or not e.require_door_entry:
+                raise ValueError("An escape match requires finite generation and physical entry.")
+            if e.window_policy == "fixed":
+                p, g, w = self.physics, self.game, self.world
+                # Conservative upper bound independent of procedural seed or controller.
+                fastest = max(p.runner_base_speed, p.ghost_base_speed) * p.max_speed_multiplier
+                slowest = p.runner_base_speed * min(p.max_speed_multiplier, max(p.min_speed_multiplier, p.obstacle_speed_multiplier))
+                span = (fastest-slowest)*g.match_duration_seconds + max(p.runner_radius, p.ghost_radius)
+                span += max(e.preview_distance, w.generation_lookahead + w.obstacle_width_max + p.apple_radius + e.approach_length)
+                if e.grace_seconds < span/slowest + w.height/p.runner_vertical_speed + 1/g.agent_decision_hz:
+                    raise ValueError("Fixed escape window is below the certified reachability bound.")
+            if e.preview_seconds > self.game.match_duration_seconds:
+                raise ValueError("Escape preview exceeds match duration.")
+            if not runner_diameter + self.physics.runner_vertical_speed/self.game.agent_decision_hz <= e.door_height <= self.world.height:
+                raise ValueError("Door must admit a runner and a vertical decision step inside the world.")
+            if e.approach_length <= runner_diameter:
+                raise ValueError("Final approach must clear the last obstacle.")
         if self.world.min_passage_height <= runner_diameter:
             raise ValueError(
                 "Passages must be wider than the runner diameter."

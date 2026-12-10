@@ -14,10 +14,10 @@ import zipfile
 
 import torch
 
-from src.environment.observations import OBSERVATION_SIZE, OBSERVATION_VERSION
+from src.environment.observations import ESCAPE_FEATURES, ESCAPE_OFFSET, OBSERVATION_SIZE, OBSERVATION_VERSION
 from .fair_trainer import json_file
 from .experiment import load
-from .match_evaluation import panel
+from .match_evaluation import duration_panel
 from .policies import digest, lightweight, snapshot
 from .runner_env import evaluation_seeds
 
@@ -43,7 +43,7 @@ def event_score(t, mirror, proxy):
     return -(
         duration_error
         + early_gifts
-        + abs(mirror["timeout_rate"] - t.target_timeout_rate)
+        + abs(mirror["no_capture_rate"] - t.target_timeout_rate)
         + abs(mirror["slot_capture_rates"][0] - mirror["slot_capture_rates"][1])
     )
 
@@ -55,11 +55,11 @@ def evaluate_pairs(exp, runners, ghosts, output):
     pairs = []
     for runner in runners:
         for ghost in ghosts:
-            mirror = panel(
-                exp.config, [runner, runner], ghost, seeds, device=exp.training.device
+            mirror = duration_panel(
+                exp, [runner, runner], ghost, seeds, device=exp.training.device
             )
-            proxy = panel(
-                exp.config,
+            proxy = duration_panel(
+                exp,
                 [runner, "scripted"],
                 ghost,
                 seeds,
@@ -87,6 +87,7 @@ def evaluate_pairs(exp, runners, ghosts, output):
     runner = next(r for r in runners if r["identity"] == selected["runner"])
     ghost = next(g for g in ghosts if g["identity"] == selected["ghost"])
     checks = {
+        "stationary_vs_ghost": (["stay"], ghost),
         "random_vs_scripted": (["random"], "scripted"),
         "scripted_vs_ghost": (["scripted"], ghost),
         "runner_vs_scripted": ([runner], "scripted"),
@@ -99,7 +100,7 @@ def evaluate_pairs(exp, runners, ghosts, output):
         candidates={p["identity"]: p["source"] for p in [*runners, *ghosts]},
         selected={k: selected[k] for k in ("runner", "ghost", "score")},
         baselines={
-            k: panel(exp.config, rs, g, seeds, device=exp.training.device)
+            k: duration_panel(exp, rs, g, seeds, device=exp.training.device)
             for k, (rs, g) in checks.items()
         },
     )
@@ -118,15 +119,19 @@ def verify_files(root):
         or manifest["actions"] != ["MOVE_UP", "STAY", "MOVE_DOWN"]
     ):
         raise ValueError("Invalid release schema or role metadata.")
-    config = load(root / "config.json").resolved()
+    config = json.loads(json.dumps(load(root / "config.json").resolved()))
     if manifest["environment"] != {
-        k: config[k] for k in ("environment", "physics", "world", "rewards")
+        k: config[k] for k in ("environment", "physics", "world", "rewards", "escape", "effects")
     }:
         raise ValueError("Release environment metadata mismatch.")
     for role, item in manifest["policies"].items():
         path = root / f"{role}.pt"
         if sha256(path) != item["sha256"]:
             raise ValueError(f"Release {role} file hash mismatch.")
+        raw = torch.load(path, map_location="cpu", weights_only=True)
+        if (raw.get("observation_version") != OBSERVATION_VERSION or raw.get("observation_size") != OBSERVATION_SIZE
+                or any(k in raw for k in ("replay", "optimizer", "target"))):
+            raise ValueError(f"Release {role} must contain native v5 inference weights.")
         data = snapshot(path, role)
         if (
             data["identity"] != item["identity"]
@@ -228,7 +233,7 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
             assessment_seed, exp.training.evaluation_episodes, "test"
         )
         held = {
-            k: panel(exp.config, rs, op, seeds)
+            k: duration_panel(exp, rs, op, seeds)
             for k, rs, op in (
                 ("mirror", [r, r], g),
                 ("scripted_competitor", [r, "scripted"], g),
@@ -247,14 +252,17 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
             if all(p[k] == validation["selected"][k] for k in ("runner", "ghost"))
         )
         manifest = dict(
-            format_version=1,
+            format_version=2,
             observation_version=OBSERVATION_VERSION,
             observation_size=OBSERVATION_SIZE,
+            observation_extension=dict(offset=ESCAPE_OFFSET, features=list(ESCAPE_FEATURES)),
+            supported_durations=list(exp.config.game.available_durations),
+            evaluation_durations=list(exp.training.durations) if exp.training.sample_durations else [exp.config.game.match_duration_seconds],
             actions=["MOVE_UP", "STAY", "MOVE_DOWN"],
             policies=policies,
             environment={
                 k: exp.resolved()[k]
-                for k in ("environment", "physics", "world", "rewards")
+                for k in ("environment", "physics", "world", "rewards", "escape", "effects")
             },
             config_sha256=sha256(root / "config.json"),
             validation=selected,
@@ -269,6 +277,7 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
                 outcomes=outcomes,
             ),
             limitations=[
+                "Migration preserves previous decisions. Bounded verification does not establish learned escape skill.",
                 "Human difficulty and physical input/display latency require manual playtesting.",
                 "Budget progression does not certify mastery. Large physics edits change the policy distribution.",
             ],
@@ -292,12 +301,17 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
             for path in sorted(Path("src").rglob("*.py")):
                 archive.write(path, path.as_posix())
             archive.write("configs/club-fair.toml")
+            for asset in sorted(Path("assets").rglob("*")):
+                if asset.is_file() and asset.name != ".gitkeep":
+                    archive.write(asset)
             archive.writestr(
                 "requirements-play.txt", "numpy==2.2.6\npygame==2.6.1\ntorch==2.8.0\n"
             )
             archive.writestr(
                 "PLAY.txt",
                 "Python 3.12. Install requirements-play.txt, then run python -m src.main --play.\n"
+                "Choose difficulty with Left/Right, mode with Up/Down and duration with Tab.\n"
+                "Survive until unlock, then enter the green gate. Steer vertically while waiting.\n"
                 "Press Enter to start. Arrows/W/S move, P pauses, R restarts, Esc ends the match.\n",
             )
         root.rename(dest)

@@ -45,7 +45,7 @@ def test_model_shape(batch):
     shape = (OBSERVATION_SIZE,) if batch is None else (batch, OBSERVATION_SIZE)
     expected = (3,) if batch is None else (batch, 3)
     assert model(torch.zeros(shape)).shape == expected
-    assert sum(p.numel() for p in model.parameters()) == 28675
+    assert sum(p.numel() for p in model.parameters()) == 30083
 
 
 def test_model_invalid_shape():

@@ -152,6 +152,8 @@ def runner_terminal_reward(
 ) -> float:
     """Calculate the runner's terminal objective reward."""
 
+    if state.get_runner(runner_id).escaped:
+        return config.rewards.runner_escape_reward
     result = state.result
 
     if result is None:
@@ -165,6 +167,8 @@ def runner_terminal_reward(
     if outcome is RunnerOutcome.DRAW:
         return config.rewards.runner_draw_reward
 
+    if result.reason is TerminationReason.ESCAPE_EXPIRED:
+        return config.rewards.runner_escape_failure_penalty
     if outcome is RunnerOutcome.LOSS:
         return config.rewards.runner_capture_penalty
 
@@ -190,6 +194,9 @@ def ghost_terminal_reward(
         # Award a capture reward once, even if both
         # runners were captured simultaneously.
         return config.rewards.ghost_capture_reward
+
+    if state.result.reason in (TerminationReason.ESCAPED, TerminationReason.ESCAPE_EXPIRED):
+        return config.rewards.ghost_escape_failure_penalty
 
     if state.result.reason is TerminationReason.TIMEOUT:
         return config.rewards.ghost_timeout_penalty
@@ -280,10 +287,22 @@ def calculate_reward_breakdowns(
     for runner in previous.active_runners:
         entity_id = runner.entity_id
 
+        personal_fraction = decision_fraction
+        finished = current.get_runner(entity_id)
+        if finished.escaped:
+            personal_fraction = (finished.escaped_at - previous.tick) / config.game.ticks_per_decision
+        progress = 0.0
+        if previous.door and config.rewards.exit_progress_weight:
+            # Difference of a bounded potential. Horizontal progress is monotone.
+            def potential(x):
+                dx = max(0.0, previous.door.x - x)
+                return 1 / (1 + dx / config.world.generation_lookahead)
+            progress = config.rewards.exit_progress_weight * (
+                potential(current.get_runner(entity_id).x) - potential(runner.x))
         breakdowns[entity_id] = RewardBreakdown(
             time=(
                 config.rewards.runner_survival_reward
-                * decision_fraction
+                * personal_fraction
             ),
 
             apples=(
@@ -296,7 +315,7 @@ def calculate_reward_breakdowns(
                 * config.rewards.runner_obstacle_penalty
             ),
 
-            distance=runner_distance_reward(
+            distance=progress + runner_distance_reward(
                 previous,
                 current,
                 entity_id,

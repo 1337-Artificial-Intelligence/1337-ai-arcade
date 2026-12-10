@@ -26,6 +26,7 @@ from .entities import (
 )
 
 from .obstacle_generator import WorldGenerator
+from .escape import ExitDoor, prepare_exit, unlock_window, gate_capture, entry_fraction, position_at, wall_time
 
 from .physics import (
     PursuitPlan,
@@ -78,6 +79,8 @@ class StepEvents:
     obstacle_collisions: tuple[ContactEvent, ...] = ()
     captures: tuple[ContactEvent, ...] = ()
 
+    escapes: tuple[ContactEvent, ...] = ()
+    gate_arrivals: tuple[ContactEvent, ...] = ()
     expired_modifiers: tuple[ModifierExpired, ...] = ()
     ghost_vx: float = 0.0
     overtakes: tuple[ContactEvent, ...] = ()
@@ -132,6 +135,9 @@ class EntityObservation:
 
     world_height: float
     remaining_seconds: float
+    door: ExitDoor | None = None
+    other_escaped: bool = False
+    terminal_instant: float | None = None
 
     @property
     def elapsed_seconds(self) -> float:
@@ -202,8 +208,8 @@ class GhostChaseEnvironment:
         state = self.get_state()
         if state is not self._planned_state:
             self._pursuit = (
-                plan_pursuit(state.ghost, state.runners, state.tick, self.config)
-                if state.ghost and any(r.alive for r in state.runners) else None
+                plan_pursuit(state.ghost, state.active_runners if state.door else state.runners, state.tick, self.config, state.door)
+                if state.ghost and any(r.alive and not r.escaped for r in state.runners) else None
             )
             self._planned_state = state
         return self._pursuit
@@ -315,6 +321,7 @@ class GhostChaseEnvironment:
     def reset(
         self,
         seed: int | None = None,
+        *, gate_practice: bool = False,
     ) -> GameState:
         """
         Reset the environment and generate the initial world.
@@ -359,6 +366,30 @@ class GhostChaseEnvironment:
             result=None,
         )
 
+        if gate_practice:
+            if not self.config.escape.enabled:
+                raise ValueError("Gate practice requires escape mechanics.")
+            door = prepare_exit(self.config, self._state)
+            # A practice reset begins in the clear approach, under the ordinary
+            # movement, pursuit and entry rules. No live entity changes position.
+            practice = random.Random(f"gate/{world_seed}")
+            def start_runner(r):
+                x = door.x - practice.uniform(r.radius, self.config.escape.approach_length-r.radius)
+                y = practice.uniform(r.radius, self.config.world.height-r.radius)
+                return replace(r, position=Vector2(x, y))
+            runners = tuple(start_runner(r) for r in runners)
+            if ghost:
+                gap = self.config.game.initial_ghost_distance
+                ghost = replace(ghost, position=Vector2(max(ghost.radius,min(r.x for r in runners)-gap),
+                                                        practice.uniform(ghost.radius,self.config.world.height-ghost.radius)))
+            lead = min(self.config.escape.preview_seconds, self.config.escape.approach_length/runners[0].base_speed)
+            self._generator.finish()
+            self._state = replace(self._state, runners=runners, ghost=ghost, door=door,
+                                  tick=max(0,door.unlock_tick-self.config.game.seconds_to_ticks(lead)))
+        elif (self.config.escape.enabled and self.config.game.seconds_to_ticks(self.config.escape.preview_seconds)
+              >= self.config.game.match_duration_ticks):
+            self._state = replace(self._state, door=prepare_exit(self.config, self._state))
+            self._generator.finish()
         return self._state
 
     # ========================================================
@@ -438,7 +469,7 @@ class GhostChaseEnvironment:
         active: tuple[MovingEntity, ...] = tuple(
             runner
             for runner in runners
-            if runner.alive
+            if runner.alive and not runner.escaped
         )
 
         if ghost is not None:
@@ -953,9 +984,14 @@ class GhostChaseEnvironment:
         current_tick = previous_state.tick
         next_tick = current_tick + 1
 
-        previous_entities: tuple[MovingEntity, ...] = (
-            previous_state.runners
-        )
+        active = previous_state.active_runners if previous_state.door else previous_state.runners
+        previous_entities: tuple[MovingEntity, ...] = active
+        door = previous_state.door
+        if (door is None and self.config.escape.enabled and next_tick >=
+                self.config.game.match_duration_ticks - self.config.game.seconds_to_ticks(self.config.escape.preview_seconds)):
+            door = prepare_exit(self.config, previous_state)
+            self._generator.finish()
+
 
         if previous_state.ghost is not None:
             previous_entities = (
@@ -981,7 +1017,7 @@ class GhostChaseEnvironment:
 
         projected_runners = tuple(
             updated_entities[runner.entity_id]
-            for runner in previous_state.runners
+            for runner in active
         )
 
         projected_ghost = None
@@ -995,39 +1031,47 @@ class GhostChaseEnvironment:
         # 2. Ensure the projected movement region exists.
         # ----------------------------------------------------
 
-        obstacles, apples = self._extend_world(
-            previous_state.obstacles,
-            previous_state.apples,
-            tuple(updated_entities.values()),
-        )
+        escapes = {}
+        arrivals = []
+        if door is None:
+            obstacles, apples = self._extend_world(previous_state.obstacles, previous_state.apples,
+                                                  tuple(updated_entities.values()))
+            captures = self._find_captures(previous_state.ghost, projected_ghost, active, projected_runners)
+        else:
+            obstacles, apples = previous_state.obstacles, previous_state.apples
+            contacts = []
+            for old, new in zip(active, projected_runners, strict=True):
+                if old.x < door.x <= new.x:
+                    arrivals.append(ContactEvent(old.entity_id, "exit", wall_time(old, new, door.x)))
+                entry = entry_fraction(old, new, door, current_tick)
+                hit = (gate_capture(previous_state.ghost, projected_ghost, old, new, door)
+                       if projected_ghost else None)
+                # Capture wins a tie on the same runner. Independent, simultaneous
+                # entry by another runner remains a valid personal victory.
+                if hit is not None and (entry is None or hit <= entry + CONTACT_TIME_TOLERANCE):
+                    contacts.append(ContactEvent(projected_ghost.entity_id, old.entity_id, hit))
+                elif entry is not None:
+                    escapes[old.entity_id] = entry
+            first = min((c.fraction for c in contacts), default=1.0)
+            captures = tuple(sorted((c for c in contacts if c.fraction <= first + CONTACT_TIME_TOLERANCE),
+                                    key=lambda c: c.object_id))
+            escapes = {key: t for key, t in escapes.items() if t <= first + CONTACT_TIME_TOLERANCE}
 
-        # ----------------------------------------------------
-        # 3. Find the earliest capture.
-        # ----------------------------------------------------
-
-        captures = self._find_captures(
-            previous_state.ghost,
-            projected_ghost,
-            previous_state.runners,
-            projected_runners,
-        )
-
-        capture_fraction = (
-            captures[0].fraction
-            if captures
-            else None
-        )
+        capture_fraction = min((c.fraction for c in captures), default=None)
+        stop = capture_fraction
+        if escapes and len(escapes) == len(active):
+            stop = max(escapes.values())
 
         # ----------------------------------------------------
         # 4. Resolve contacts occurring before capture.
         # ----------------------------------------------------
 
         obstacle_events = self._resolve_obstacle_collisions(
-            previous_state.runners,
+            active,
             updated_entities,
             obstacles,
             next_tick,
-            capture_fraction,
+            stop,
         )
 
         apples, apple_events = self._resolve_apple_collection(
@@ -1035,7 +1079,7 @@ class GhostChaseEnvironment:
             updated_entities,
             apples,
             next_tick,
-            capture_fraction,
+            stop,
         )
 
         expired_modifiers = self._collect_expired_modifiers(
@@ -1048,22 +1092,18 @@ class GhostChaseEnvironment:
         # 5. Stop movement at the first capture position.
         # ----------------------------------------------------
 
-        if capture_fraction is not None:
-            for previous in previous_entities:
-                current = updated_entities[
-                    previous.entity_id
-                ]
-
-                position = interpolate_position(
-                    previous.position,
-                    current.position,
-                    capture_fraction,
-                )
-
-                updated_entities[previous.entity_id] = replace(
-                    current,
-                    position=position,
-                )
+        if door or stop is not None:
+            for old in previous_entities:
+                new = updated_entities[old.entity_id]
+                t = min(escapes.get(old.entity_id, 1.0), stop if stop is not None else 1.0)
+                wall = door.x + (door.width if isinstance(old, Ghost) else 0.0) if door else math.inf
+                if t < 1 or new.x >= wall or old.entity_id in escapes:
+                    position = position_at(old, new, wall, t)
+                    velocity = Vector2(0, new.velocity.y) if position.x >= wall else new.velocity
+                    if old.entity_id in escapes:
+                        new = replace(new, escaped_at=current_tick + t)
+                        velocity = Vector2()
+                    updated_entities[old.entity_id] = replace(new, position=position, velocity=velocity)
 
         captured_ids = frozenset(
             event.object_id
@@ -1084,7 +1124,7 @@ class GhostChaseEnvironment:
         # ----------------------------------------------------
 
         runners = tuple(
-            updated_entities[runner.entity_id] for runner in previous_state.runners
+            updated_entities.get(runner.entity_id, runner) for runner in previous_state.runners
         )
 
         ghost = None
@@ -1098,8 +1138,13 @@ class GhostChaseEnvironment:
 
         result: GameResult | None = None
 
+        escaped_ids = tuple(r.entity_id for r in runners if r.escaped) if door else ()
+        if door and next_tick == door.unlock_tick and (stop is None or stop >= 1.0):
+            door = unlock_window(door, runners, self.config)
         if captures:
             result = GameResult(
+                escaped_runner_ids=escaped_ids,
+                contact_fraction=capture_fraction,
                 reason=TerminationReason.CAPTURE,
                 tick=next_tick,
                 simulation_hz=previous_state.simulation_hz,
@@ -1109,7 +1154,13 @@ class GhostChaseEnvironment:
                 ),
             )
 
-        elif next_tick >= self.config.game.match_duration_ticks:
+        elif door and (len(escaped_ids) == len(runners) or next_tick >= door.deadline_tick):
+            result = GameResult(
+                reason=TerminationReason.ESCAPED if len(escaped_ids) == len(runners) else TerminationReason.ESCAPE_EXPIRED,
+                tick=next_tick, simulation_hz=previous_state.simulation_hz,
+                runner_ids=previous_state.runner_ids, escaped_runner_ids=escaped_ids,
+                contact_fraction=stop if stop is not None else 1.0)
+        elif door is None and next_tick >= self.config.game.match_duration_ticks:
             result = GameResult(
                 reason=TerminationReason.TIMEOUT,
                 tick=next_tick,
@@ -1139,12 +1190,14 @@ class GhostChaseEnvironment:
             apples=apples,
             simulation_hz=previous_state.simulation_hz,
             tick=next_tick,
-            result=result,
+            result=result, door=door,
         )
 
         overtakes, passes = [], []
         if ghost:
             for old, new in zip(previous_state.runners, runners, strict=True):
+                if old.escaped:
+                    continue
                 before = old.x - previous_state.ghost.x
                 after = new.x - ghost.x
                 if (before >= 0 > after) or (before < 0 <= after):
@@ -1159,6 +1212,8 @@ class GhostChaseEnvironment:
             collected_apples=apple_events,
             obstacle_collisions=obstacle_events,
             captures=captures,
+            gate_arrivals=tuple(e for e in arrivals if stop is None or e.fraction <= stop),
+            escapes=tuple(ContactEvent(k, "exit", t) for k, t in sorted(escapes.items(), key=lambda item: (item[1], item[0]))),
             expired_modifiers=expired_modifiers,
             ghost_vx=ghost.velocity.x if ghost else 0.0,
             overtakes=tuple(overtakes),
@@ -1208,7 +1263,9 @@ class GhostChaseEnvironment:
             ghost = state.ghost
 
         return EntityObservation(
-            entity=entity,
+            entity=entity, door=state.door,
+            terminal_instant=state.instant_tick if state.is_finished else None,
+            other_escaped=bool(state.door and any(r.escaped and r.entity_id != entity_id for r in state.runners)),
             other_runners=other_runners,
             ghost=ghost,
             obstacles=state.obstacles,
@@ -1238,6 +1295,7 @@ class GhostChaseEnvironment:
             tick=state.tick,
             simulation_hz=state.simulation_hz,
             runner_ids=state.runner_ids,
+            escaped_runner_ids=tuple(r.entity_id for r in state.runners if r.escaped),
         )
 
         self._state = replace(

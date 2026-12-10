@@ -17,7 +17,7 @@ from src.environment import (
 
 from src.environment.observations import (
     APPLE_FEATURES,
-    APPLE_OFFSET,
+    APPLE_OFFSET, ESCAPE_OFFSET,
     MAX_APPLES,
     MAX_OBSTACLES,
     OBSERVATION_SHAPE,
@@ -66,8 +66,8 @@ def opponent_slot(
 class TestObservationFormat:
 
     def test_observation_size(self):
-        assert OBSERVATION_SIZE == 91
-        assert OBSERVATION_SHAPE == (91,)
+        assert OBSERVATION_SIZE == 102
+        assert OBSERVATION_SHAPE == (102,)
 
     @pytest.mark.parametrize(
         ("runner_count", "include_ghost"),
@@ -95,7 +95,7 @@ class TestObservationFormat:
                 env.get_observation(agent_id)
             )
 
-            assert observation.shape == (91,)
+            assert observation.shape == (102,)
             assert observation.dtype == np.float32
 
             assert np.isfinite(observation).all()
@@ -376,7 +376,7 @@ class TestWorldFeatures:
 
         encoded = encode(observation)
 
-        assert not encoded[APPLE_OFFSET:].any()
+        assert not encoded[APPLE_OFFSET:ESCAPE_OFFSET].any()
 
     def test_obstacle_feature_limit(self, env):
         observation = env.get_observation("runner_0")
@@ -402,7 +402,7 @@ class TestWorldFeatures:
 
         encoded = encode(observation)
 
-        assert encoded.shape == (91,)
+        assert encoded.shape == (102,)
 
         slots = encoded[
             OBSTACLE_OFFSET:APPLE_OFFSET
@@ -467,7 +467,7 @@ class TestWorldFeatures:
 
         assert not encode(
             observation
-        )[APPLE_OFFSET:].any()
+        )[APPLE_OFFSET:ESCAPE_OFFSET].any()
 
     def test_apple_feature_limit(self, env):
         observation = env.get_observation("runner_0")
@@ -491,7 +491,7 @@ class TestWorldFeatures:
         )
 
         slots = encode(observation)[
-            APPLE_OFFSET:
+            APPLE_OFFSET:ESCAPE_OFFSET
         ].reshape(
             MAX_APPLES,
             APPLE_FEATURES,
