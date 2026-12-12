@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON CLASH — Official Club Edition | AI Rock Paper Scissors</title>
+  <link rel="icon" href="assets/logo.png" />
+  <meta name="theme-color" content="#1c0329" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* ===== OFFICIAL CLUB IDENTITY — taken from the original logo =====
+         Club Pink (magenta from the crest) / Club Black / Club White */
+      --club-pink: #e800ea;
+      --club-pink-light: #f385f4;
+      --club-pink-dark: #b000b3;
+      --club-black: #1c0329;
+      --club-coal: #1c0329;
+      --club-white: #ffffff;
+
+      --bg-void: #1c0329;
+      --bg-panel: rgba(28, 3, 41, 0.88);
+      --bg-panel-solid: #1c0329;
+      --bg-elevated: rgba(46, 12, 62, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.28);
+
+      /* Player 1 = Club Pink, Player 2 = Club White (both on Club Black) */
+      --p1: #e800ea;
+      --p1-soft: rgba(232, 0, 234, 0.14);
+      --p1-glow: rgba(232, 0, 234, 0.45);
+      --p2: #ffffff;
+      --p2-soft: rgba(248, 250, 252, 0.14);
+      --p2-glow: rgba(248, 250, 252, 0.38);
+
+      --emerald: #e800ea;
+      --emerald-soft: rgba(232, 0, 234, 0.16);
+      --amber: #ffffff;
+      --amber-soft: rgba(255, 255, 255, 0.16);
+      --rose: #ffffff;
+      --rose-soft: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255,255,255,0.72);
+      --text-muted: rgba(255,255,255,0.55);
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-display: 'Orbitron', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 60% 45% at 15% 15%, rgba(232, 0, 234, 0.13), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(255, 255, 255, 0.07), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 50% 95%, rgba(232, 0, 234, 0.07), transparent 70%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+    }
+
+    /* ===== Club identity helpers ===== */
+    .club-stripe {
+      height: 7px; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--club-pink) 0 38%, #ffffff 38% 60%, #4b3755 60% 100%);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 0 18px rgba(232,0,234,0.35);
+    }
+    .club-logo-tile {
+      background: #ffffff; border-radius: 16px; padding: 10px 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 2px solid var(--club-pink);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.55), 0 0 22px rgba(232,0,234,0.28);
+      flex-shrink: 0;
+    }
+    .club-logo-tile img { display: block; object-fit: contain; }
+    .club-logo-tile--small { padding: 6px 10px; border-radius: 12px; border-width: 1.5px; }
+    .club-logo-tile--small img { height: 36px; width: auto; max-width: 130px; }
+
+    .welcome-club-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .welcome-club-head .club-logo-tile img { height: 64px; width: auto; max-width: 200px; }
+    .club-kicker { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.22em; color: var(--club-pink); text-transform: uppercase; }
+    .club-head-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.08em; color: #ffffff; margin-top: 4px; }
+    .club-head-title span { color: var(--text-secondary); font-size: 0.68rem; letter-spacing: 0.14em; font-weight: 700; }
+    .club-swatches { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .swatch-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); }
+    .swatch-dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+    .swatch-dot.pink { background: var(--club-pink); }
+    .swatch-dot.black { background: #1c0329; }
+    .swatch-dot.white { background: #ffffff; }
+
+    .club-footer-strip { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 2px 10px 2px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--text-muted); text-align: center; }
+    .club-footer-logo { background: #ffffff; border-radius: 8px; padding: 3px 7px; display: inline-flex; border: 1px solid rgba(232,0,234,0.55); line-height: 0; }
+    .club-footer-logo img { height: 22px; width: auto; max-width: 90px; object-fit: contain; display: block; }
+    .club-footer-strip .cf-pink { color: var(--club-pink); }
+    .club-footer-strip .cf-white { color: #ffffff; }
+
+    /* App Shell */
+    .app-shell { max-width: 1480px; margin: 0 auto; padding: 14px 18px 22px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Header */
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); backdrop-filter: blur(14px); flex-wrap: wrap; position: relative; overflow: hidden; }
+    .top-bar::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: linear-gradient(90deg, var(--club-pink) 0 38%, #ffffff 38% 60%, #4b3755 60% 100%); }
+    .brand { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+    .brand-mark { width: 50px; height: 50px; border-radius: 13px; background: #ffffff; display: grid; place-items: center; border: 2px solid var(--club-pink); box-shadow: 0 0 20px rgba(232,0,234,0.35); flex-shrink: 0; padding: 4px; overflow: hidden; }
+    .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .brand-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 800; letter-spacing: 0.08em; background: linear-gradient(90deg, #ffffff 10%, var(--club-pink) 55%, #ffffff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; color: var(--text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .status-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; background: rgba(10,10,12,0.85); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap; }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+    .pill.live { color: #f385f4; border-color: rgba(232,0,234,0.35); background: rgba(232,0,234,0.1); }
+    .pill.live .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: pulse-dot 1.8s infinite; }
+    .pill.warn { color: #ffffff; border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); }
+    .pill.warn .dot { background: var(--amber); }
+    .pill.err { color: #ffffff; border-style: dashed; border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.12); }
+    .pill.err .dot { background: var(--rose); }
+    .pill.accent { color: #fce5fc; border-color: rgba(232,0,234,0.38); background: rgba(232,0,234,0.1); }
+
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(10,10,12,0.8); color: var(--text-secondary); cursor: pointer; font-size: 0.76rem; font-weight: 600; font-family: var(--font-sans); transition: all 0.18s ease; }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); background: rgba(46,12,62,0.9); }
+    .icon-btn.active { color: var(--p1); border-color: rgba(232,0,234,0.42); background: rgba(232,0,234,0.1); }
+
+    /* Main Arena Grid */
+    .arena-grid { display: grid; grid-template-columns: 280px minmax(0,1fr) 280px; gap: 14px; flex: 1; align-items: stretch; }
+
+    /* Player Cards */
+    .player-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; position: relative; overflow: hidden; backdrop-filter: blur(14px); transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
+    .player-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; opacity: 0.95; }
+    .player-card.p1::before { background: linear-gradient(90deg, var(--club-pink), transparent); }
+    .player-card.p2::before { background: linear-gradient(270deg, #ffffff, transparent); }
+    .player-card.p1.detected { border-color: rgba(232,0,234,0.5); box-shadow: 0 0 28px rgba(232,0,234,0.12); }
+    .player-card.p2.detected { border-color: rgba(255,255,255,0.45); box-shadow: 0 0 28px rgba(255,255,255,0.08); }
+    .player-card.winner-glow.p1 { border-color: var(--club-pink); box-shadow: 0 0 36px rgba(232,0,234,0.32), inset 0 0 24px rgba(232,0,234,0.1); }
+    .player-card.winner-glow.p2 { border-color: #ffffff; box-shadow: 0 0 36px rgba(255,255,255,0.28), inset 0 0 24px rgba(255,255,255,0.08); }
+
+    .player-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .player-name { font-family: var(--font-display); font-size: 1rem; font-weight: 800; letter-spacing: 0.06em; }
+    .p1 .player-name { color: var(--club-pink); }
+    .p2 .player-name { color: #ffffff; }
+    .zone-label { font-size: 0.68rem; font-family: var(--font-mono); color: var(--text-muted); letter-spacing: 0.08em; margin-top: 2px; }
+    .ready-badge { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; letter-spacing: 0.06em; background: rgba(113,113,122,0.16); color: var(--text-muted); border: 1px solid rgba(113,113,122,0.28); transition: all 0.2s ease; }
+    .ready-badge.is-ready { background: var(--emerald-soft); color: #f385f4; border-color: rgba(232,0,234,0.45); box-shadow: 0 0 12px rgba(232,0,234,0.2); }
+
+    .score-block { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-md); background: rgba(28,3,41,0.78); border: 1px solid var(--border-subtle); }
+    .score-label { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
+    .score-pips { display: flex; gap: 5px; margin-top: 6px; }
+    .score-pip { width: 18px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.16); transition: all 0.25s ease; }
+    .p1 .score-pip.filled { background: var(--club-pink); box-shadow: 0 0 10px var(--p1-glow); }
+    .p2 .score-pip.filled { background: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    .score-value { font-family: var(--font-display); font-size: 2.35rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+    .gesture-stage { flex: 1; min-height: 180px; border-radius: var(--radius-md); background: radial-gradient(circle at 50% 42%, rgba(39,39,42,0.55), rgba(28,3,41,0.9)); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; position: relative; transition: border-color 0.2s ease; }
+    .gesture-stage.locked { border-color: rgba(255,255,255,0.5); background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.12), rgba(28,3,41,0.92)); }
+    .gesture-icon-wrap { width: 82px; height: 82px; border-radius: 20px; display: grid; place-items: center; background: rgba(15,15,17,0.75); border: 1px solid var(--border-subtle); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .p1 .gesture-icon-wrap.active { border-color: rgba(232,0,234,0.55); box-shadow: 0 0 22px rgba(232,0,234,0.22); color: var(--club-pink); }
+    .p2 .gesture-icon-wrap.active { border-color: rgba(255,255,255,0.55); box-shadow: 0 0 22px rgba(255,255,255,0.18); color: #ffffff; }
+    .gesture-icon-wrap.unknown { color: var(--text-muted); }
+    .gesture-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.1em; color: var(--text-primary); }
+    .gesture-sub { font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-secondary); }
+
+    .telemetry-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(28,3,41,0.7); border: 1px solid var(--border-subtle); }
+    .stability-row { display: flex; justify-content: space-between; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-secondary); }
+    .stability-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.13); overflow: hidden; }
+    .stability-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.1s linear; }
+    .p1 .stability-fill { background: linear-gradient(90deg, var(--club-pink-light), var(--club-pink)); }
+    .p2 .stability-fill { background: linear-gradient(90deg, rgba(255,255,255,0.55), #ffffff); }
+    .finger-dots { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; }
+    .finger-chip { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 0.62rem; padding: 3px 0; border-radius: 5px; background: rgba(18,18,20,0.88); border: 1px solid rgba(255,255,255,0.13); color: var(--text-muted); transition: all 0.12s ease; }
+    .p1 .finger-chip.up { background: rgba(232,0,234,0.18); border-color: rgba(232,0,234,0.5); color: var(--club-pink); }
+    .p2 .finger-chip.up { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.5); color: #ffffff; }
+
+    /* Center Camera & Stage */
+    .center-stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .camera-frame { position: relative; width: 100%; aspect-ratio: 16/10; min-height: 360px; background: #1c0329; border-radius: var(--radius-lg); border: 1px solid var(--border-strong); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(232,0,234,0.08); }
+    #webcam-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    #arena-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .zone-overlay { position: absolute; inset: 0; pointer-events: none; display: grid; grid-template-columns: 1fr 1fr; }
+    .zone-half { position: relative; padding: 12px 14px; }
+    .zone-half.left { border-right: 1px dashed rgba(255,255,255,0.25); background: linear-gradient(90deg, rgba(232,0,234,0.09), transparent 35%); }
+    .zone-half.right { background: linear-gradient(270deg, rgba(255,255,255,0.08), transparent 35%); display: flex; justify-content: flex-end; align-items: flex-start; }
+    .zone-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; backdrop-filter: blur(8px); }
+    .zone-tag.p1 { background: rgba(28,3,41,0.78); border: 1px solid rgba(232,0,234,0.55); color: var(--club-pink); }
+    .zone-tag.p2 { background: rgba(28,3,41,0.78); border: 1px solid rgba(255,255,255,0.55); color: #ffffff; }
+
+    .vs-emblem { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 52px; height: 52px; border-radius: 50%; background: rgba(28,3,41,0.9); border: 1px solid rgba(232,0,234,0.6); display: grid; place-items: center; font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.08em; color: #ffffff; box-shadow: 0 0 24px rgba(232,0,234,0.35); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .vs-emblem.hidden { opacity: 0; transform: translate(-50%,-50%) scale(0.7); }
+
+    .countdown-layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(28,3,41,0.55), rgba(28,3,41,0.15)); opacity: 0; transition: opacity 0.15s ease; }
+    .countdown-layer.visible { opacity: 1; }
+    .countdown-number { font-family: var(--font-display); font-size: clamp(4.2rem,9vw,6.8rem); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 0 35px rgba(232,0,234,0.85), 0 0 70px rgba(255,255,255,0.35); }
+    .countdown-number.go { color: #f385f4; text-shadow: 0 0 36px rgba(232,0,234,0.9), 0 0 80px rgba(232,0,234,0.45); }
+    .countdown-number.pop { animation: count-pop 0.52s cubic-bezier(0.16,1,0.3,1); }
+    .countdown-hint { margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: rgba(28,3,41,0.88); border: 1px solid rgba(255,255,255,0.2); font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--text-primary); }
+
+    .result-banner { position: absolute; inset: auto 16px 16px 16px; padding: 16px 20px; border-radius: var(--radius-md); background: rgba(8,8,10,0.94); border: 1px solid var(--border-strong); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: space-between; gap: 14px; transform: translateY(14px); opacity: 0; pointer-events: none; transition: all 0.28s cubic-bezier(0.16,1,0.3,1); }
+    .result-banner.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .result-banner.p1-win { border-color: var(--club-pink); box-shadow: 0 10px 35px rgba(232,0,234,0.28); }
+    .result-banner.p2-win { border-color: #ffffff; box-shadow: 0 10px 35px rgba(255,255,255,0.22); }
+    .result-banner.draw { border-color: var(--amber); box-shadow: 0 10px 35px rgba(255,255,255,0.2); }
+    .result-banner.invalid { border-color: var(--rose); box-shadow: 0 10px 35px rgba(255,255,255,0.2); }
+    .result-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: 0.06em; }
+    .result-banner.p1-win .result-title { color: var(--club-pink); }
+    .result-banner.p2-win .result-title { color: #ffffff; }
+    .result-banner.draw .result-title { color: #ffffff; }
+    .result-banner.invalid .result-title { color: #ffffff; }
+    .result-detail { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
+
+    .camera-state-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 12px; background: radial-gradient(circle at 50% 40%, rgba(46,12,62,0.95), rgba(3,3,4,0.98)); z-index: 6; transition: opacity 0.25s ease; }
+    .camera-state-overlay.hidden { opacity: 0; pointer-events: none; }
+    .state-icon-circle { width: 64px; height: 64px; border-radius: 50%; background: rgba(46,12,62,0.9); border: 1px solid var(--border-strong); display: grid; place-items: center; color: var(--club-pink); }
+    .state-icon-circle.error { color: var(--rose); border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.12); }
+    .camera-state-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.05em; }
+    .camera-state-desc { max-width: 440px; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; }
+
+    .history-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow-x: auto; min-height: 46px; }
+    .history-label { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; flex-shrink: 0; }
+    .history-list { display: flex; align-items: center; gap: 6px; flex: 1; }
+    .history-chip { font-family: var(--font-mono); font-size: 0.7rem; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border-subtle); background: rgba(18,18,20,0.88); color: var(--text-secondary); white-space: nowrap; }
+    .history-chip.p1 { border-color: rgba(232,0,234,0.45); color: #f385f4; }
+    .history-chip.p2 { border-color: rgba(255,255,255,0.45); color: #ffffff; }
+    .history-chip.draw { border-color: rgba(255,255,255,0.35); color: #ffffff; }
+
+    .controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); backdrop-filter: blur(14px); flex-wrap: wrap; }
+    .control-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 12px; border: 1px solid transparent; font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: all 0.18s ease; text-transform: uppercase; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .btn-primary { background: linear-gradient(135deg, #e800ea, #b000b3 48%, #1c0329); color: #ffffff; border-color: rgba(255,255,255,0.18); box-shadow: 0 6px 24px rgba(232,0,234,0.35); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 32px rgba(232,0,234,0.5); }
+    .btn-primary.pulse-ready { animation: btn-pulse 2s infinite; }
+    .btn-secondary { background: rgba(46,12,62,0.9); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { background: rgba(39,39,42,0.95); border-color: rgba(255,255,255,0.4); }
+    .btn-danger { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.6); }
+
+    .mode-switch { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(28,3,41,0.9); border: 1px solid var(--border-subtle); gap: 4px; }
+    .mode-btn { padding: 7px 13px; border-radius: 9px; border: none; background: transparent; color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
+    .mode-btn.active { background: rgba(232,0,234,0.18); color: var(--club-pink); box-shadow: inset 0 0 0 1px rgba(232,0,234,0.45); }
+
+    .toggle-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer; user-select: none; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(28,3,41,0.65); }
+    .toggle-label input { accent-color: var(--club-pink); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Welcome Modal Overlay */
+    .welcome-screen { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: radial-gradient(circle at 50% 25%, rgba(232,0,234,0.16), rgba(4,4,5,0.97)); backdrop-filter: blur(18px); transition: opacity 0.3s ease, visibility 0.3s ease; }
+    .welcome-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .welcome-card { width: 100%; max-width: 760px; margin: auto; background: rgba(28,3,41,0.96); border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 28px 32px 32px; box-shadow: 0 30px 90px rgba(0,0,0,0.8), 0 0 60px rgba(232,0,234,0.12); display: flex; flex-direction: column; gap: 20px; }
+    .welcome-badge { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: var(--club-pink); background: rgba(232,0,234,0.12); border: 1px solid rgba(232,0,234,0.38); }
+    .welcome-title { font-family: var(--font-display); font-size: clamp(1.7rem,3.8vw,2.5rem); font-weight: 900; line-height: 1.12; letter-spacing: 0.04em; }
+    .welcome-title span { background: linear-gradient(90deg, var(--club-pink), var(--club-pink-light) 45%, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .welcome-lead { font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary); }
+    .welcome-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .guide-card { padding: 14px; border-radius: 14px; background: rgba(28,3,41,0.88); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+    .guide-card h3 { font-family: var(--font-display); font-size: 0.82rem; letter-spacing: 0.08em; color: var(--text-primary); }
+    .guide-card p { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; }
+    .setup-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(232,0,234,0.16), rgba(28,3,41,0.85) 50%, rgba(255,255,255,0.12)); border: 1px solid var(--border-subtle); font-size: 0.8rem; }
+    .setup-side strong { display: block; font-family: var(--font-display); font-size: 0.82rem; margin-bottom: 2px; }
+    .setup-side.left strong { color: var(--club-pink); }
+    .setup-side.right { text-align: right; }
+    .setup-side.right strong { color: #ffffff; }
+    .welcome-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
+    .privacy-note { font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* Match Champion Modal */
+    .champion-overlay { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(28,3,41,0.95), rgba(4,4,5,0.97)); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .champion-overlay.visible { opacity: 1; pointer-events: auto; }
+    .champion-title { font-family: var(--font-display); font-size: clamp(1.5rem,3.6vw,2.3rem); font-weight: 900; letter-spacing: 0.08em; }
+    .champion-overlay.p1 .champion-title { color: var(--club-pink); text-shadow: 0 0 30px var(--p1-glow); }
+    .champion-overlay.p2 .champion-title { color: #ffffff; text-shadow: 0 0 30px rgba(255,255,255,0.4); }
+
+    @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1);} 50% { opacity:0.45; transform:scale(0.8);} }
+    @keyframes count-pop { 0% { opacity:0.45; transform:scale(1.42);} 45% { opacity:1; transform:scale(0.96);} 100% { opacity:1; transform:scale(1);} }
+    @keyframes btn-pulse { 0%,100% { box-shadow:0 6px 24px rgba(232,0,234,0.35);} 50% { box-shadow:0 6px 34px rgba(232,0,234,0.65), 0 0 22px rgba(255,255,255,0.35);} }
+
+    @media (max-width: 1120px) {
+      .arena-grid { grid-template-columns: 1fr 1fr; }
+      .center-stage { grid-column: 1 / -1; order: -1; }
+      .player-card { min-height: 290px; }
+    }
+    @media (max-width: 680px) {
+      .app-shell { padding: 10px 10px 18px; }
+      .arena-grid { grid-template-columns: 1fr; }
+      .camera-frame { min-height: 240px; aspect-ratio: 4/3; }
+      .welcome-card { padding: 20px; gap: 16px; }
+      .welcome-grid { grid-template-columns: 1fr; }
+      .setup-strip { grid-template-columns: 1fr; text-align: center; }
+      .setup-side.right { text-align: center; }
+      .result-banner { flex-direction: column; align-items: flex-start; }
+      .welcome-club-head { justify-content: center; text-align: center; }
+      .club-swatches { justify-content: center; }
+      .welcome-club-head .club-logo-tile img { height: 52px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Welcome Screen -->
+  <section id="welcome-screen" class="welcome-screen" aria-label="Welcome screen">
+    <div class="welcome-card">
+      <div class="club-stripe" aria-hidden="true"></div>
+
+      <!-- <div class="welcome-club-head">
+        <div class="club-logo-tile">
+          <img src="assets/logo.png" alt="Official club logo — original crest" />
+        </div>
+        <div>
+          <div class="club-kicker">Official Club Identity</div>
+          <div class="club-head-title">THE CLUB <span>• ORIGINAL LOGO PRESERVED</span></div>
+          <div class="club-swatches" aria-label="Club colours sampled from the logo">
+            <span class="swatch-chip"><span class="swatch-dot pink"></span>CLUB PINK #E800EA</span>
+            <span class="swatch-chip"><span class="swatch-dot black"></span>CLUB PURPLE #1C0329</span>
+            <span class="swatch-chip"><span class="swatch-dot white"></span>CLUB WHITE #FFFFFF</span>
+          </div>
+        </div>
+      </div> -->
+
+      <div class="welcome-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        OFFICIAL CLUB EDITION • ORIGINAL LOGO • 100% ON-DEVICE AI
+      </div>
+      <div>
+        <h1 class="welcome-title">NEON CLASH<br /><span>AI ROCK PAPER SCISSORS</span></h1>
+        <p class="welcome-lead" style="margin-top: 8px;">
+          Two players, one webcam, real-time 21-point hand tracking — now dressed in the club&rsquo;s own <strong style="color:#fff;">pink, black &amp; white</strong>, taken directly from the original crest above. Stand side-by-side, hold your gesture on <strong>GO!</strong>, and let local computer vision call the winner.
+        </p>
+      </div>
+
+      <div class="setup-strip">
+        <div class="setup-side left">
+          <strong>PLAYER 1 — LEFT HALF</strong>
+          <span>Stand on the left side of the camera</span>
+        </div>
+        <div style="font-family: var(--font-display); font-weight: 800; color: var(--text-muted); font-size: 0.85rem;">VS</div>
+        <div class="setup-side right">
+          <strong>PLAYER 2 — RIGHT HALF</strong>
+          <span>Stand on the right side of the camera</span>
+        </div>
+      </div>
+
+      <div class="welcome-grid">
+        <div class="guide-card">
+          <div style="color: var(--club-pink);">
+            <svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23v-5a3 3 0 0 1 6 0v4"/><path d="M20 22v-6a3 3 0 0 1 6 0v6"/><path d="M26 22v-5a3 3 0 0 1 6 0v5"/><path d="M32 23v-3a3 3 0 0 1 6 0v8c0 7-5 12-12 12h-3c-6 0-11-4-12-10l-1-6a3 3 0 0 1 5-2l2 2"/></svg>
+          </div>
+          <h3>ROCK</h3>
+          <p>Closed fist — all four fingers tightly curled. Beats Scissors.</p>
+        </div>
+        <div class="guide-card">
+          <div style="color: #ffffff;">
+            <svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 25V12a2.5 2.5 0 0 1 5 0v11"/><path d="M21 23V9a2.5 2.5 0 0 1 5 0v14"/><path d="M26 23V11a2.5 2.5 0 0 1 5 0v13"/><path d="M31 24V15a2.5 2.5 0 0 1 5 0v14c0 7-5 12-12 12h-2c-6 0-11-4-12-10l-2-8a2.5 2.5 0 0 1 4.6-1.8L16 25"/></svg>
+          </div>
+          <h3>PAPER</h3>
+          <p>Open palm — all five fingers extended clearly. Beats Rock.</p>
+        </div>
+        <div class="guide-card">
+          <div style="color: rgba(255,255,255,0.72);">
+            <svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 24L14 10a2.5 2.5 0 0 1 4.8-1.4L23 22"/><path d="M23 22l4.2-13.4A2.5 2.5 0 0 1 32 10l-4 14"/><path d="M28 24a2.8 2.8 0 0 1 5 1.5v3.5"/><path d="M33 27a2.8 2.8 0 0 1 4.5 2.2v2.8c0 6.5-5 11-11.5 11h-3c-5.5 0-10-3.8-11-9.2l-1-5.8a2.6 2.6 0 0 1 4.8-1.6L18 28"/></svg>
+          </div>
+          <h3>SCISSORS</h3>
+          <p>Index &amp; middle extended in a V, others folded. Beats Paper.</p>
+        </div>
+      </div>
+
+      <div class="welcome-actions">
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div class="mode-switch" role="group" aria-label="Select initial game mode">
+            <button type="button" class="mode-btn active" data-welcome-mode="first3">First to 3</button>
+            <button type="button" class="mode-btn" data-welcome-mode="unlimited">Unlimited</button>
+          </div>
+          <span class="privacy-note">No backend • Video stays local • Club colours from the original crest</span>
+        </div>
+        <button id="welcome-start-btn" type="button" class="btn btn-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Enable Camera &amp; Play
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-label="Official club logo">
+          <img src="assets/logo.png" alt="Official club logo — original crest" />
+        </div>
+        <div>
+          <div class="brand-title">NEON CLASH</div>
+          <div class="brand-sub">Official Club Edition • AI Rock Paper Scissors</div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div id="game-status-pill" class="pill accent"><span class="dot"></span><span id="game-status-text">WAITING FOR CAMERA</span></div>
+        <div id="camera-status-pill" class="pill"><span class="dot"></span><span id="camera-status-text">CAMERA OFF</span></div>
+        <div id="ai-status-pill" class="pill"><span class="dot"></span><span id="ai-status-text">AI IDLE</span></div>
+        <button id="sound-toggle-btn" type="button" class="icon-btn active" title="Toggle sound effects" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> SFX ON</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Arena -->
+    <main class="arena-grid">
+      <!-- Player 1 Card -->
+      <aside id="p1-card" class="player-card p1" aria-label="Player 1 status">
+        <div class="player-head">
+          <div><div class="player-name">PLAYER 1</div><div class="zone-label">LEFT CAMERA ZONE</div></div>
+          <span id="p1-ready" class="ready-badge">NO HAND</span>
+        </div>
+        <div class="score-block">
+          <div><div class="score-label">Score</div><div id="p1-pips" class="score-pips"><span class="score-pip"></span><span class="score-pip"></span><span class="score-pip"></span></div></div>
+          <div id="p1-score" class="score-value">0</div>
+        </div>
+        <div id="p1-gesture-stage" class="gesture-stage">
+          <div id="p1-icon-wrap" class="gesture-icon-wrap unknown"></div>
+          <div id="p1-gesture-name" class="gesture-name">WAITING</div>
+          <div id="p1-gesture-sub" class="gesture-sub">Show hand in left zone</div>
+        </div>
+        <div class="telemetry-box">
+          <div class="stability-row"><span>STABILITY</span><span id="p1-stability-text">0%</span></div>
+          <div class="stability-track"><div id="p1-stability-fill" class="stability-fill"></div></div>
+          <div id="p1-fingers" class="finger-dots" aria-label="Player 1 finger extension states">
+            <span class="finger-chip" data-f="0">TH</span><span class="finger-chip" data-f="1">IN</span><span class="finger-chip" data-f="2">MI</span><span class="finger-chip" data-f="3">RI</span><span class="finger-chip" data-f="4">PI</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Camera & Battle Stage -->
+      <section class="center-stage" aria-label="Live camera and match arena">
+        <div class="camera-frame">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="arena-canvas"></canvas>
+
+          <div class="zone-overlay">
+            <div class="zone-half left"><span class="zone-tag p1">P1 • LEFT</span></div>
+            <div class="zone-half right"><span class="zone-tag p2">P2 • RIGHT</span></div>
+          </div>
+
+          <div id="vs-emblem" class="vs-emblem">VS</div>
+
+          <div id="countdown-layer" class="countdown-layer" aria-live="assertive">
+            <div id="countdown-number" class="countdown-number">3</div>
+            <div id="countdown-hint" class="countdown-hint">GET READY — DO NOT LOCK YET</div>
+          </div>
+
+          <div id="result-banner" class="result-banner" aria-live="polite">
+            <div><div id="result-title" class="result-title">PLAYER 1 WINS!</div><div id="result-detail" class="result-detail">ROCK crushes SCISSORS</div></div>
+            <button id="banner-next-btn" type="button" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.76rem;">Play Again</button>
+          </div>
+
+          <div id="champion-overlay" class="champion-overlay">
+            <div class="club-logo-tile club-logo-tile--small"><img src="assets/logo.png" alt="Official club logo" /></div>
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#e800ea" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <div id="champion-title" class="champion-title">PLAYER 1 CHAMPION!</div>
+            <div id="champion-sub" class="camera-state-desc">Final Score 3 – 1</div>
+            <button id="champion-rematch-btn" type="button" class="btn btn-primary" style="margin-top: 6px;">Start New Match</button>
+          </div>
+
+          <div id="camera-overlay" class="camera-state-overlay">
+            <div class="club-logo-tile club-logo-tile--small"><img src="assets/logo.png" alt="Official club logo" /></div>
+            <div id="camera-overlay-icon" class="state-icon-circle">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </div>
+            <div id="camera-overlay-title" class="camera-state-title">CAMERA NOT ACTIVE</div>
+            <p id="camera-overlay-desc" class="camera-state-desc">Enable your webcam to begin local two-player MediaPipe hand detection.</p>
+            <button id="camera-retry-btn" type="button" class="btn btn-primary">Enable Camera</button>
+          </div>
+        </div>
+
+        <div class="history-bar" aria-label="Round history">
+          <span class="history-label">ROUNDS</span>
+          <div id="history-list" class="history-list"><span class="history-chip">No rounds played yet — position both hands and press Start Round</span></div>
+        </div>
+      </section>
+
+      <!-- Player 2 Card -->
+      <aside id="p2-card" class="player-card p2" aria-label="Player 2 status">
+        <div class="player-head">
+          <div><div class="player-name">PLAYER 2</div><div class="zone-label">RIGHT CAMERA ZONE</div></div>
+          <span id="p2-ready" class="ready-badge">NO HAND</span>
+        </div>
+        <div class="score-block">
+          <div><div class="score-label">Score</div><div id="p2-pips" class="score-pips"><span class="score-pip"></span><span class="score-pip"></span><span class="score-pip"></span></div></div>
+          <div id="p2-score" class="score-value">0</div>
+        </div>
+        <div id="p2-gesture-stage" class="gesture-stage">
+          <div id="p2-icon-wrap" class="gesture-icon-wrap unknown"></div>
+          <div id="p2-gesture-name" class="gesture-name">WAITING</div>
+          <div id="p2-gesture-sub" class="gesture-sub">Show hand in right zone</div>
+        </div>
+        <div class="telemetry-box">
+          <div class="stability-row"><span>STABILITY</span><span id="p2-stability-text">0%</span></div>
+          <div class="stability-track"><div id="p2-stability-fill" class="stability-fill"></div></div>
+          <div id="p2-fingers" class="finger-dots" aria-label="Player 2 finger extension states">
+            <span class="finger-chip" data-f="0">TH</span><span class="finger-chip" data-f="1">IN</span><span class="finger-chip" data-f="2">MI</span><span class="finger-chip" data-f="3">RI</span><span class="finger-chip" data-f="4">PI</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-bar">
+      <div class="control-group">
+        <button id="start-round-btn" type="button" class="btn btn-primary" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg> Start Round</button>
+        <button id="play-again-btn" type="button" class="btn btn-secondary" style="display: none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Play Again</button>
+        <button id="reset-score-btn" type="button" class="btn btn-secondary">Reset Score</button>
+      </div>
+      <div class="control-group">
+        <label class="toggle-label" title="Automatically start countdown when both players show hands for 1.5 seconds"><input id="auto-start-toggle" type="checkbox" /> Auto-Start when Both Ready</label>
+        <div class="mode-switch" role="group" aria-label="Game mode">
+          <button id="mode-first3-btn" type="button" class="mode-btn active" data-mode="first3">First to 3</button>
+          <button id="mode-unlimited-btn" type="button" class="mode-btn" data-mode="unlimited">Unlimited</button>
+        </div>
+        <button id="stop-camera-btn" type="button" class="btn btn-danger" disabled>Stop Camera</button>
+      </div>
+    </footer>
+
+    <div class="club-footer-strip">
+      <span class="club-footer-logo"><img src="assets/logo.png" alt="Official club logo" /></span>
+      <!-- <span>OFFICIAL CLUB COLOURS — <strong class="cf-pink">PINK</strong> / <strong style="color:#ffffff;">BLACK</strong> / <strong class="cf-white">WHITE</strong> • ORIGINAL CREST PRESERVED • VIDEO STAYS LOCAL</span> -->
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const GESTURE_SVGS = {
+        ROCK: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 23v-5a3 3 0 0 1 6 0v4"/><path d="M20 22v-6a3 3 0 0 1 6 0v6"/><path d="M26 22v-5a3 3 0 0 1 6 0v5"/><path d="M32 23v-3a3 3 0 0 1 6 0v8c0 7-5 12-12 12h-3c-6 0-11-4-12-10l-1-6a3 3 0 0 1 5-2l2 2"/></svg>`,
+        PAPER: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 25V12a2.5 2.5 0 0 1 5 0v11"/><path d="M21 23V9a2.5 2.5 0 0 1 5 0v14"/><path d="M26 23V11a2.5 2.5 0 0 1 5 0v13"/><path d="M31 24V15a2.5 2.5 0 0 1 5 0v14c0 7-5 12-12 12h-2c-6 0-11-4-12-10l-2-8a2.5 2.5 0 0 1 4.6-1.8L16 25"/></svg>`,
+        SCISSORS: `<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 24L14 10a2.5 2.5 0 0 1 4.8-1.4L23 22"/><path d="M23 22l4.2-13.4A2.5 2.5 0 0 1 32 10l-4 14"/><path d="M28 24a2.8 2.8 0 0 1 5 1.5v3.5"/><path d="M33 27a2.8 2.8 0 0 1 4.5 2.2v2.8c0 6.5-5 11-11.5 11h-3c-5.5 0-10-3.8-11-9.2l-1-5.8a2.6 2.6 0 0 1 4.8-1.6L18 28"/></svg>`,
+        UNKNOWN: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+        NONE: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`
+      };
+
+      const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+
+      const SoundFX = (() => {
+        let ctx = null; let enabled = true;
+        function ensureCtx(){ if(!enabled) return null; const AudioCtx=window.AudioContext||window.webkitAudioContext; if(!AudioCtx) return null; if(!ctx) ctx=new AudioCtx(); if(ctx.state==='suspended') ctx.resume().catch(()=>{}); return ctx; }
+        function tone(freq,duration,type='sine',gainVal=0.09,delay=0){ const ac=ensureCtx(); if(!ac) return; const now=ac.currentTime+delay; const osc=ac.createOscillator(); const gain=ac.createGain(); osc.type=type; osc.frequency.setValueAtTime(freq,now); gain.gain.setValueAtTime(0.0001,now); gain.gain.exponentialRampToValueAtTime(gainVal,now+0.015); gain.gain.exponentialRampToValueAtTime(0.0001,now+duration); osc.connect(gain); gain.connect(ac.destination); osc.start(now); osc.stop(now+duration+0.02); }
+        return {
+          setEnabled(v){enabled=v;}, isEnabled(){return enabled;},
+          tick(){tone(520,0.12,'triangle',0.1);},
+          go(){tone(784,0.14,'sine',0.12,0); tone(1046.5,0.22,'triangle',0.12,0.07);},
+          win(){tone(523.25,0.12,'triangle',0.1,0); tone(659.25,0.12,'triangle',0.1,0.09); tone(783.99,0.22,'triangle',0.12,0.18);},
+          draw(){tone(440,0.14,'sine',0.08,0); tone(440,0.16,'sine',0.08,0.15);},
+          invalid(){tone(240,0.18,'sawtooth',0.06,0); tone(190,0.22,'sawtooth',0.06,0.12);},
+          champion(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,0.26,'triangle',0.12,i*0.1));}
+        };
+      })();
+
+      function dist2D(a,b){ const dx=a.x-b.x; const dy=a.y-b.y; return Math.hypot(dx,dy); }
+      function fingerCosAngle(mcp,pip,tip){ const v1x=pip.x-mcp.x,v1y=pip.y-mcp.y,v2x=tip.x-pip.x,v2y=tip.y-pip.y; const m1=Math.hypot(v1x,v1y),m2=Math.hypot(v2x,v2y); if(m1<1e-5||m2<1e-5) return 0; return (v1x*v2x+v1y*v2y)/(m1*m2); }
+
+      function classifyHandLandmarks(lm){
+        if(!lm||lm.length<21) return {gesture:'UNKNOWN',confidence:0,fingers:[false,false,false,false,false]};
+        const wrist=lm[0]; const palmSize=Math.max(dist2D(wrist,lm[9]),1e-4);
+        const specs=[{mcp:5,pip:6,tip:8},{mcp:9,pip:10,tip:12},{mcp:13,pip:14,tip:16},{mcp:17,pip:18,tip:20}];
+        const states=[],ratios=[];
+        for(const f of specs){
+          const dTip=dist2D(lm[f.tip],wrist),dPip=dist2D(lm[f.pip],wrist),dMcp=dist2D(lm[f.mcp],wrist);
+          const ratio=dTip/Math.max(dPip,1e-4); const cosA=fingerCosAngle(lm[f.mcp],lm[f.pip],lm[f.tip]); ratios.push(ratio);
+          if(ratio>1.12&&cosA>0.35&&dTip>dMcp*1.32) states.push('EXTENDED');
+          else if(ratio<1.04||(dTip<dMcp*1.24&&cosA<0.32)) states.push('FOLDED');
+          else states.push('MID');
+        }
+        const thumbSpread=dist2D(lm[4],lm[17])/palmSize;
+        const thumbToIndexMcp=dist2D(lm[4],lm[5])/palmSize;
+        const thumbCos=fingerCosAngle(lm[2],lm[3],lm[4]);
+        let thumbState='MID';
+        if(thumbSpread>1.02&&thumbToIndexMcp>0.52&&thumbCos>0.25) thumbState='EXTENDED';
+        else if(thumbSpread<0.95||thumbToIndexMcp<0.50) thumbState='FOLDED';
+        const fingersBool=[thumbState==='EXTENDED',states[0]==='EXTENDED',states[1]==='EXTENDED',states[2]==='EXTENDED',states[3]==='EXTENDED'];
+        const [idx,mid,rng,pnk]=states;
+        if(idx==='FOLDED'&&mid==='FOLDED'&&rng==='FOLDED'&&pnk==='FOLDED'&&thumbSpread<1.28){
+          const avg=(ratios[0]+ratios[1]+ratios[2]+ratios[3])/4; return {gesture:'ROCK',confidence:Math.min(1,Math.max(0.72,1.18-avg*0.28)),fingers:fingersBool};
+        }
+        if(idx==='EXTENDED'&&mid==='EXTENDED'&&rng==='EXTENDED'&&pnk==='EXTENDED'&&thumbState==='EXTENDED'){
+          const avg=(ratios[0]+ratios[1]+ratios[2]+ratios[3])/4; return {gesture:'PAPER',confidence:Math.min(1,Math.max(0.75,(avg-1.0)*1.4)),fingers:fingersBool};
+        }
+        if(idx==='EXTENDED'&&mid==='EXTENDED'&&rng==='FOLDED'&&pnk==='FOLDED'){
+          const vSpread=dist2D(lm[8],lm[12])/palmSize;
+          if(vSpread>=0.18) return {gesture:'SCISSORS',confidence:Math.min(1,Math.max(0.74,0.72+vSpread*0.55)),fingers:fingersBool};
+        }
+        return {gesture:'UNKNOWN',confidence:0,fingers:fingersBool};
+      }
+
+      class GestureStabilizer{
+        constructor(ws=7,rc=5){ this.windowSize=ws; this.requiredCount=rc; this.buffer=[]; this.lastSeenAt=0; this.missedFrames=0; this.stableGesture='UNKNOWN'; this.stability=0; this.fingers=[false,false,false,false,false]; this.detected=false; }
+        push(pred,now){ this.lastSeenAt=now; this.missedFrames=0; this.detected=true; this.fingers=pred.fingers; this.buffer.push(pred); if(this.buffer.length>this.windowSize) this.buffer.shift(); const c={ROCK:0,PAPER:0,SCISSORS:0,UNKNOWN:0}; for(const i of this.buffer)c[i.gesture]++; let best='UNKNOWN',bc=0; for(const g of ['ROCK','PAPER','SCISSORS']) if(c[g]>bc){best=g;bc=c[g];} this.stability=Math.min(100,Math.round((bc/this.requiredCount)*100)); this.stableGesture=bc>=this.requiredCount?best:'UNKNOWN'; }
+        markMissing(now){ this.missedFrames+=1; if(this.missedFrames>=4&&now-this.lastSeenAt>420) this.reset(); }
+        reset(){ this.buffer=[]; this.missedFrames=0; this.stableGesture='UNKNOWN'; this.stability=0; this.fingers=[false,false,false,false,false]; this.detected=false; }
+      }
+
+      function evaluateRound(p1,p2){
+        const valid=['ROCK','PAPER','SCISSORS'];
+        if(!valid.includes(p1)||!valid.includes(p2)) return {outcome:'INVALID',headline:'NO CONTEST',detail:!valid.includes(p1)&&!valid.includes(p2)?'Neither player held a clear gesture on GO!':!valid.includes(p1)?'Player 1 gesture was unclear — hold steady on GO!':'Player 2 gesture was unclear — hold steady on GO!'};
+        if(p1===p2) return {outcome:'DRAW',headline:'DRAW ROUND!',detail:`Both players threw ${p1}`};
+        const beats={ROCK:{target:'SCISSORS',verb:'crushes'},SCISSORS:{target:'PAPER',verb:'cuts'},PAPER:{target:'ROCK',verb:'covers'}};
+        if(beats[p1].target===p2) return {outcome:'P1',headline:'PLAYER 1 WINS!',detail:`${p1} ${beats[p1].verb} ${p2}`};
+        return {outcome:'P2',headline:'PLAYER 2 WINS!',detail:`${p2} ${beats[p2].verb} ${p1}`};
+      }
+
+      const appState={phase:'WELCOME',mode:'first3',scores:{p1:0,p2:0},roundNumber:0,history:[],lockedGestures:{p1:null,p2:null},autoStart:false,bothReadySince:0,cameraActive:false,modelReady:false,fps:0};
+      const stabilizers={p1:new GestureStabilizer(7,5),p2:new GestureStabilizer(7,5)};
+      let latestHands={p1:null,p2:null}; let timers=[]; let captureDeadline=0,captureStartAt=0;
+      function clearAllTimers(){timers.forEach(id=>clearTimeout(id)); timers=[];}
+
+      const dom={
+        welcomeScreen:document.getElementById('welcome-screen'), welcomeStartBtn:document.getElementById('welcome-start-btn'), welcomeModeBtns:document.querySelectorAll('[data-welcome-mode]'),
+        gameStatusPill:document.getElementById('game-status-pill'), gameStatusText:document.getElementById('game-status-text'),
+        cameraStatusPill:document.getElementById('camera-status-pill'), cameraStatusText:document.getElementById('camera-status-text'),
+        aiStatusPill:document.getElementById('ai-status-pill'), aiStatusText:document.getElementById('ai-status-text'),
+        soundToggleBtn:document.getElementById('sound-toggle-btn'),
+        video:document.getElementById('webcam-video'), canvas:document.getElementById('arena-canvas'), vsEmblem:document.getElementById('vs-emblem'),
+        countdownLayer:document.getElementById('countdown-layer'), countdownNumber:document.getElementById('countdown-number'), countdownHint:document.getElementById('countdown-hint'),
+        resultBanner:document.getElementById('result-banner'), resultTitle:document.getElementById('result-title'), resultDetail:document.getElementById('result-detail'), bannerNextBtn:document.getElementById('banner-next-btn'),
+        championOverlay:document.getElementById('champion-overlay'), championTitle:document.getElementById('champion-title'), championSub:document.getElementById('champion-sub'), championRematchBtn:document.getElementById('champion-rematch-btn'),
+        cameraOverlay:document.getElementById('camera-overlay'), cameraOverlayIcon:document.getElementById('camera-overlay-icon'), cameraOverlayTitle:document.getElementById('camera-overlay-title'), cameraOverlayDesc:document.getElementById('camera-overlay-desc'), cameraRetryBtn:document.getElementById('camera-retry-btn'),
+        historyList:document.getElementById('history-list'),
+        startRoundBtn:document.getElementById('start-round-btn'), playAgainBtn:document.getElementById('play-again-btn'), resetScoreBtn:document.getElementById('reset-score-btn'), stopCameraBtn:document.getElementById('stop-camera-btn'), autoStartToggle:document.getElementById('auto-start-toggle'), modeBtns:document.querySelectorAll('[data-mode]'),
+        players:{
+          p1:{card:document.getElementById('p1-card'),ready:document.getElementById('p1-ready'),score:document.getElementById('p1-score'),pips:document.getElementById('p1-pips'),stage:document.getElementById('p1-gesture-stage'),iconWrap:document.getElementById('p1-icon-wrap'),gestureName:document.getElementById('p1-gesture-name'),gestureSub:document.getElementById('p1-gesture-sub'),stabilityText:document.getElementById('p1-stability-text'),stabilityFill:document.getElementById('p1-stability-fill'),fingers:document.getElementById('p1-fingers').querySelectorAll('.finger-chip')},
+          p2:{card:document.getElementById('p2-card'),ready:document.getElementById('p2-ready'),score:document.getElementById('p2-score'),pips:document.getElementById('p2-pips'),stage:document.getElementById('p2-gesture-stage'),iconWrap:document.getElementById('p2-icon-wrap'),gestureName:document.getElementById('p2-gesture-name'),gestureSub:document.getElementById('p2-gesture-sub'),stabilityText:document.getElementById('p2-stability-text'),stabilityFill:document.getElementById('p2-stability-fill'),fingers:document.getElementById('p2-fingers').querySelectorAll('.finger-chip')}
+        }
+      };
+      const ctx=dom.canvas.getContext('2d');
+      const uiCache={p1Icon:'',p2Icon:''};
+
+      function setPillState(pill,textEl,cls,text){ pill.className=`pill ${cls}`.trim(); if(textEl.textContent!==text) textEl.textContent=text; }
+      function updateScoreUI(){ for(const k of ['p1','p2']){ const d=dom.players[k]; const v=appState.scores[k]; d.score.textContent=String(v); if(appState.mode==='first3'){ d.pips.style.display='flex'; const p=d.pips.children; for(let i=0;i<p.length;i++) p[i].classList.toggle('filled',i<v); } else d.pips.style.display='none'; } }
+      function updatePlayerCard(key){
+        const d=dom.players[key],s=stabilizers[key],locked=appState.phase==='RESULT'||appState.phase==='MATCH_OVER';
+        const shown=locked&&appState.lockedGestures[key]?appState.lockedGestures[key]:(s.detected?s.stableGesture:'NONE');
+        d.card.classList.toggle('detected',s.detected); d.ready.textContent=s.detected?'READY':'NO HAND'; d.ready.classList.toggle('is-ready',s.detected);
+        d.stage.classList.toggle('locked',locked);
+        const ik=GESTURE_SVGS[shown]?shown:'UNKNOWN'; if(uiCache[`${key}Icon`]!==ik){d.iconWrap.innerHTML=GESTURE_SVGS[ik]; uiCache[`${key}Icon`]=ik;}
+        const rec=shown==='ROCK'||shown==='PAPER'||shown==='SCISSORS'; d.iconWrap.className=`gesture-icon-wrap ${rec?'active':'unknown'}`;
+        if(locked){ d.gestureName.textContent=shown==='NONE'?'NO HAND':shown; d.gestureSub.textContent=rec?'Captured at GO!':'Not recognized on GO!'; }
+        else if(appState.phase==='COUNTDOWN'){ d.gestureName.textContent=s.detected?'HOLDING...':'NO HAND'; d.gestureSub.textContent='Locked on GO! signal'; }
+        else if(!s.detected){ d.gestureName.textContent='WAITING'; d.gestureSub.textContent=key==='p1'?'Show hand in left zone':'Show hand in right zone'; }
+        else if(shown==='UNKNOWN'){ d.gestureName.textContent='UNKNOWN'; d.gestureSub.textContent='Hold Rock, Paper, or Scissors'; }
+        else { d.gestureName.textContent=shown; d.gestureSub.textContent='Stable gesture locked'; }
+        d.stabilityText.textContent=`${s.stability}%`; d.stabilityFill.style.width=`${s.stability}%`;
+        for(let i=0;i<5;i++) d.fingers[i].classList.toggle('up',Boolean(s.detected&&s.fingers[i]));
+      }
+      function updateHeaderAndControls(){
+        const both=stabilizers.p1.detected&&stabilizers.p2.detected;
+        if(!appState.cameraActive) setPillState(dom.gameStatusPill,dom.gameStatusText,'','WAITING FOR CAMERA');
+        else if(appState.phase==='COUNTDOWN') setPillState(dom.gameStatusPill,dom.gameStatusText,'warn','COUNTDOWN IN PROGRESS');
+        else if(appState.phase==='CAPTURE') setPillState(dom.gameStatusPill,dom.gameStatusText,'live','CAPTURING GESTURES');
+        else if(appState.phase==='RESULT') setPillState(dom.gameStatusPill,dom.gameStatusText,'accent',`ROUND ${appState.roundNumber} COMPLETE`);
+        else if(appState.phase==='MATCH_OVER') setPillState(dom.gameStatusPill,dom.gameStatusText,'live','MATCH COMPLETE');
+        else if(both) setPillState(dom.gameStatusPill,dom.gameStatusText,'live','BOTH PLAYERS READY');
+        else if(stabilizers.p1.detected||stabilizers.p2.detected) setPillState(dom.gameStatusPill,dom.gameStatusText,'warn','1 OF 2 PLAYERS READY');
+        else setPillState(dom.gameStatusPill,dom.gameStatusText,'accent','SHOW HANDS TO START');
+        const can=appState.cameraActive&&appState.modelReady&&appState.phase==='IDLE';
+        dom.startRoundBtn.disabled=!can; dom.startRoundBtn.classList.toggle('pulse-ready',can&&both);
+        dom.startRoundBtn.style.display=(appState.phase==='RESULT'||appState.phase==='MATCH_OVER')?'none':'inline-flex';
+        dom.playAgainBtn.style.display=(appState.phase==='RESULT'||appState.phase==='MATCH_OVER')?'inline-flex':'none';
+        dom.playAgainBtn.textContent=appState.phase==='MATCH_OVER'?'New Match':'Play Again';
+        dom.stopCameraBtn.disabled=!appState.cameraActive;
+        dom.vsEmblem.classList.toggle('hidden',appState.phase==='COUNTDOWN'||appState.phase==='CAPTURE'||appState.phase==='MATCH_OVER');
+      }
+      function renderHistory(){
+        if(appState.history.length===0){dom.historyList.innerHTML='<span class="history-chip">No rounds played yet — position both hands and press Start Round</span>'; return;}
+        dom.historyList.innerHTML=appState.history.slice(-8).reverse().map(h=>{const cls=h.outcome==='P1'?'p1':h.outcome==='P2'?'p2':h.outcome==='DRAW'?'draw':''; const tag=h.outcome==='P1'?'P1':h.outcome==='P2'?'P2':h.outcome==='DRAW'?'DRAW':'N/C'; return `<span class="history-chip ${cls}">R${h.round}: ${h.p1} vs ${h.p2} → ${tag}</span>`;}).join('');
+      }
+      function setMode(m){ appState.mode=m; dom.modeBtns.forEach(b=>b.classList.toggle('active',b.dataset.mode===m)); dom.welcomeModeBtns.forEach(b=>b.classList.toggle('active',b.dataset.welcomeMode===m)); updateScoreUI(); }
+
+      function showCountdownStep(text,hint,isGo=false){ dom.countdownLayer.classList.add('visible'); dom.countdownNumber.classList.remove('pop','go'); void dom.countdownNumber.offsetWidth; dom.countdownNumber.textContent=text; if(isGo) dom.countdownNumber.classList.add('go'); dom.countdownNumber.classList.add('pop'); dom.countdownHint.textContent=hint; }
+      function startRound(){
+        if(!appState.cameraActive||!appState.modelReady) return; if(appState.phase==='COUNTDOWN'||appState.phase==='CAPTURE') return;
+        if(appState.phase==='MATCH_OVER') resetScores(false);
+        clearAllTimers(); appState.phase='COUNTDOWN'; appState.lockedGestures={p1:null,p2:null}; appState.bothReadySince=0;
+        dom.resultBanner.className='result-banner'; dom.championOverlay.className='champion-overlay'; dom.players.p1.card.classList.remove('winner-glow'); dom.players.p2.card.classList.remove('winner-glow');
+        updateHeaderAndControls(); updatePlayerCard('p1'); updatePlayerCard('p2');
+        [{delay:0,label:'3',hint:'PREPARE YOUR HAND — NOT ACCEPTED YET'},{delay:850,label:'2',hint:'STAY IN YOUR ZONE — WAIT FOR GO!'},{delay:1700,label:'1',hint:'GET READY TO THROW!'}].forEach(s=>timers.push(setTimeout(()=>{if(appState.phase!=='COUNTDOWN')return; showCountdownStep(s.label,s.hint,false); SoundFX.tick();},s.delay)));
+        timers.push(setTimeout(()=>{ if(appState.phase!=='COUNTDOWN')return; appState.phase='CAPTURE'; stabilizers.p1.reset(); stabilizers.p2.reset(); captureStartAt=performance.now(); captureDeadline=captureStartAt+1200; showCountdownStep('GO!','HOLD YOUR GESTURE STEADY!',true); SoundFX.go(); updateHeaderAndControls(); },2550));
+      }
+      function finalizeCapture(){
+        if(appState.phase!=='CAPTURE') return; dom.countdownLayer.classList.remove('visible');
+        const g1=stabilizers.p1.detected?stabilizers.p1.stableGesture:'NONE'; const g2=stabilizers.p2.detected?stabilizers.p2.stableGesture:'NONE';
+        appState.lockedGestures={p1:g1,p2:g2}; const res=evaluateRound(g1,g2); appState.roundNumber+=1;
+        if(res.outcome==='P1') appState.scores.p1+=1; if(res.outcome==='P2') appState.scores.p2+=1;
+        appState.history.push({round:appState.roundNumber,p1:g1==='NONE'?'—':g1,p2:g2==='NONE'?'—':g2,outcome:res.outcome});
+        const winner=appState.mode==='first3'?(appState.scores.p1>=3?'P1':appState.scores.p2>=3?'P2':null):null;
+        appState.phase=winner?'MATCH_OVER':'RESULT';
+        updateScoreUI(); renderHistory(); updatePlayerCard('p1'); updatePlayerCard('p2'); updateHeaderAndControls();
+        if(res.outcome==='P1'){dom.players.p1.card.classList.add('winner-glow'); dom.resultBanner.className='result-banner visible p1-win'; if(!winner)SoundFX.win();}
+        else if(res.outcome==='P2'){dom.players.p2.card.classList.add('winner-glow'); dom.resultBanner.className='result-banner visible p2-win'; if(!winner)SoundFX.win();}
+        else if(res.outcome==='DRAW'){dom.resultBanner.className='result-banner visible draw'; SoundFX.draw();}
+        else {dom.resultBanner.className='result-banner visible invalid'; SoundFX.invalid();}
+        dom.resultTitle.textContent=res.headline; dom.resultDetail.textContent=res.detail; dom.bannerNextBtn.textContent=winner?'New Match':'Play Again';
+        if(winner){ SoundFX.champion(); dom.championOverlay.className=`champion-overlay visible ${winner==='P1'?'p1':'p2'}`; dom.championTitle.textContent=winner==='P1'?'PLAYER 1 CHAMPION!':'PLAYER 2 CHAMPION!'; dom.championSub.textContent=`First to 3 Victory • Final Score ${appState.scores.p1} – ${appState.scores.p2}`; }
+      }
+      function prepareNextRound(){ clearAllTimers(); if(appState.phase==='MATCH_OVER') resetScores(false); appState.phase='IDLE'; appState.lockedGestures={p1:null,p2:null}; appState.bothReadySince=0; dom.countdownLayer.classList.remove('visible'); dom.resultBanner.className='result-banner'; dom.championOverlay.className='champion-overlay'; dom.players.p1.card.classList.remove('winner-glow'); dom.players.p2.card.classList.remove('winner-glow'); updateHeaderAndControls(); updatePlayerCard('p1'); updatePlayerCard('p2'); }
+      function resetScores(toIdle=true){ clearAllTimers(); appState.scores={p1:0,p2:0}; appState.roundNumber=0; appState.history=[]; appState.lockedGestures={p1:null,p2:null}; appState.bothReadySince=0; dom.countdownLayer.classList.remove('visible'); dom.resultBanner.className='result-banner'; dom.championOverlay.className='champion-overlay'; dom.players.p1.card.classList.remove('winner-glow'); dom.players.p2.card.classList.remove('winner-glow'); if(toIdle&&appState.phase!=='WELCOME') appState.phase='IDLE'; updateScoreUI(); renderHistory(); updateHeaderAndControls(); updatePlayerCard('p1'); updatePlayerCard('p2'); }
+
+      let frameErrors=0,mediaStream=null,handsDetector=null,rafId=null,isSendingFrame=false,frameCounter=0,lastFpsTick=performance.now();
+      function showCameraOverlay(t,d,e=false,b='Enable Camera'){ dom.cameraOverlay.classList.remove('hidden'); dom.cameraOverlayIcon.classList.toggle('error',e); dom.cameraOverlayTitle.textContent=t; dom.cameraOverlayDesc.textContent=d; dom.cameraRetryBtn.textContent=b; }
+      function hideCameraOverlay(){ dom.cameraOverlay.classList.add('hidden'); }
+
+      function onHandsResults(results){
+        const now=performance.now(),multi=results.multiHandLandmarks||[];
+        let p1c=null,p2c=null;
+        for(const raw of multi){
+          let sx=0; for(const idx of [0,5,9,13,17]) sx+=(1-raw[idx].x); const px=sx/5, ps=dist2D(raw[0],raw[9]);
+          if(px<0.5){ if(!p1c||ps>p1c.palmSize) p1c={rawLm:raw,palmDisplayX:px,palmSize:ps}; } else { if(!p2c||ps>p2c.palmSize) p2c={rawLm:raw,palmDisplayX:px,palmSize:ps}; }
+        }
+        if(p1c){ stabilizers.p1.push(classifyHandLandmarks(p1c.rawLm),now); latestHands.p1={rawLm:p1c.rawLm,gesture:stabilizers.p1.stableGesture,stability:stabilizers.p1.stability}; } else { stabilizers.p1.markMissing(now); latestHands.p1=null; }
+        if(p2c){ stabilizers.p2.push(classifyHandLandmarks(p2c.rawLm),now); latestHands.p2={rawLm:p2c.rawLm,gesture:stabilizers.p2.stableGesture,stability:stabilizers.p2.stability}; } else { stabilizers.p2.markMissing(now); latestHands.p2=null; }
+        if(appState.phase==='CAPTURE'){
+          const elapsed=now-captureStartAt, l1=stabilizers.p1.detected&&stabilizers.p1.stableGesture!=='UNKNOWN', l2=stabilizers.p2.detected&&stabilizers.p2.stableGesture!=='UNKNOWN';
+          if((elapsed>=350&&l1&&l2)||now>=captureDeadline) finalizeCapture();
+        }
+        if(appState.phase==='IDLE'&&appState.autoStart&&appState.modelReady){
+          if(stabilizers.p1.detected&&stabilizers.p2.detected){ if(!appState.bothReadySince) appState.bothReadySince=now; if(now-appState.bothReadySince>=1500) startRound(); } else appState.bothReadySince=0;
+        } else appState.bothReadySince=0;
+        updatePlayerCard('p1'); updatePlayerCard('p2'); updateHeaderAndControls();
+      }
+
+      function drawHandOverlay(rawLm,color,label){
+        const w=dom.canvas.width,h=dom.canvas.height,pts=rawLm.map(p=>({x:(1-p.x)*w,y:p.y*h}));
+        ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=Math.max(2.2,w*0.003); ctx.shadowColor=color; ctx.shadowBlur=10; ctx.beginPath();
+        for(const [a,b] of HAND_CONNECTIONS){ctx.moveTo(pts[a].x,pts[a].y); ctx.lineTo(pts[b].x,pts[b].y);} ctx.stroke();
+        ctx.shadowBlur=6; for(let i=0;i<pts.length;i++){const tip=i===4||i===8||i===12||i===16||i===20; ctx.beginPath(); ctx.arc(pts[i].x,pts[i].y,tip?5:3.2,0,Math.PI*2); ctx.fillStyle=tip?'#ffffff':color; ctx.fill();}
+        let minY=Infinity,avgX=0; for(const p of pts){if(p.y<minY)minY=p.y; avgX+=p.x;} avgX/=pts.length;
+        const tagY=Math.max(28,minY-18); ctx.shadowBlur=0; ctx.font='700 12px "JetBrains Mono", monospace';
+        const tw=ctx.measureText(label).width,bw=tw+20,bh=24,bx=Math.max(8,Math.min(w-bw-8,avgX-bw/2));
+        ctx.fillStyle='rgba(28,3,41,0.88)'; ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.beginPath(); ctx.roundRect(bx,tagY-bh/2,bw,bh,7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#ffffff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(label,bx+bw/2,tagY); ctx.restore();
+      }
+
+      function renderLoop(){
+        if(!appState.cameraActive) return; const video=dom.video;
+        if(video.readyState>=2&&video.videoWidth>0){
+          if(dom.canvas.width!==video.videoWidth||dom.canvas.height!==video.videoHeight){dom.canvas.width=video.videoWidth; dom.canvas.height=video.videoHeight;}
+          ctx.save(); ctx.translate(dom.canvas.width,0); ctx.scale(-1,1); ctx.drawImage(video,0,0,dom.canvas.width,dom.canvas.height); ctx.restore();
+          if(latestHands.p1){ const lbl=appState.phase==='COUNTDOWN'?'P1 • READY':`P1 • ${latestHands.p1.gesture} ${latestHands.p1.stability}%`; drawHandOverlay(latestHands.p1.rawLm,'#e800ea',lbl); }
+          if(latestHands.p2){ const lbl=appState.phase==='COUNTDOWN'?'P2 • READY':`P2 • ${latestHands.p2.gesture} ${latestHands.p2.stability}%`; drawHandOverlay(latestHands.p2.rawLm,'#ffffff',lbl); }
+          if(handsDetector&&!isSendingFrame&&!video.paused){
+            isSendingFrame=true;
+            handsDetector.send({image:video}).then(()=>{ frameErrors=0; }).catch(e=>{console.error('MediaPipe frame error:',e); if(++frameErrors>=3){ stopCamera(false); setPillState(dom.aiStatusPill,dom.aiStatusText,'err','AI ERROR'); setPillState(dom.cameraStatusPill,dom.cameraStatusText,'err','CAMERA STOPPED'); showCameraOverlay('AI MODEL ERROR','Hand tracking stopped working. Reload the page and click Retry.',true,'Retry Camera'); try{handsDetector.close();}catch(_){} handsDetector=null; appState.modelReady=false; }}).finally(()=>{isSendingFrame=false;});
+          }
+          frameCounter+=1; const now=performance.now();
+          if(now-lastFpsTick>=1000){ appState.fps=Math.round((frameCounter*1000)/(now-lastFpsTick)); frameCounter=0; lastFpsTick=now; setPillState(dom.cameraStatusPill,dom.cameraStatusText,'live',`CAMERA LIVE • ${appState.fps} FPS`); }
+        }
+        rafId=requestAnimationFrame(renderLoop);
+      }
+
+      // MediaPipe files live in ./mediapipe next to this page, so no internet is needed.
+      function loadScript(src){ return new Promise((resolve,reject)=>{ const el=document.createElement('script'); el.src=src; el.onload=resolve; el.onerror=()=>{el.remove(); reject(modelError('Could not load mediapipe/hands.js. Keep the "mediapipe" folder next to index.html and open the game from a local server (see README).'));}; document.head.appendChild(el); }); }
+      function modelError(msg){ const e=new Error(msg); e.code='MODEL'; return e; }
+      function withTimeout(promise,ms,msg){ let id; return Promise.race([promise,new Promise((_,rej)=>{id=setTimeout(()=>rej(modelError(msg)),ms);})]).finally(()=>clearTimeout(id)); }
+      async function initMediaPipe(){
+        if(handsDetector) return;
+        setPillState(dom.aiStatusPill,dom.aiStatusText,'warn','LOADING AI MODEL...');
+        if(typeof window.Hands!=='function') await loadScript('mediapipe/hands.js');
+        const hands=new window.Hands({locateFile:f=>`mediapipe/${f}`});
+        hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:0.65,minTrackingConfidence:0.6});
+        hands.onResults(onHandsResults);
+        try{ await withTimeout(hands.initialize(),45000,'The AI model took too long to load. Check that WebGL is enabled, then click Retry.'); }
+        catch(e){ try{hands.close();}catch(_){} throw e.code==='MODEL'?e:modelError('The AI model could not start. Check that WebGL is enabled in your browser, then click Retry.'); }
+        handsDetector=hands; appState.modelReady=true;
+        setPillState(dom.aiStatusPill,dom.aiStatusText,'live','MEDIAPIPE READY');
+      }
+
+      async function startCamera(){
+        dom.welcomeScreen.classList.add('hidden'); if(appState.phase==='WELCOME') appState.phase='IDLE';
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+          const insecure=location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1';
+          const msg=insecure?'Camera access requires HTTPS or localhost. Open this app via localhost or an HTTPS deployment.':'Your browser does not support webcam access (getUserMedia API unavailable).';
+          setPillState(dom.cameraStatusPill,dom.cameraStatusText,'err','CAMERA UNAVAILABLE'); showCameraOverlay('CAMERA UNAVAILABLE',msg,true,'Retry Camera'); updateHeaderAndControls(); return;
+        }
+        setPillState(dom.cameraStatusPill,dom.cameraStatusText,'warn','REQUESTING CAMERA...');
+        showCameraOverlay('INITIALIZING CAMERA','Please allow webcam permission in your browser prompt.',false,'Retrying...'); dom.cameraRetryBtn.disabled=true;
+        try{
+          mediaStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});
+          dom.video.srcObject=mediaStream; await dom.video.play(); await initMediaPipe();
+          appState.cameraActive=true; hideCameraOverlay(); dom.cameraRetryBtn.disabled=false;
+          setPillState(dom.cameraStatusPill,dom.cameraStatusText,'live','CAMERA LIVE'); updateHeaderAndControls();
+          frameCounter=0; lastFpsTick=performance.now(); rafId=requestAnimationFrame(renderLoop);
+        }catch(err){
+          dom.cameraRetryBtn.disabled=false; stopCamera(false);
+          let title=(err&&err.code==='MODEL')?'AI MODEL ERROR':'CAMERA ERROR',desc=err&&err.message?err.message:'Unable to initialize webcam.';
+          if(err&&(err.name==='NotAllowedError'||err.name==='PermissionDeniedError')){title='CAMERA PERMISSION DENIED'; desc='Webcam access was blocked. Allow camera permission in your browser address bar, then click Retry.';}
+          else if(err&&(err.name==='NotFoundError'||err.name==='DevicesNotFoundError')){title='NO WEBCAM DETECTED'; desc='No camera device was found on this computer. Connect a webcam and click Retry.';}
+          else if(err&&(err.name==='NotReadableError'||err.name==='TrackStartError')){title='CAMERA IN USE'; desc='Another application is currently using your webcam. Close it and click Retry.';}
+          setPillState(dom.cameraStatusPill,dom.cameraStatusText,'err','CAMERA ERROR'); setPillState(dom.aiStatusPill,dom.aiStatusText,(err&&err.code==='MODEL')?'err':'',(err&&err.code==='MODEL')?'AI ERROR':'AI IDLE'); showCameraOverlay(title,desc,true,'Retry Camera');
+        }
+      }
+
+      function stopCamera(showOverlay=true){
+        clearAllTimers(); if(rafId){cancelAnimationFrame(rafId); rafId=null;}
+        if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop()); mediaStream=null;}
+        dom.video.srcObject=null; appState.cameraActive=false; isSendingFrame=false; latestHands={p1:null,p2:null}; stabilizers.p1.reset(); stabilizers.p2.reset();
+        if(appState.phase==='COUNTDOWN'||appState.phase==='CAPTURE'){appState.phase='IDLE'; dom.countdownLayer.classList.remove('visible');}
+        ctx.clearRect(0,0,dom.canvas.width,dom.canvas.height);
+        if(showOverlay){ setPillState(dom.cameraStatusPill,dom.cameraStatusText,'','CAMERA STOPPED'); showCameraOverlay('CAMERA STOPPED','Your webcam stream has been released. Click below to restart the arena.',false,'Restart Camera'); }
+        updatePlayerCard('p1'); updatePlayerCard('p2'); updateHeaderAndControls();
+      }
+      function cleanupResources(){ stopCamera(false); if(handsDetector&&typeof handsDetector.close==='function'){try{handsDetector.close();}catch(_){} handsDetector=null;} }
+
+      dom.welcomeStartBtn.addEventListener('click',startCamera);
+      dom.cameraRetryBtn.addEventListener('click',startCamera);
+      dom.stopCameraBtn.addEventListener('click',()=>stopCamera(true));
+      dom.startRoundBtn.addEventListener('click',startRound);
+      dom.playAgainBtn.addEventListener('click',()=>{prepareNextRound(); startRound();});
+      dom.bannerNextBtn.addEventListener('click',()=>{prepareNextRound(); startRound();});
+      dom.championRematchBtn.addEventListener('click',()=>{resetScores(true); startRound();});
+      dom.resetScoreBtn.addEventListener('click',()=>resetScores(true));
+      dom.autoStartToggle.addEventListener('change',e=>{appState.autoStart=e.target.checked; appState.bothReadySince=0;});
+      dom.modeBtns.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+      dom.welcomeModeBtns.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.welcomeMode)));
+      dom.soundToggleBtn.addEventListener('click',()=>{ const n=!SoundFX.isEnabled(); SoundFX.setEnabled(n); dom.soundToggleBtn.classList.toggle('active',n); dom.soundToggleBtn.setAttribute('aria-pressed',String(n)); dom.soundToggleBtn.lastChild.textContent=n?' SFX ON':' SFX OFF'; });
+      window.addEventListener('beforeunload',cleanupResources);
+
+      updateScoreUI(); updatePlayerCard('p1'); updatePlayerCard('p2'); updateHeaderAndControls();
+
+      window.__RPS_CV__={
+        classifyHandLandmarks, evaluateRound, GestureStabilizer,
+        getState:()=>({phase:appState.phase,mode:appState.mode,scores:{...appState.scores},cameraActive:appState.cameraActive,modelReady:appState.modelReady,p1:{detected:stabilizers.p1.detected,gesture:stabilizers.p1.stableGesture,stability:stabilizers.p1.stability},p2:{detected:stabilizers.p2.detected,gesture:stabilizers.p2.stableGesture,stability:stabilizers.p2.stability}}),
+        _injectResultsForTest:onHandsResults
+      };
+    })();
+  </script>
+</body>
+</html>
