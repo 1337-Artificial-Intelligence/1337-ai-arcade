@@ -16,8 +16,8 @@ Keep the folders `mediapipe/` and `assets/` next to `index.html`.
 No internet is needed for the AI. Fonts (Orbitron, Inter) load from Google when online;
 offline, the game falls back to system fonts.
 
-## Deploy on Vercel
-Push this folder to GitHub, import it in Vercel as a static project (no build command), deploy.
+## web site link:
+### you can simply open this website [rock_paper_scissor](https://rockpaperscissorwebversion.vercel.app) and start plying the game with your friend.
 
 ## Tips
 Face your palm to the camera, good light, Player 1 on the left of the screen, Player 2 on the right.
