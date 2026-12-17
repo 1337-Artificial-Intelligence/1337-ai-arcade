@@ -186,6 +186,7 @@ artificial intelligence.
 | [Drawing Challenge](projects/drawing-challenge) | Draw objects for an AI to recognize | Deep Learning |
 | [Hack the AI](projects/hack-the-ai) | Challenge an AI to reveal a fictional secret | LLMs & AI Security |
 | [Flappy Bird](projects/flappy-bird) | Compete against an AI-trained bird | Reinforcement Learning & Neuroevolution |
+| [Ghost Chase](projects/ghost-chase) | Escape an AI ghost while competing against another runner using webcam-based head controls | Multi-Agent Reinforcement Learning & Computer Vision |
 | [Human or AI](projects/human-or-ai) | Distinguish authentic content from AI-generated content | Classification & Generative AI |
 | [AI Fruit Ninja](projects/ai-fruit-ninja) | Slice virtual fruits using hand gestures | Computer Vision & Hand Tracking |
 | [Guess the Secret Word](projects/guess-secret-word) | Find the hidden word before a browser-local search agent; see its README for setup and AI details | Semantic Embeddings & Search |
@@ -207,7 +208,7 @@ artificial intelligence.
 │   ├── pose-challenge/
 │   ├── drawing-challenge/
 │   ├── hack-the-ai/
-│   ├── flappy-bird/
+│   ├── flappy-ghost-chase/
 │   ├── human-or-ai/
 │   ├── ai-fruit-ninja/
 │   └── guess-secret-word/
@@ -264,21 +265,3 @@ This repository is licensed under the [MIT License](LICENSE).
 
 Third-party dependencies, datasets, models, and imported
 projects may be subject to their own licenses.
-
-
-git submodule add \
-    https://github.com/khalil-sohail/BitBoard.git \
-    projects/chess-arena/source
-
-git submodule add \
-    https://github.com/khalil-sohail/Learn2Slither.git \
-    projects/snake-duel/source
-
-
-git -C projects/chess-arena/source switch -c club-fair
-git -C projects/chess-arena/source push -u origin club-fair
-
-git submodule set-url projects/snake-duel/source \
-    git@github.com:khalil-sohail/Learn2Slither.git
-git submodule set-url projects/chess-arena/source \
-    git@github.com:khalil-sohail/chess-engine.git

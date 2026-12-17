@@ -1,0 +1,26 @@
+[environment]
+match_duration_seconds = 180
+[escape]
+enabled = true
+preview_seconds = 10.0
+[training]
+sample_durations = true
+assess_mastery = false
+runner_steps = 16
+ghost_steps = 32
+adversarial_rounds = 1
+competitive_rounds = 1
+adversarial_runner_steps = 16
+adversarial_ghost_steps = 16
+competitive_runner_steps = 16
+competitive_ghost_steps = 16
+evaluation_episodes = 1
+threads = 1
+[runner]
+warmup_steps = 4
+batch_size = 4
+replay_capacity = 64
+[ghost]
+warmup_steps = 4
+batch_size = 4
+replay_capacity = 64

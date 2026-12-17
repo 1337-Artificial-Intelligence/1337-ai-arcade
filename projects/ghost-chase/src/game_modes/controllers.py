@@ -1,0 +1,194 @@
+"""Controller interfaces and scripted policies for Ghost Chase."""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+from src.config import DEFAULT_CONFIG, Config
+from src.environment import (
+    Action,
+    EntityObservation,
+)
+from src.environment.passages import next_section, safe_intervals
+from src.environment.physics import get_effective_speed, plan_pursuit
+
+
+class Controller(Protocol):
+    """Interface shared by scripted and learned controllers."""
+
+    def select_action(
+        self,
+        observation: EntityObservation,
+    ) -> Action: ...
+
+
+def action_towards(
+    current_y: float,
+    target_y: float,
+    dead_zone: float,
+) -> Action:
+    """Convert a target vertical position into a movement action."""
+
+    difference = target_y - current_y
+
+    if difference < -dead_zone:
+        return Action.MOVE_UP
+
+    if difference > dead_zone:
+        return Action.MOVE_DOWN
+
+    return Action.STAY
+
+
+class ScriptedGhostController:
+    """
+    Baseline pursuit controller.
+
+    Steers toward the same predicted intercept as horizontal physics.
+
+    This controller does not identify human participants.
+    """
+
+    def __init__(
+        self,
+        config: Config = DEFAULT_CONFIG,
+    ) -> None:
+        self.config = config
+
+    def select_action(
+        self,
+        observation: EntityObservation,
+    ) -> Action:
+        ghost = observation.entity
+
+        runners = observation.other_runners
+
+        if not runners:
+            return Action.STAY
+
+        plan = plan_pursuit(ghost, runners, observation.tick, self.config, observation.door)
+        target_y = plan.aim_y
+        # A runner about to enter a section must steer into one of its passages.
+        # Refine the vertical aim for the runner chosen by horizontal physics.
+        runner = plan.target
+        section = ScriptedRunnerController._next_section(observation, runner)
+        runner_vx = get_effective_speed(runner, observation.tick, self.config.physics)
+        if section and 0 < section[0].x - runner.right < runner_vx * plan.prediction_seconds:
+            intervals = ScriptedRunnerController._safe_intervals(
+                section, observation.world_height, runner.radius, self.config.world.runner_clearance,
+            )
+            if intervals:
+                target_y = min(
+                    (max(lo, min(target_y, hi)) for lo, hi in intervals),
+                    key=lambda y: abs(y - target_y),
+                )
+        separation = runner.x - ghost.x
+        speed = plan.next_vx
+        if plan.mode == "FORWARD" and speed > 0 and separation > ghost.capture_radius * 3:
+            # Spend spare steering time on a boost if contact isn't imminent.
+            options = [
+                (a.x - ghost.x + abs(a.y - target_y) * 0.3, a.y)
+                for a in observation.apples
+                if 0 < a.x - ghost.x < min(450, separation + 150)
+                and abs(a.y - ghost.y) <= ghost.vertical_speed * (a.x - ghost.x) / speed
+            ]
+            if options:
+                _, target_y = min(options)
+
+        target_y = max(
+            ghost.radius,
+            min(
+                observation.world_height - ghost.radius,
+                target_y,
+            ),
+        )
+
+        dead_zone = ghost.vertical_speed / self.config.game.agent_decision_hz / 2.0
+
+        return action_towards(
+            ghost.y,
+            target_y,
+            dead_zone,
+        )
+
+
+class ScriptedRunnerController:
+    """
+    Baseline runner controller.
+
+    Selects safe passages through upcoming obstacles
+    and collects reachable apples.
+
+    This is a heuristic policy, not a trained AI.
+    """
+
+    def __init__(
+        self,
+        config: Config = DEFAULT_CONFIG,
+    ) -> None:
+        self.config = config
+
+    _next_section = staticmethod(next_section)
+    _safe_intervals = staticmethod(safe_intervals)
+
+    def select_action(
+        self,
+        observation: EntityObservation,
+    ) -> Action:
+        runner = observation.entity
+        section = self._next_section(observation)
+        if not section:
+            if observation.door:
+                return action_towards(runner.y, observation.door.y,
+                                      runner.vertical_speed / self.config.game.agent_decision_hz / 2)
+            return Action.STAY
+        c = self.config
+        quantum = runner.vertical_speed / c.game.agent_decision_hz
+        speed = get_effective_speed(runner, observation.tick, c.physics)
+        clearance = c.world.runner_clearance
+        intervals = self._safe_intervals(
+            section, observation.world_height, runner.radius, clearance
+        )
+        upcoming = [o for o in observation.obstacles if o.x > section[0].x]
+        following = ()
+        if upcoming:
+            next_x = min(o.x for o in upcoming)
+            following = self._safe_intervals(
+                sorted((o for o in upcoming if o.x == next_x), key=lambda o: o.top),
+                observation.world_height,
+                runner.radius,
+                clearance,
+            )
+        budget = max(0, section[0].x - runner.right) * runner.vertical_speed / speed
+        options = []
+        for lo, hi in intervals:
+            # Retain a half-step of tolerance around every steering target.
+            middle = (lo + hi) / 2
+            lo, hi = min(middle, lo + quantum / 2), max(middle, hi - quantum / 2)
+            apples = [
+                a.y
+                for a in observation.apples
+                if section[0].x <= a.x <= section[0].right
+                and a.x + a.radius >= runner.left
+                and lo <= a.y <= hi
+            ]
+            for y in [middle, max(lo, min(runner.y, hi)), *apples]:
+                dy = abs(y - runner.y)
+                miss = max(0, dy - budget - quantum / 2)
+                future = min((max(l - y, y - h, 0) for l, h in following), default=0)
+                threat = observation.ghost
+                danger = (
+                    max(0, 90 - abs(y - threat.y))
+                    * max(0, 1 - abs(runner.x - threat.x) / 240)
+                    if threat
+                    else 0
+                )
+                score = dy + 0.6 * future + 0.35 * danger
+                if apples and min(abs(y - a) for a in apples) <= quantum / 2:
+                    score -= 150
+                options.append((miss, score, abs(y - middle), y))
+        return (
+            action_towards(runner.y, min(options)[-1], quantum / 2)
+            if options
+            else Action.STAY
+        )

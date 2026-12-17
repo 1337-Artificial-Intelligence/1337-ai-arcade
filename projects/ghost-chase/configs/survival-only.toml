@@ -1,0 +1,5 @@
+[environment]
+difficulty = "hard"
+match_duration_seconds = 180
+[escape]
+enabled = false

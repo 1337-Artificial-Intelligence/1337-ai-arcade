@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Development tools
+.ruff_cache/
+.mypy_cache/
+.pyright/
+
+# Training outputs
+runs/
+logs/
+checkpoints/
+training_results/
+experiments/
+
+# Temporary model checkpoints
+*.tmp.pth
+*.tmp.pt
+*.ckpt.tmp
+
+# Downloaded computer vision models
+*.task
+*.tflite
+
+# Camera recordings
+recordings/
+captures/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*.swo
+
+# Local runner training outputs
+models/**/*.pt
+models/**/.trainer.lock
+
+# The two small event policies are distributable with their manifest.
+!models/release/runner.pt
+!models/release/ghost.pt
+
+!models/release-survival-m15/runner.pt
+!models/release-survival-m15/ghost.pt
+
+!models/event-m152/runner.pt
+!models/event-m152/ghost.pt
