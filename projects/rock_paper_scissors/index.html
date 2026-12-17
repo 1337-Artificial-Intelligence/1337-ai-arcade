@@ -6,11 +6,12 @@
   <title>NEON CLASH — Official Club Edition | AI Rock Paper Scissors</title>
   <link rel="icon" href="assets/logo.png" />
   <meta name="theme-color" content="#1c0329" />
+  <script>(function(){var t;try{t=localStorage.getItem("rps_theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t})()</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root {
+    :root { --ink-rgb:28,3,41; --ink2-rgb:46,12,62; --fg-rgb:255,255,255; --fg:#ffffff;
       /* ===== OFFICIAL CLUB IDENTITY — taken from the original logo =====
          Club Pink (magenta from the crest) / Club Black / Club White */
       --club-pink: #e800ea;
@@ -18,33 +19,33 @@
       --club-pink-dark: #b000b3;
       --club-black: #1c0329;
       --club-coal: #1c0329;
-      --club-white: #ffffff;
+      --club-white: var(--fg);
 
       --bg-void: #1c0329;
-      --bg-panel: rgba(28, 3, 41, 0.88);
+      --bg-panel: rgba(var(--ink-rgb), 0.88);
       --bg-panel-solid: #1c0329;
-      --bg-elevated: rgba(46, 12, 62, 0.92);
-      --border-subtle: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.28);
+      --bg-elevated: rgba(var(--ink2-rgb), 0.92);
+      --border-subtle: rgba(var(--fg-rgb), 0.14);
+      --border-strong: rgba(var(--fg-rgb), 0.28);
 
       /* Player 1 = Club Pink, Player 2 = Club White (both on Club Black) */
       --p1: #e800ea;
       --p1-soft: rgba(232, 0, 234, 0.14);
       --p1-glow: rgba(232, 0, 234, 0.45);
-      --p2: #ffffff;
-      --p2-soft: rgba(248, 250, 252, 0.14);
-      --p2-glow: rgba(248, 250, 252, 0.38);
+      --p2: var(--fg);
+      --p2-soft: rgba(var(--ink2-rgb), 0.14);
+      --p2-glow: rgba(var(--ink2-rgb), 0.38);
 
       --emerald: #e800ea;
       --emerald-soft: rgba(232, 0, 234, 0.16);
-      --amber: #ffffff;
-      --amber-soft: rgba(255, 255, 255, 0.16);
-      --rose: #ffffff;
-      --rose-soft: rgba(255, 255, 255, 0.16);
+      --amber: var(--fg);
+      --amber-soft: rgba(var(--fg-rgb), 0.16);
+      --rose: var(--fg);
+      --rose-soft: rgba(var(--fg-rgb), 0.16);
 
-      --text-primary: #ffffff;
-      --text-secondary: rgba(255,255,255,0.72);
-      --text-muted: rgba(255,255,255,0.55);
+      --text-primary: var(--fg);
+      --text-secondary: rgba(var(--fg-rgb),0.72);
+      --text-muted: rgba(var(--fg-rgb),0.55);
 
       --radius-lg: 18px;
       --radius-md: 12px;
@@ -68,18 +69,18 @@
     body {
       background-image:
         radial-gradient(ellipse 60% 45% at 15% 15%, rgba(232, 0, 234, 0.13), transparent 65%),
-        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(255, 255, 255, 0.07), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(var(--fg-rgb), 0.07), transparent 65%),
         radial-gradient(ellipse 50% 40% at 50% 95%, rgba(232, 0, 234, 0.07), transparent 70%),
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(rgba(var(--fg-rgb), 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--fg-rgb), 0.03) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
     }
 
     /* ===== Club identity helpers ===== */
     .club-stripe {
       height: 7px; width: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, var(--club-pink) 0 38%, #ffffff 38% 60%, #4b3755 60% 100%);
-      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(90deg, var(--club-pink) 0 38%, var(--fg) 38% 60%, #4b3755 60% 100%);
+      border: 1px solid rgba(var(--fg-rgb),0.18);
       box-shadow: 0 0 18px rgba(232,0,234,0.35);
     }
     .club-logo-tile {
@@ -96,11 +97,11 @@
     .welcome-club-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .welcome-club-head .club-logo-tile img { height: 64px; width: auto; max-width: 200px; }
     .club-kicker { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.22em; color: var(--club-pink); text-transform: uppercase; }
-    .club-head-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.08em; color: #ffffff; margin-top: 4px; }
+    .club-head-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.08em; color: var(--fg); margin-top: 4px; }
     .club-head-title span { color: var(--text-secondary); font-size: 0.68rem; letter-spacing: 0.14em; font-weight: 700; }
     .club-swatches { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
-    .swatch-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); }
-    .swatch-dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+    .swatch-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: rgba(var(--fg-rgb),0.06); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); }
+    .swatch-dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(var(--fg-rgb),0.4); flex-shrink: 0; }
     .swatch-dot.pink { background: var(--club-pink); }
     .swatch-dot.black { background: #1c0329; }
     .swatch-dot.white { background: #ffffff; }
@@ -109,33 +110,33 @@
     .club-footer-logo { background: #ffffff; border-radius: 8px; padding: 3px 7px; display: inline-flex; border: 1px solid rgba(232,0,234,0.55); line-height: 0; }
     .club-footer-logo img { height: 22px; width: auto; max-width: 90px; object-fit: contain; display: block; }
     .club-footer-strip .cf-pink { color: var(--club-pink); }
-    .club-footer-strip .cf-white { color: #ffffff; }
+    .club-footer-strip .cf-white { color: var(--fg); }
 
     /* App Shell */
     .app-shell { max-width: 1480px; margin: 0 auto; padding: 14px 18px 22px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
 
     /* Header */
     .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); backdrop-filter: blur(14px); flex-wrap: wrap; position: relative; overflow: hidden; }
-    .top-bar::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: linear-gradient(90deg, var(--club-pink) 0 38%, #ffffff 38% 60%, #4b3755 60% 100%); }
+    .top-bar::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background: linear-gradient(90deg, var(--club-pink) 0 38%, var(--fg) 38% 60%, #4b3755 60% 100%); }
     .brand { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
     .brand-mark { width: 50px; height: 50px; border-radius: 13px; background: #ffffff; display: grid; place-items: center; border: 2px solid var(--club-pink); box-shadow: 0 0 20px rgba(232,0,234,0.35); flex-shrink: 0; padding: 4px; overflow: hidden; }
     .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .brand-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 800; letter-spacing: 0.08em; background: linear-gradient(90deg, #ffffff 10%, var(--club-pink) 55%, #ffffff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; }
+    .brand-title { font-family: var(--font-display); font-size: 1.08rem; font-weight: 800; letter-spacing: 0.08em; background: linear-gradient(90deg, var(--fg) 10%, var(--club-pink) 55%, var(--fg) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; }
     .brand-sub { font-size: 0.72rem; color: var(--text-secondary); letter-spacing: 0.06em; text-transform: uppercase; }
 
     .status-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; background: rgba(10,10,12,0.85); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; background: rgba(var(--ink2-rgb),0.85); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap; }
     .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
     .pill.live { color: #f385f4; border-color: rgba(232,0,234,0.35); background: rgba(232,0,234,0.1); }
     .pill.live .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); animation: pulse-dot 1.8s infinite; }
-    .pill.warn { color: #ffffff; border-color: rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); }
+    .pill.warn { color: var(--fg); border-color: rgba(var(--fg-rgb),0.35); background: rgba(var(--fg-rgb),0.1); }
     .pill.warn .dot { background: var(--amber); }
-    .pill.err { color: #ffffff; border-style: dashed; border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.12); }
+    .pill.err { color: var(--fg); border-style: dashed; border-color: rgba(var(--fg-rgb),0.7); background: rgba(var(--fg-rgb),0.12); }
     .pill.err .dot { background: var(--rose); }
     .pill.accent { color: #fce5fc; border-color: rgba(232,0,234,0.38); background: rgba(232,0,234,0.1); }
 
-    .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(10,10,12,0.8); color: var(--text-secondary); cursor: pointer; font-size: 0.76rem; font-weight: 600; font-family: var(--font-sans); transition: all 0.18s ease; }
-    .icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); background: rgba(46,12,62,0.9); }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(var(--ink2-rgb),0.8); color: var(--text-secondary); cursor: pointer; font-size: 0.76rem; font-weight: 600; font-family: var(--font-sans); transition: all 0.18s ease; }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); background: rgba(var(--ink2-rgb),0.9); }
     .icon-btn.active { color: var(--p1); border-color: rgba(232,0,234,0.42); background: rgba(232,0,234,0.1); }
 
     /* Main Arena Grid */
@@ -145,47 +146,47 @@
     .player-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; position: relative; overflow: hidden; backdrop-filter: blur(14px); transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
     .player-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; opacity: 0.95; }
     .player-card.p1::before { background: linear-gradient(90deg, var(--club-pink), transparent); }
-    .player-card.p2::before { background: linear-gradient(270deg, #ffffff, transparent); }
+    .player-card.p2::before { background: linear-gradient(270deg, var(--fg), transparent); }
     .player-card.p1.detected { border-color: rgba(232,0,234,0.5); box-shadow: 0 0 28px rgba(232,0,234,0.12); }
-    .player-card.p2.detected { border-color: rgba(255,255,255,0.45); box-shadow: 0 0 28px rgba(255,255,255,0.08); }
+    .player-card.p2.detected { border-color: rgba(var(--fg-rgb),0.45); box-shadow: 0 0 28px rgba(var(--fg-rgb),0.08); }
     .player-card.winner-glow.p1 { border-color: var(--club-pink); box-shadow: 0 0 36px rgba(232,0,234,0.32), inset 0 0 24px rgba(232,0,234,0.1); }
-    .player-card.winner-glow.p2 { border-color: #ffffff; box-shadow: 0 0 36px rgba(255,255,255,0.28), inset 0 0 24px rgba(255,255,255,0.08); }
+    .player-card.winner-glow.p2 { border-color: var(--fg); box-shadow: 0 0 36px rgba(var(--fg-rgb),0.28), inset 0 0 24px rgba(var(--fg-rgb),0.08); }
 
     .player-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .player-name { font-family: var(--font-display); font-size: 1rem; font-weight: 800; letter-spacing: 0.06em; }
     .p1 .player-name { color: var(--club-pink); }
-    .p2 .player-name { color: #ffffff; }
+    .p2 .player-name { color: var(--fg); }
     .zone-label { font-size: 0.68rem; font-family: var(--font-mono); color: var(--text-muted); letter-spacing: 0.08em; margin-top: 2px; }
-    .ready-badge { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; letter-spacing: 0.06em; background: rgba(113,113,122,0.16); color: var(--text-muted); border: 1px solid rgba(113,113,122,0.28); transition: all 0.2s ease; }
+    .ready-badge { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; letter-spacing: 0.06em; background: rgba(var(--ink2-rgb),0.16); color: var(--text-muted); border: 1px solid rgba(var(--ink2-rgb),0.28); transition: all 0.2s ease; }
     .ready-badge.is-ready { background: var(--emerald-soft); color: #f385f4; border-color: rgba(232,0,234,0.45); box-shadow: 0 0 12px rgba(232,0,234,0.2); }
 
-    .score-block { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-md); background: rgba(28,3,41,0.78); border: 1px solid var(--border-subtle); }
+    .score-block { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-md); background: rgba(var(--ink-rgb),0.78); border: 1px solid var(--border-subtle); }
     .score-label { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
     .score-pips { display: flex; gap: 5px; margin-top: 6px; }
-    .score-pip { width: 18px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.16); transition: all 0.25s ease; }
+    .score-pip { width: 18px; height: 6px; border-radius: 999px; background: rgba(var(--fg-rgb),0.16); transition: all 0.25s ease; }
     .p1 .score-pip.filled { background: var(--club-pink); box-shadow: 0 0 10px var(--p1-glow); }
-    .p2 .score-pip.filled { background: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    .p2 .score-pip.filled { background: #ffffff; box-shadow: 0 0 10px rgba(var(--fg-rgb),0.5); }
     .score-value { font-family: var(--font-display); font-size: 2.35rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 
-    .gesture-stage { flex: 1; min-height: 180px; border-radius: var(--radius-md); background: radial-gradient(circle at 50% 42%, rgba(39,39,42,0.55), rgba(28,3,41,0.9)); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; position: relative; transition: border-color 0.2s ease; }
-    .gesture-stage.locked { border-color: rgba(255,255,255,0.5); background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.12), rgba(28,3,41,0.92)); }
-    .gesture-icon-wrap { width: 82px; height: 82px; border-radius: 20px; display: grid; place-items: center; background: rgba(15,15,17,0.75); border: 1px solid var(--border-subtle); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .gesture-stage { flex: 1; min-height: 180px; border-radius: var(--radius-md); background: radial-gradient(circle at 50% 42%, rgba(var(--ink2-rgb),0.55), rgba(var(--ink-rgb),0.9)); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 14px; position: relative; transition: border-color 0.2s ease; }
+    .gesture-stage.locked { border-color: rgba(var(--fg-rgb),0.5); background: radial-gradient(circle at 50% 42%, rgba(var(--fg-rgb),0.12), rgba(var(--ink-rgb),0.92)); }
+    .gesture-icon-wrap { width: 82px; height: 82px; border-radius: 20px; display: grid; place-items: center; background: rgba(var(--ink2-rgb),0.75); border: 1px solid var(--border-subtle); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
     .p1 .gesture-icon-wrap.active { border-color: rgba(232,0,234,0.55); box-shadow: 0 0 22px rgba(232,0,234,0.22); color: var(--club-pink); }
-    .p2 .gesture-icon-wrap.active { border-color: rgba(255,255,255,0.55); box-shadow: 0 0 22px rgba(255,255,255,0.18); color: #ffffff; }
+    .p2 .gesture-icon-wrap.active { border-color: rgba(var(--fg-rgb),0.55); box-shadow: 0 0 22px rgba(var(--fg-rgb),0.18); color: var(--fg); }
     .gesture-icon-wrap.unknown { color: var(--text-muted); }
     .gesture-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.1em; color: var(--text-primary); }
     .gesture-sub { font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-secondary); }
 
-    .telemetry-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(28,3,41,0.7); border: 1px solid var(--border-subtle); }
+    .telemetry-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: rgba(var(--ink-rgb),0.7); border: 1px solid var(--border-subtle); }
     .stability-row { display: flex; justify-content: space-between; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-secondary); }
-    .stability-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.13); overflow: hidden; }
+    .stability-track { height: 6px; border-radius: 999px; background: rgba(var(--fg-rgb),0.13); overflow: hidden; }
     .stability-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.1s linear; }
     .p1 .stability-fill { background: linear-gradient(90deg, var(--club-pink-light), var(--club-pink)); }
-    .p2 .stability-fill { background: linear-gradient(90deg, rgba(255,255,255,0.55), #ffffff); }
+    .p2 .stability-fill { background: linear-gradient(90deg, rgba(var(--fg-rgb),0.55), var(--fg)); }
     .finger-dots { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; }
-    .finger-chip { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 0.62rem; padding: 3px 0; border-radius: 5px; background: rgba(18,18,20,0.88); border: 1px solid rgba(255,255,255,0.13); color: var(--text-muted); transition: all 0.12s ease; }
+    .finger-chip { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 0.62rem; padding: 3px 0; border-radius: 5px; background: rgba(var(--ink2-rgb),0.88); border: 1px solid rgba(var(--fg-rgb),0.13); color: var(--text-muted); transition: all 0.12s ease; }
     .p1 .finger-chip.up { background: rgba(232,0,234,0.18); border-color: rgba(232,0,234,0.5); color: var(--club-pink); }
-    .p2 .finger-chip.up { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.5); color: #ffffff; }
+    .p2 .finger-chip.up { background: rgba(var(--fg-rgb),0.16); border-color: rgba(var(--fg-rgb),0.5); color: var(--fg); }
 
     /* Center Camera & Stage */
     .center-stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -195,99 +196,99 @@
 
     .zone-overlay { position: absolute; inset: 0; pointer-events: none; display: grid; grid-template-columns: 1fr 1fr; }
     .zone-half { position: relative; padding: 12px 14px; }
-    .zone-half.left { border-right: 1px dashed rgba(255,255,255,0.25); background: linear-gradient(90deg, rgba(232,0,234,0.09), transparent 35%); }
-    .zone-half.right { background: linear-gradient(270deg, rgba(255,255,255,0.08), transparent 35%); display: flex; justify-content: flex-end; align-items: flex-start; }
+    .zone-half.left { border-right: 1px dashed rgba(var(--fg-rgb),0.25); background: linear-gradient(90deg, rgba(232,0,234,0.09), transparent 35%); }
+    .zone-half.right { background: linear-gradient(270deg, rgba(var(--fg-rgb),0.08), transparent 35%); display: flex; justify-content: flex-end; align-items: flex-start; }
     .zone-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; backdrop-filter: blur(8px); }
-    .zone-tag.p1 { background: rgba(28,3,41,0.78); border: 1px solid rgba(232,0,234,0.55); color: var(--club-pink); }
-    .zone-tag.p2 { background: rgba(28,3,41,0.78); border: 1px solid rgba(255,255,255,0.55); color: #ffffff; }
+    .zone-tag.p1 { background: rgba(var(--ink-rgb),0.78); border: 1px solid rgba(232,0,234,0.55); color: var(--club-pink); }
+    .zone-tag.p2 { background: rgba(var(--ink-rgb),0.78); border: 1px solid rgba(var(--fg-rgb),0.55); color: var(--fg); }
 
-    .vs-emblem { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 52px; height: 52px; border-radius: 50%; background: rgba(28,3,41,0.9); border: 1px solid rgba(232,0,234,0.6); display: grid; place-items: center; font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.08em; color: #ffffff; box-shadow: 0 0 24px rgba(232,0,234,0.35); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .vs-emblem { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 52px; height: 52px; border-radius: 50%; background: rgba(var(--ink-rgb),0.9); border: 1px solid rgba(232,0,234,0.6); display: grid; place-items: center; font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.08em; color: var(--fg); box-shadow: 0 0 24px rgba(232,0,234,0.35); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
     .vs-emblem.hidden { opacity: 0; transform: translate(-50%,-50%) scale(0.7); }
 
-    .countdown-layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(28,3,41,0.55), rgba(28,3,41,0.15)); opacity: 0; transition: opacity 0.15s ease; }
+    .countdown-layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(circle, rgba(var(--ink-rgb),0.55), rgba(var(--ink-rgb),0.15)); opacity: 0; transition: opacity 0.15s ease; }
     .countdown-layer.visible { opacity: 1; }
-    .countdown-number { font-family: var(--font-display); font-size: clamp(4.2rem,9vw,6.8rem); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 0 35px rgba(232,0,234,0.85), 0 0 70px rgba(255,255,255,0.35); }
+    .countdown-number { font-family: var(--font-display); font-size: clamp(4.2rem,9vw,6.8rem); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 0 35px rgba(232,0,234,0.85), 0 0 70px rgba(var(--fg-rgb),0.35); }
     .countdown-number.go { color: #f385f4; text-shadow: 0 0 36px rgba(232,0,234,0.9), 0 0 80px rgba(232,0,234,0.45); }
     .countdown-number.pop { animation: count-pop 0.52s cubic-bezier(0.16,1,0.3,1); }
-    .countdown-hint { margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: rgba(28,3,41,0.88); border: 1px solid rgba(255,255,255,0.2); font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--text-primary); }
+    .countdown-hint { margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: rgba(var(--ink-rgb),0.88); border: 1px solid rgba(var(--fg-rgb),0.2); font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--text-primary); }
 
-    .result-banner { position: absolute; inset: auto 16px 16px 16px; padding: 16px 20px; border-radius: var(--radius-md); background: rgba(8,8,10,0.94); border: 1px solid var(--border-strong); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: space-between; gap: 14px; transform: translateY(14px); opacity: 0; pointer-events: none; transition: all 0.28s cubic-bezier(0.16,1,0.3,1); }
+    .result-banner { position: absolute; inset: auto 16px 16px 16px; padding: 16px 20px; border-radius: var(--radius-md); background: rgba(var(--ink2-rgb),0.94); border: 1px solid var(--border-strong); backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: space-between; gap: 14px; transform: translateY(14px); opacity: 0; pointer-events: none; transition: all 0.28s cubic-bezier(0.16,1,0.3,1); }
     .result-banner.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
     .result-banner.p1-win { border-color: var(--club-pink); box-shadow: 0 10px 35px rgba(232,0,234,0.28); }
-    .result-banner.p2-win { border-color: #ffffff; box-shadow: 0 10px 35px rgba(255,255,255,0.22); }
-    .result-banner.draw { border-color: var(--amber); box-shadow: 0 10px 35px rgba(255,255,255,0.2); }
-    .result-banner.invalid { border-color: var(--rose); box-shadow: 0 10px 35px rgba(255,255,255,0.2); }
+    .result-banner.p2-win { border-color: var(--fg); box-shadow: 0 10px 35px rgba(var(--fg-rgb),0.22); }
+    .result-banner.draw { border-color: var(--amber); box-shadow: 0 10px 35px rgba(var(--fg-rgb),0.2); }
+    .result-banner.invalid { border-color: var(--rose); box-shadow: 0 10px 35px rgba(var(--fg-rgb),0.2); }
     .result-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: 0.06em; }
     .result-banner.p1-win .result-title { color: var(--club-pink); }
-    .result-banner.p2-win .result-title { color: #ffffff; }
-    .result-banner.draw .result-title { color: #ffffff; }
-    .result-banner.invalid .result-title { color: #ffffff; }
+    .result-banner.p2-win .result-title { color: var(--fg); }
+    .result-banner.draw .result-title { color: var(--fg); }
+    .result-banner.invalid .result-title { color: var(--fg); }
     .result-detail { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
 
-    .camera-state-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 12px; background: radial-gradient(circle at 50% 40%, rgba(46,12,62,0.95), rgba(3,3,4,0.98)); z-index: 6; transition: opacity 0.25s ease; }
+    .camera-state-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; gap: 12px; background: radial-gradient(circle at 50% 40%, rgba(var(--ink2-rgb),0.95), rgba(var(--ink2-rgb),0.98)); z-index: 6; transition: opacity 0.25s ease; }
     .camera-state-overlay.hidden { opacity: 0; pointer-events: none; }
-    .state-icon-circle { width: 64px; height: 64px; border-radius: 50%; background: rgba(46,12,62,0.9); border: 1px solid var(--border-strong); display: grid; place-items: center; color: var(--club-pink); }
-    .state-icon-circle.error { color: var(--rose); border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.12); }
+    .state-icon-circle { width: 64px; height: 64px; border-radius: 50%; background: rgba(var(--ink2-rgb),0.9); border: 1px solid var(--border-strong); display: grid; place-items: center; color: var(--club-pink); }
+    .state-icon-circle.error { color: var(--rose); border-color: rgba(var(--fg-rgb),0.45); background: rgba(var(--fg-rgb),0.12); }
     .camera-state-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.05em; }
     .camera-state-desc { max-width: 440px; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; }
 
     .history-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow-x: auto; min-height: 46px; }
     .history-label { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; flex-shrink: 0; }
     .history-list { display: flex; align-items: center; gap: 6px; flex: 1; }
-    .history-chip { font-family: var(--font-mono); font-size: 0.7rem; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border-subtle); background: rgba(18,18,20,0.88); color: var(--text-secondary); white-space: nowrap; }
+    .history-chip { font-family: var(--font-mono); font-size: 0.7rem; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border-subtle); background: rgba(var(--ink2-rgb),0.88); color: var(--text-secondary); white-space: nowrap; }
     .history-chip.p1 { border-color: rgba(232,0,234,0.45); color: #f385f4; }
-    .history-chip.p2 { border-color: rgba(255,255,255,0.45); color: #ffffff; }
-    .history-chip.draw { border-color: rgba(255,255,255,0.35); color: #ffffff; }
+    .history-chip.p2 { border-color: rgba(var(--fg-rgb),0.45); color: var(--fg); }
+    .history-chip.draw { border-color: rgba(var(--fg-rgb),0.35); color: var(--fg); }
 
     .controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); backdrop-filter: blur(14px); flex-wrap: wrap; }
     .control-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 12px; border: 1px solid transparent; font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: all 0.18s ease; text-transform: uppercase; }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
-    .btn-primary { background: linear-gradient(135deg, #e800ea, #b000b3 48%, #1c0329); color: #ffffff; border-color: rgba(255,255,255,0.18); box-shadow: 0 6px 24px rgba(232,0,234,0.35); }
+    .btn-primary { background: linear-gradient(135deg, #e800ea, #b000b3 48%, #1c0329); color: #ffffff; border-color: rgba(var(--fg-rgb),0.18); box-shadow: 0 6px 24px rgba(232,0,234,0.35); }
     .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 32px rgba(232,0,234,0.5); }
     .btn-primary.pulse-ready { animation: btn-pulse 2s infinite; }
-    .btn-secondary { background: rgba(46,12,62,0.9); border-color: var(--border-strong); color: var(--text-primary); }
-    .btn-secondary:hover:not(:disabled) { background: rgba(39,39,42,0.95); border-color: rgba(255,255,255,0.4); }
-    .btn-danger { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #ffffff; }
-    .btn-danger:hover:not(:disabled) { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.6); }
+    .btn-secondary { background: rgba(var(--ink2-rgb),0.9); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { background: rgba(var(--ink2-rgb),0.95); border-color: rgba(var(--fg-rgb),0.4); }
+    .btn-danger { background: rgba(var(--fg-rgb),0.12); border-color: rgba(var(--fg-rgb),0.35); color: var(--fg); }
+    .btn-danger:hover:not(:disabled) { background: rgba(var(--fg-rgb),0.22); border-color: rgba(var(--fg-rgb),0.6); }
 
-    .mode-switch { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(28,3,41,0.9); border: 1px solid var(--border-subtle); gap: 4px; }
+    .mode-switch { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(var(--ink-rgb),0.9); border: 1px solid var(--border-subtle); gap: 4px; }
     .mode-btn { padding: 7px 13px; border-radius: 9px; border: none; background: transparent; color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
     .mode-btn.active { background: rgba(232,0,234,0.18); color: var(--club-pink); box-shadow: inset 0 0 0 1px rgba(232,0,234,0.45); }
 
-    .toggle-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer; user-select: none; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(28,3,41,0.65); }
+    .toggle-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--text-secondary); cursor: pointer; user-select: none; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(var(--ink-rgb),0.65); }
     .toggle-label input { accent-color: var(--club-pink); width: 15px; height: 15px; cursor: pointer; }
 
     /* Welcome Modal Overlay */
-    .welcome-screen { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: radial-gradient(circle at 50% 25%, rgba(232,0,234,0.16), rgba(4,4,5,0.97)); backdrop-filter: blur(18px); transition: opacity 0.3s ease, visibility 0.3s ease; }
+    .welcome-screen { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: radial-gradient(circle at 50% 25%, rgba(232,0,234,0.16), rgba(var(--ink2-rgb),0.97)); backdrop-filter: blur(18px); transition: opacity 0.3s ease, visibility 0.3s ease; }
     .welcome-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .welcome-card { width: 100%; max-width: 760px; margin: auto; background: rgba(28,3,41,0.96); border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 28px 32px 32px; box-shadow: 0 30px 90px rgba(0,0,0,0.8), 0 0 60px rgba(232,0,234,0.12); display: flex; flex-direction: column; gap: 20px; }
+    .welcome-card { width: 100%; max-width: 760px; margin: auto; background: rgba(var(--ink-rgb),0.96); border: 1px solid rgba(var(--fg-rgb),0.2); border-radius: 24px; padding: 28px 32px 32px; box-shadow: 0 30px 90px rgba(0,0,0,0.8), 0 0 60px rgba(232,0,234,0.12); display: flex; flex-direction: column; gap: 20px; }
     .welcome-badge { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: var(--club-pink); background: rgba(232,0,234,0.12); border: 1px solid rgba(232,0,234,0.38); }
     .welcome-title { font-family: var(--font-display); font-size: clamp(1.7rem,3.8vw,2.5rem); font-weight: 900; line-height: 1.12; letter-spacing: 0.04em; }
-    .welcome-title span { background: linear-gradient(90deg, var(--club-pink), var(--club-pink-light) 45%, #ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .welcome-title span { background: linear-gradient(90deg, var(--club-pink), var(--club-pink-light) 45%, var(--fg)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .welcome-lead { font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary); }
     .welcome-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
-    .guide-card { padding: 14px; border-radius: 14px; background: rgba(28,3,41,0.88); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+    .guide-card { padding: 14px; border-radius: 14px; background: rgba(var(--ink-rgb),0.88); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
     .guide-card h3 { font-family: var(--font-display); font-size: 0.82rem; letter-spacing: 0.08em; color: var(--text-primary); }
     .guide-card p { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; }
-    .setup-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(232,0,234,0.16), rgba(28,3,41,0.85) 50%, rgba(255,255,255,0.12)); border: 1px solid var(--border-subtle); font-size: 0.8rem; }
+    .setup-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(232,0,234,0.16), rgba(var(--ink-rgb),0.85) 50%, rgba(var(--fg-rgb),0.12)); border: 1px solid var(--border-subtle); font-size: 0.8rem; }
     .setup-side strong { display: block; font-family: var(--font-display); font-size: 0.82rem; margin-bottom: 2px; }
     .setup-side.left strong { color: var(--club-pink); }
     .setup-side.right { text-align: right; }
-    .setup-side.right strong { color: #ffffff; }
+    .setup-side.right strong { color: var(--fg); }
     .welcome-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
     .privacy-note { font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono); }
 
     /* Match Champion Modal */
-    .champion-overlay { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(28,3,41,0.95), rgba(4,4,5,0.97)); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .champion-overlay { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(var(--ink-rgb),0.95), rgba(var(--ink2-rgb),0.97)); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .champion-overlay.visible { opacity: 1; pointer-events: auto; }
     .champion-title { font-family: var(--font-display); font-size: clamp(1.5rem,3.6vw,2.3rem); font-weight: 900; letter-spacing: 0.08em; }
     .champion-overlay.p1 .champion-title { color: var(--club-pink); text-shadow: 0 0 30px var(--p1-glow); }
-    .champion-overlay.p2 .champion-title { color: #ffffff; text-shadow: 0 0 30px rgba(255,255,255,0.4); }
+    .champion-overlay.p2 .champion-title { color: var(--fg); text-shadow: 0 0 30px rgba(var(--fg-rgb),0.4); }
 
     @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1);} 50% { opacity:0.45; transform:scale(0.8);} }
     @keyframes count-pop { 0% { opacity:0.45; transform:scale(1.42);} 45% { opacity:1; transform:scale(0.96);} 100% { opacity:1; transform:scale(1);} }
-    @keyframes btn-pulse { 0%,100% { box-shadow:0 6px 24px rgba(232,0,234,0.35);} 50% { box-shadow:0 6px 34px rgba(232,0,234,0.65), 0 0 22px rgba(255,255,255,0.35);} }
+    @keyframes btn-pulse { 0%,100% { box-shadow:0 6px 24px rgba(232,0,234,0.35);} 50% { box-shadow:0 6px 34px rgba(232,0,234,0.65), 0 0 22px rgba(var(--fg-rgb),0.35);} }
 
     @media (max-width: 1120px) {
       .arena-grid { grid-template-columns: 1fr 1fr; }
@@ -307,7 +308,29 @@
       .club-swatches { justify-content: center; }
       .welcome-club-head .club-logo-tile img { height: 52px; }
     }
-  </style>
+  
+    [data-theme="light"] { --ink-rgb:255,255,255; --ink2-rgb:250,232,251; --fg-rgb:28,3,41; --fg:#1c0329; --bg-void:#ffffff; --p2:#1c0329; color-scheme:light; }
+    [data-theme="light"] body { background-color:#ffffff; }
+    [data-theme="light"] .camera-frame, [data-theme="light"] .camera-frame * { --fg:#ffffff; --fg-rgb:255,255,255; --ink-rgb:28,3,41; }
+    [data-theme="light"] .btn-primary, [data-theme="light"] .btn-primary * { color:#ffffff; }
+    .modal { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(var(--ink-rgb),0.82); backdrop-filter:blur(6px); overflow-y:auto; }
+    .modal[hidden] { display:none; }
+    .modal-card { width:100%; max-width:640px; margin:auto; padding:26px 28px; border-radius:22px; background:rgb(var(--ink-rgb)); border:1px solid rgba(232,0,234,0.5); box-shadow:0 24px 80px rgba(232,0,234,0.25); color:var(--fg); }
+    .modal-card h2 { font-family:var(--font-display); font-size:1.25rem; margin-bottom:8px; }
+    .modal-card p { color:var(--text-secondary); line-height:1.5; margin-bottom:12px; font-size:0.92rem; }
+    .modal-steps { display:flex; gap:6px; margin-bottom:16px; }
+    .modal-steps i { flex:1; height:5px; border-radius:9px; background:rgba(var(--fg-rgb),0.15); }
+    .modal-steps i.on { background:#e800ea; }
+    .modal-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .modal-row > div { padding:12px 8px; text-align:center; border-radius:14px; border:1px solid rgba(var(--fg-rgb),0.18); font-size:0.78rem; }
+    .modal-row b { display:block; margin-top:6px; font-family:var(--font-display); font-size:0.8rem; color:#e800ea; }
+    .modal-row svg { color:#e800ea; }
+    .modal-actions { display:flex; gap:10px; justify-content:space-between; align-items:center; margin-top:18px; flex-wrap:wrap; }
+    .teach-counts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .teach-counts button { padding:12px 6px; }
+    .teach-live { font-family:var(--font-mono); font-size:0.8rem; padding:8px 12px; border-radius:10px; border:1px dashed rgba(232,0,234,0.6); margin-bottom:10px; }
+    [data-theme="light"] .camera-frame, [data-theme="light"] .camera-frame * { --ink2-rgb:46,12,62; }
+</style>
 </head>
 <body>
   <!-- Welcome Screen -->
@@ -389,6 +412,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
           Enable Camera &amp; Play
         </button>
+        <button id="welcome-help-btn" type="button" class="btn btn-secondary">? How to play</button>
       </div>
     </div>
   </section>
@@ -411,6 +435,8 @@
         <div id="game-status-pill" class="pill accent"><span class="dot"></span><span id="game-status-text">WAITING FOR CAMERA</span></div>
         <div id="camera-status-pill" class="pill"><span class="dot"></span><span id="camera-status-text">CAMERA OFF</span></div>
         <div id="ai-status-pill" class="pill"><span class="dot"></span><span id="ai-status-text">AI IDLE</span></div>
+        <button id="help-btn" type="button" class="icon-btn" title="How to play">? How to play</button>
+        <button id="theme-btn" type="button" class="icon-btn" title="Switch light / dark mode" aria-label="Switch light or dark mode">Light mode</button>
         <button id="sound-toggle-btn" type="button" class="icon-btn active" title="Toggle sound effects" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> SFX ON</button>
       </div>
     </header>
@@ -527,6 +553,7 @@
           <button id="mode-first3-btn" type="button" class="mode-btn active" data-mode="first3">First to 3</button>
           <button id="mode-unlimited-btn" type="button" class="mode-btn" data-mode="unlimited">Unlimited</button>
         </div>
+        <button id="teach-btn" type="button" class="btn btn-secondary">Teach the AI</button>
         <button id="stop-camera-btn" type="button" class="btn btn-danger" disabled>Stop Camera</button>
       </div>
     </footer>
@@ -534,6 +561,34 @@
     <div class="club-footer-strip">
       <span class="club-footer-logo"><img src="assets/logo.png" alt="Official club logo" /></span>
       <!-- <span>OFFICIAL CLUB COLOURS — <strong class="cf-pink">PINK</strong> / <strong style="color:#ffffff;">BLACK</strong> / <strong class="cf-white">WHITE</strong> • ORIGINAL CREST PRESERVED • VIDEO STAYS LOCAL</span> -->
+    </div>
+  </div>
+
+  <div class="modal" id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+    <div class="modal-card">
+      <div class="modal-steps" id="howto-dots"></div>
+      <h2 id="howto-title"></h2>
+      <div id="howto-body"></div>
+      <label class="toggle-label"><input type="checkbox" id="howto-hide" /> Don't show this again when I open the game</label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="howto-skip">Skip</button>
+        <span><button type="button" class="btn btn-secondary" id="howto-back">Back</button> <button type="button" class="btn btn-primary" id="howto-next">Next</button></span>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="teach" role="dialog" aria-modal="true" aria-labelledby="teach-title" hidden>
+    <div class="modal-card">
+      <h2 id="teach-title">Teach the AI your hands</h2>
+      <p>Make a gesture, hold it still, then press its button. The AI records 30 snapshots of your hand and learns to recognise it, from any angle and for either hand. Record each gesture a few times, with different people if you like.</p>
+      <div class="teach-live" id="teach-live">Live: no hand</div>
+      <div class="teach-counts">
+        <button type="button" class="btn btn-secondary" data-rec="ROCK">Record ROCK<br><small id="cnt-ROCK">0 samples</small></button>
+        <button type="button" class="btn btn-secondary" data-rec="PAPER">Record PAPER<br><small id="cnt-PAPER">0 samples</small></button>
+        <button type="button" class="btn btn-secondary" data-rec="SCISSORS">Record SCISSORS<br><small id="cnt-SCISSORS">0 samples</small></button>
+      </div>
+      <p id="teach-msg">Enable the camera first, then record each gesture.</p>
+      <label class="toggle-label"><input type="checkbox" id="knn-toggle" checked /> Use my trained AI (needs 8+ samples of each gesture)</label>
+      <div class="modal-actions"><button type="button" class="btn btn-danger" id="teach-clear">Clear training</button><button type="button" class="btn btn-primary" id="teach-close">Done</button></div>
     </div>
   </div>
 
@@ -569,43 +624,38 @@
       function dist2D(a,b){ const dx=a.x-b.x; const dy=a.y-b.y; return Math.hypot(dx,dy); }
       function fingerCosAngle(mcp,pip,tip){ const v1x=pip.x-mcp.x,v1y=pip.y-mcp.y,v2x=tip.x-pip.x,v2y=tip.y-pip.y; const m1=Math.hypot(v1x,v1y),m2=Math.hypot(v2x,v2y); if(m1<1e-5||m2<1e-5) return 0; return (v1x*v2x+v1y*v2y)/(m1*m2); }
 
-      function classifyHandLandmarks(lm){
-        if(!lm||lm.length<21) return {gesture:'UNKNOWN',confidence:0,fingers:[false,false,false,false,false]};
-        const wrist=lm[0]; const palmSize=Math.max(dist2D(wrist,lm[9]),1e-4);
-        const specs=[{mcp:5,pip:6,tip:8},{mcp:9,pip:10,tip:12},{mcp:13,pip:14,tip:16},{mcp:17,pip:18,tip:20}];
-        const states=[],ratios=[];
-        for(const f of specs){
-          const dTip=dist2D(lm[f.tip],wrist),dPip=dist2D(lm[f.pip],wrist),dMcp=dist2D(lm[f.mcp],wrist);
-          const ratio=dTip/Math.max(dPip,1e-4); const cosA=fingerCosAngle(lm[f.mcp],lm[f.pip],lm[f.tip]); ratios.push(ratio);
-          if(ratio>1.12&&cosA>0.35&&dTip>dMcp*1.32) states.push('EXTENDED');
-          else if(ratio<1.04||(dTip<dMcp*1.24&&cosA<0.32)) states.push('FOLDED');
-          else states.push('MID');
-        }
-        const thumbSpread=dist2D(lm[4],lm[17])/palmSize;
-        const thumbToIndexMcp=dist2D(lm[4],lm[5])/palmSize;
-        const thumbCos=fingerCosAngle(lm[2],lm[3],lm[4]);
-        let thumbState='MID';
-        if(thumbSpread>1.02&&thumbToIndexMcp>0.52&&thumbCos>0.25) thumbState='EXTENDED';
-        else if(thumbSpread<0.95||thumbToIndexMcp<0.50) thumbState='FOLDED';
-        const fingersBool=[thumbState==='EXTENDED',states[0]==='EXTENDED',states[1]==='EXTENDED',states[2]==='EXTENDED',states[3]==='EXTENDED'];
-        const [idx,mid,rng,pnk]=states;
-        if(idx==='FOLDED'&&mid==='FOLDED'&&rng==='FOLDED'&&pnk==='FOLDED'&&thumbSpread<1.28){
-          const avg=(ratios[0]+ratios[1]+ratios[2]+ratios[3])/4; return {gesture:'ROCK',confidence:Math.min(1,Math.max(0.72,1.18-avg*0.28)),fingers:fingersBool};
-        }
-        if(idx==='EXTENDED'&&mid==='EXTENDED'&&rng==='EXTENDED'&&pnk==='EXTENDED'&&thumbState==='EXTENDED'){
-          const avg=(ratios[0]+ratios[1]+ratios[2]+ratios[3])/4; return {gesture:'PAPER',confidence:Math.min(1,Math.max(0.75,(avg-1.0)*1.4)),fingers:fingersBool};
-        }
-        if(idx==='EXTENDED'&&mid==='EXTENDED'&&rng==='FOLDED'&&pnk==='FOLDED'){
-          const vSpread=dist2D(lm[8],lm[12])/palmSize;
-          if(vSpread>=0.18) return {gesture:'SCISSORS',confidence:Math.min(1,Math.max(0.74,0.72+vSpread*0.55)),fingers:fingersBool};
-        }
-        return {gesture:'UNKNOWN',confidence:0,fingers:fingersBool};
+      // Soft-scoring classifier: every finger gets an "extended" score from 0 to 1 (distance from the wrist
+      // + bend angle, corrected for the camera aspect ratio). The gesture with the lowest mismatch wins,
+      // and only if it clearly beats the next one. The thumb is ignored, as it is often hidden when the hand is raised.
+      const clamp01=v=>Math.max(0,Math.min(1,v));
+      const aspectRatio=()=>{ const v=dom&&dom.video; return v&&v.videoWidth?v.videoWidth/v.videoHeight:16/9; };
+      const d2=(a,b,asp)=>Math.hypot((a.x-b.x)*asp,a.y-b.y);
+      function fingerExtension(lm,mcp,pip,tip,asp){
+        const w=lm[0], r=d2(lm[tip],w,asp)/Math.max(d2(lm[pip],w,asp),1e-4);
+        const v1x=(lm[pip].x-lm[mcp].x)*asp, v1y=lm[pip].y-lm[mcp].y, v2x=(lm[tip].x-lm[pip].x)*asp, v2y=lm[tip].y-lm[pip].y;
+        const m=Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y), cos=m<1e-8?0:(v1x*v2x+v1y*v2y)/m;
+        return 0.5*clamp01((r-0.9)/0.35)+0.5*clamp01((cos+0.1)/0.9);
+      }
+      const TEMPLATES={ROCK:[0,0,0,0],PAPER:[1,1,1,1],SCISSORS:[1,1,0,0]};
+      function ruleClassify(lm){
+        const none={gesture:'UNKNOWN',confidence:0,fingers:[false,false,false,false,false]};
+        if(!lm||lm.length<21) return none;
+        const asp=aspectRatio();
+        const e=[[5,6,8],[9,10,12],[13,14,16],[17,18,20]].map(([m,p,t])=>fingerExtension(lm,m,p,t,asp));
+        const palm=Math.max(d2(lm[0],lm[9],asp),1e-4), thumbOut=d2(lm[4],lm[17],asp)/palm>1.0;
+        const fingers=[thumbOut,...e.map(v=>v>0.6)];
+        const ranked=Object.entries(TEMPLATES).map(([g,t])=>({g,cost:t.reduce((acc,x,i)=>acc+Math.abs(e[i]-x),0)/4})).sort((x,y)=>x.cost-y.cost);
+        const [best,second]=ranked;
+        if(best.cost>0.38||second.cost-best.cost<0.12) return {...none,fingers};
+        return {gesture:best.g,confidence:Math.round((1-best.cost)*100)/100,fingers};
       }
 
       class GestureStabilizer{
-        constructor(ws=7,rc=5){ this.windowSize=ws; this.requiredCount=rc; this.buffer=[]; this.lastSeenAt=0; this.missedFrames=0; this.stableGesture='UNKNOWN'; this.stability=0; this.fingers=[false,false,false,false,false]; this.detected=false; }
-        push(pred,now){ this.lastSeenAt=now; this.missedFrames=0; this.detected=true; this.fingers=pred.fingers; this.buffer.push(pred); if(this.buffer.length>this.windowSize) this.buffer.shift(); const c={ROCK:0,PAPER:0,SCISSORS:0,UNKNOWN:0}; for(const i of this.buffer)c[i.gesture]++; let best='UNKNOWN',bc=0; for(const g of ['ROCK','PAPER','SCISSORS']) if(c[g]>bc){best=g;bc=c[g];} this.stability=Math.min(100,Math.round((bc/this.requiredCount)*100)); this.stableGesture=bc>=this.requiredCount?best:'UNKNOWN'; }
+        constructor(ws=7,rc=5){ this.windowSize=ws; this.requiredCount=rc; this.buffer=[]; this.lastSeenAt=0; this.missedFrames=0; this.stableGesture='UNKNOWN'; this.stability=0; this.fingers=[false,false,false,false,false]; this.detected=false; this.lastClear=null; }
+        push(pred,now){ this.lastSeenAt=now; this.missedFrames=0; this.detected=true; this.fingers=pred.fingers; this.buffer.push(pred); if(this.buffer.length>this.windowSize) this.buffer.shift(); const c={ROCK:0,PAPER:0,SCISSORS:0,UNKNOWN:0}; for(const i of this.buffer)c[i.gesture]++; let best='UNKNOWN',bc=0; for(const g of ['ROCK','PAPER','SCISSORS']) if(c[g]>bc){best=g;bc=c[g];} this.stability=Math.min(100,Math.round((bc/this.requiredCount)*100)); this.stableGesture=bc>=this.requiredCount?best:'UNKNOWN'; if(this.stableGesture!=='UNKNOWN') this.lastClear={gesture:this.stableGesture,at:now}; }
         markMissing(now){ this.missedFrames+=1; if(this.missedFrames>=4&&now-this.lastSeenAt>420) this.reset(); }
+        forgetClear(){ this.lastClear=null; }
+        recentClear(now,maxAge=3000){ return this.lastClear&&now-this.lastClear.at<=maxAge?this.lastClear.gesture:null; }
         reset(){ this.buffer=[]; this.missedFrames=0; this.stableGesture='UNKNOWN'; this.stability=0; this.fingers=[false,false,false,false,false]; this.detected=false; }
       }
 
@@ -618,7 +668,7 @@
         return {outcome:'P2',headline:'PLAYER 2 WINS!',detail:`${p2} ${beats[p2].verb} ${p1}`};
       }
 
-      const appState={phase:'WELCOME',mode:'first3',scores:{p1:0,p2:0},roundNumber:0,history:[],lockedGestures:{p1:null,p2:null},autoStart:false,bothReadySince:0,cameraActive:false,modelReady:false,fps:0};
+      const appState={held:{p1:false,p2:false},phase:'WELCOME',mode:'first3',scores:{p1:0,p2:0},roundNumber:0,history:[],lockedGestures:{p1:null,p2:null},autoStart:false,bothReadySince:0,cameraActive:false,modelReady:false,fps:0};
       const stabilizers={p1:new GestureStabilizer(7,5),p2:new GestureStabilizer(7,5)};
       let latestHands={p1:null,p2:null}; let timers=[]; let captureDeadline=0,captureStartAt=0;
       function clearAllTimers(){timers.forEach(id=>clearTimeout(id)); timers=[];}
@@ -653,7 +703,7 @@
         d.stage.classList.toggle('locked',locked);
         const ik=GESTURE_SVGS[shown]?shown:'UNKNOWN'; if(uiCache[`${key}Icon`]!==ik){d.iconWrap.innerHTML=GESTURE_SVGS[ik]; uiCache[`${key}Icon`]=ik;}
         const rec=shown==='ROCK'||shown==='PAPER'||shown==='SCISSORS'; d.iconWrap.className=`gesture-icon-wrap ${rec?'active':'unknown'}`;
-        if(locked){ d.gestureName.textContent=shown==='NONE'?'NO HAND':shown; d.gestureSub.textContent=rec?'Captured at GO!':'Not recognized on GO!'; }
+        if(locked){ d.gestureName.textContent=shown==='NONE'?'NO HAND':shown; d.gestureSub.textContent=rec?(appState.held[key]?'Last clear move used':'Captured at GO!'):'Not recognized on GO!'; }
         else if(appState.phase==='COUNTDOWN'){ d.gestureName.textContent=s.detected?'HOLDING...':'NO HAND'; d.gestureSub.textContent='Locked on GO! signal'; }
         else if(!s.detected){ d.gestureName.textContent='WAITING'; d.gestureSub.textContent=key==='p1'?'Show hand in left zone':'Show hand in right zone'; }
         else if(shown==='UNKNOWN'){ d.gestureName.textContent='UNKNOWN'; d.gestureSub.textContent='Hold Rock, Paper, or Scissors'; }
@@ -689,15 +739,28 @@
       function startRound(){
         if(!appState.cameraActive||!appState.modelReady) return; if(appState.phase==='COUNTDOWN'||appState.phase==='CAPTURE') return;
         if(appState.phase==='MATCH_OVER') resetScores(false);
-        clearAllTimers(); appState.phase='COUNTDOWN'; appState.lockedGestures={p1:null,p2:null}; appState.bothReadySince=0;
+        clearAllTimers(); stabilizers.p1.forgetClear(); stabilizers.p2.forgetClear(); appState.held={p1:false,p2:false}; appState.phase='COUNTDOWN'; appState.lockedGestures={p1:null,p2:null}; appState.bothReadySince=0;
         dom.resultBanner.className='result-banner'; dom.championOverlay.className='champion-overlay'; dom.players.p1.card.classList.remove('winner-glow'); dom.players.p2.card.classList.remove('winner-glow');
         updateHeaderAndControls(); updatePlayerCard('p1'); updatePlayerCard('p2');
         [{delay:0,label:'3',hint:'PREPARE YOUR HAND — NOT ACCEPTED YET'},{delay:850,label:'2',hint:'STAY IN YOUR ZONE — WAIT FOR GO!'},{delay:1700,label:'1',hint:'GET READY TO THROW!'}].forEach(s=>timers.push(setTimeout(()=>{if(appState.phase!=='COUNTDOWN')return; showCountdownStep(s.label,s.hint,false); SoundFX.tick();},s.delay)));
-        timers.push(setTimeout(()=>{ if(appState.phase!=='COUNTDOWN')return; appState.phase='CAPTURE'; stabilizers.p1.reset(); stabilizers.p2.reset(); captureStartAt=performance.now(); captureDeadline=captureStartAt+1200; showCountdownStep('GO!','HOLD YOUR GESTURE STEADY!',true); SoundFX.go(); updateHeaderAndControls(); },2550));
+        timers.push(setTimeout(()=>{ if(appState.phase!=='COUNTDOWN')return; appState.phase='CAPTURE'; stabilizers.p1.reset(); stabilizers.p2.reset(); captureStartAt=performance.now(); captureDeadline=captureStartAt+1600; showCountdownStep('GO!','HOLD YOUR GESTURE STEADY!',true); SoundFX.go(); updateHeaderAndControls(); },2550));
+      }
+      // Auto-play: after each result, wait, then get ready for the next round (the existing auto-start
+      // starts it once both players hold a hand in view). Stops as soon as Auto-Start is turned off.
+      const AUTO_ROUND_DELAY=3, AUTO_MATCH_DELAY=6;
+      function autoNext(matchOver){
+        let left=matchOver?AUTO_MATCH_DELAY:AUTO_ROUND_DELAY; const label=matchOver?'New Match':'Play Again';
+        const tick=()=>{
+          if(!appState.autoStart||(appState.phase!=='RESULT'&&appState.phase!=='MATCH_OVER')){ dom.bannerNextBtn.textContent=label; return; }
+          if(left<=0){ prepareNextRound(); return; }
+          dom.bannerNextBtn.textContent=`${label} in ${left}s`; left--; timers.push(setTimeout(tick,1000));
+        };
+        tick();
       }
       function finalizeCapture(){
         if(appState.phase!=='CAPTURE') return; dom.countdownLayer.classList.remove('visible');
-        const g1=stabilizers.p1.detected?stabilizers.p1.stableGesture:'NONE'; const g2=stabilizers.p2.detected?stabilizers.p2.stableGesture:'NONE';
+        const nowT=performance.now(); const pick=k=>{ const st=stabilizers[k]; if(st.detected&&st.stableGesture!=='UNKNOWN') return st.stableGesture; const kept=st.recentClear(nowT); if(kept){appState.held[k]=true; return kept;} return st.detected?'UNKNOWN':'NONE'; };
+        const g1=pick('p1'); const g2=pick('p2');
         appState.lockedGestures={p1:g1,p2:g2}; const res=evaluateRound(g1,g2); appState.roundNumber+=1;
         if(res.outcome==='P1') appState.scores.p1+=1; if(res.outcome==='P2') appState.scores.p2+=1;
         appState.history.push({round:appState.roundNumber,p1:g1==='NONE'?'—':g1,p2:g2==='NONE'?'—':g2,outcome:res.outcome});
@@ -708,7 +771,7 @@
         else if(res.outcome==='P2'){dom.players.p2.card.classList.add('winner-glow'); dom.resultBanner.className='result-banner visible p2-win'; if(!winner)SoundFX.win();}
         else if(res.outcome==='DRAW'){dom.resultBanner.className='result-banner visible draw'; SoundFX.draw();}
         else {dom.resultBanner.className='result-banner visible invalid'; SoundFX.invalid();}
-        dom.resultTitle.textContent=res.headline; dom.resultDetail.textContent=res.detail; dom.bannerNextBtn.textContent=winner?'New Match':'Play Again';
+        dom.resultTitle.textContent=res.headline; dom.resultDetail.textContent=res.detail; dom.bannerNextBtn.textContent=winner?'New Match':'Play Again'; if(appState.autoStart) autoNext(Boolean(winner));
         if(winner){ SoundFX.champion(); dom.championOverlay.className=`champion-overlay visible ${winner==='P1'?'p1':'p2'}`; dom.championTitle.textContent=winner==='P1'?'PLAYER 1 CHAMPION!':'PLAYER 2 CHAMPION!'; dom.championSub.textContent=`First to 3 Victory • Final Score ${appState.scores.p1} – ${appState.scores.p2}`; }
       }
       function prepareNextRound(){ clearAllTimers(); if(appState.phase==='MATCH_OVER') resetScores(false); appState.phase='IDLE'; appState.lockedGestures={p1:null,p2:null}; appState.bothReadySince=0; dom.countdownLayer.classList.remove('visible'); dom.resultBanner.className='result-banner'; dom.championOverlay.className='champion-overlay'; dom.players.p1.card.classList.remove('winner-glow'); dom.players.p2.card.classList.remove('winner-glow'); updateHeaderAndControls(); updatePlayerCard('p1'); updatePlayerCard('p2'); }
@@ -725,6 +788,7 @@
           let sx=0; for(const idx of [0,5,9,13,17]) sx+=(1-raw[idx].x); const px=sx/5, ps=dist2D(raw[0],raw[9]);
           if(px<0.5){ if(!p1c||ps>p1c.palmSize) p1c={rawLm:raw,palmDisplayX:px,palmSize:ps}; } else { if(!p2c||ps>p2c.palmSize) p2c={rawLm:raw,palmDisplayX:px,palmSize:ps}; }
         }
+        if(teach.rec) teachCapture((p1c||p2c)&&(p1c||p2c).rawLm);
         if(p1c){ stabilizers.p1.push(classifyHandLandmarks(p1c.rawLm),now); latestHands.p1={rawLm:p1c.rawLm,gesture:stabilizers.p1.stableGesture,stability:stabilizers.p1.stability}; } else { stabilizers.p1.markMissing(now); latestHands.p1=null; }
         if(p2c){ stabilizers.p2.push(classifyHandLandmarks(p2c.rawLm),now); latestHands.p2={rawLm:p2c.rawLm,gesture:stabilizers.p2.stableGesture,stability:stabilizers.p2.stability}; } else { stabilizers.p2.markMissing(now); latestHands.p2=null; }
         if(appState.phase==='CAPTURE'){
@@ -811,7 +875,7 @@
       function stopCamera(showOverlay=true){
         clearAllTimers(); if(rafId){cancelAnimationFrame(rafId); rafId=null;}
         if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop()); mediaStream=null;}
-        dom.video.srcObject=null; appState.cameraActive=false; isSendingFrame=false; latestHands={p1:null,p2:null}; stabilizers.p1.reset(); stabilizers.p2.reset();
+        dom.video.srcObject=null; appState.cameraActive=false; isSendingFrame=false; latestHands={p1:null,p2:null}; stabilizers.p1.reset(); stabilizers.p2.reset(); stabilizers.p1.forgetClear(); stabilizers.p2.forgetClear();
         if(appState.phase==='COUNTDOWN'||appState.phase==='CAPTURE'){appState.phase='IDLE'; dom.countdownLayer.classList.remove('visible');}
         ctx.clearRect(0,0,dom.canvas.width,dom.canvas.height);
         if(showOverlay){ setPillState(dom.cameraStatusPill,dom.cameraStatusText,'','CAMERA STOPPED'); showCameraOverlay('CAMERA STOPPED','Your webcam stream has been released. Click below to restart the arena.',false,'Restart Camera'); }
@@ -827,10 +891,83 @@
       dom.bannerNextBtn.addEventListener('click',()=>{prepareNextRound(); startRound();});
       dom.championRematchBtn.addEventListener('click',()=>{resetScores(true); startRound();});
       dom.resetScoreBtn.addEventListener('click',()=>resetScores(true));
-      dom.autoStartToggle.addEventListener('change',e=>{appState.autoStart=e.target.checked; appState.bothReadySince=0;});
+      dom.autoStartToggle.addEventListener('change',e=>{appState.autoStart=e.target.checked; appState.bothReadySince=0; if(appState.autoStart&&(appState.phase==='RESULT'||appState.phase==='MATCH_OVER')){ clearAllTimers(); autoNext(appState.phase==='MATCH_OVER'); } });
       dom.modeBtns.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
       dom.welcomeModeBtns.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.welcomeMode)));
       dom.soundToggleBtn.addEventListener('click',()=>{ const n=!SoundFX.isEnabled(); SoundFX.setEnabled(n); dom.soundToggleBtn.classList.toggle('active',n); dom.soundToggleBtn.setAttribute('aria-pressed',String(n)); dom.soundToggleBtn.lastChild.textContent=n?' SFX ON':' SFX OFF'; });
+
+      // ===== Teach the AI: k-nearest-neighbour model trained in the browser =====
+      // A hand is turned into 40 numbers (shape only: moved to the wrist, scaled by palm size, rotated so the
+      // palm points up), so it works at any distance, angle or position. Each sample is also stored mirrored (left/right hand).
+      const teach={samples:[],rec:null,count:0,use:true,source:'rules',last:'UNKNOWN'};
+      try{ teach.samples=JSON.parse(localStorage.getItem('rps_knn_v1')||'[]'); }catch(_){}
+      function handFeature(lm,mirror=false){
+        const asp=aspectRatio(), w=lm[0], pts=lm.map(p=>[(p.x-w.x)*asp,p.y-w.y]);
+        const sc=Math.max(Math.hypot(pts[9][0],pts[9][1]),1e-4), ang=Math.atan2(pts[9][0],-pts[9][1]), c=Math.cos(ang), s=Math.sin(ang), out=[];
+        for(let i=1;i<21;i++){ const x=(pts[i][0]*c+pts[i][1]*s)/sc, y=(-pts[i][0]*s+pts[i][1]*c)/sc; out.push(mirror?-x:x,y); }
+        return out;
+      }
+      const teachCounts=()=>{ const n={ROCK:0,PAPER:0,SCISSORS:0}; teach.samples.forEach(x=>n[x.g]++); return n; };
+      function knnPredict(lm){
+        const n=teachCounts(); if(!teach.use||Math.min(n.ROCK,n.PAPER,n.SCISSORS)<16) return null; // 8 snapshots + their mirrors
+        const f=handFeature(lm), near=[];
+        for(const sm of teach.samples){ let d=0; for(let i=0;i<40;i++){ const t=f[i]-sm.f[i]; d+=t*t; } near.push({g:sm.g,d:Math.sqrt(d)}); }
+        near.sort((a,b)=>a.d-b.d); const top=near.slice(0,5), votes={};
+        top.forEach(t=>votes[t.g]=(votes[t.g]||0)+1);
+        const [g,v]=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0], avg=top.reduce((a,t)=>a+t.d,0)/5;
+        return v>=4&&avg<1.6?{g,c:v/5}:null;
+      }
+      function classifyHandLandmarks(lm){
+        const r=ruleClassify(lm); if(!lm||lm.length<21) return r;
+        const k=knnPredict(lm);
+        teach.source=k?'trained AI':'rules'; teach.last=k?k.g:r.gesture;
+        return k?{...r,gesture:k.g,confidence:k.c}:r;
+      }
+      function teachCapture(hand){
+        if(!teach.rec||!hand) return;
+        teach.samples.push({g:teach.rec,f:handFeature(hand)},{g:teach.rec,f:handFeature(hand,true)});
+        if(++teach.count>=30){ const g=teach.rec; teach.rec=null; try{localStorage.setItem('rps_knn_v1',JSON.stringify(teach.samples));}catch(_){} $t('teach-msg').textContent=`Saved 30 snapshots of ${g}. Record it again from another angle, or try the next gesture.`; }
+        teachRender();
+      }
+      const $t=id=>document.getElementById(id);
+      function teachRender(){ const n=teachCounts(); for(const g in n) $t('cnt-'+g).textContent=`${n[g]/2} samples`; }
+      function teachLive(){ if($t('teach').hidden) return; const seen=latestHands.p1||latestHands.p2; $t('teach-live').textContent=seen?`Live: ${teach.last} (${teach.source})`:'Live: no hand'; }
+      setInterval(teachLive,250);
+      document.querySelectorAll('[data-rec]').forEach(b=>b.addEventListener('click',()=>{
+        if(!appState.cameraActive){ $t('teach-msg').textContent='Enable the camera first.'; return; }
+        teach.rec=b.dataset.rec; teach.count=0; $t('teach-msg').textContent=`Recording ${teach.rec}… hold it still.`; }));
+      $t('teach-btn').addEventListener('click',()=>{ teachRender(); $t('teach').hidden=false; });
+      $t('teach-close').addEventListener('click',()=>{ teach.rec=null; $t('teach').hidden=true; });
+      $t('teach-clear').addEventListener('click',()=>{ teach.samples=[]; try{localStorage.removeItem('rps_knn_v1');}catch(_){} teachRender(); $t('teach-msg').textContent='Training cleared. The game uses the built-in rules again.'; });
+      $t('knn-toggle').addEventListener('change',e=>{ teach.use=e.target.checked; });
+
+      // ===== How to play + theme =====
+      const STEPS=[
+        {t:'1. Stand side by side',h:'<p>Player 1 stands on the <b>left</b> of the screen, Player 2 on the <b>right</b>. Show <b>one hand each</b>, palm towards the camera, in good light. Your video never leaves this computer.</p>'},
+        {t:'2. Make your move',h:'<p>Three moves. Hold them clearly:</p><div class="modal-row"><div>'+GESTURE_SVGS.ROCK+'<b>ROCK</b>closed fist</div><div>'+GESTURE_SVGS.PAPER+'<b>PAPER</b>all fingers open</div><div>'+GESTURE_SVGS.SCISSORS+'<b>SCISSORS</b>two fingers, like a V</div></div>'},
+        {t:'3. Wait for GO',h:'<p>Press <b>Start Round</b>. The countdown is <b>3, 2, 1, GO!</b> Get your move ready, then hold it steady at GO. If a move is unclear, the game uses your last clear one.</p>'},
+        {t:'4. Who wins?',h:'<p><b>Rock</b> beats Scissors. <b>Scissors</b> beats Paper. <b>Paper</b> beats Rock. Same move is a draw. In “First to 3” the first player with 3 points wins the match.</p><p>Tip: the “Teach the AI” button lets you train the game on your own hands.</p>'}];
+      let step=0, afterHowto=null;
+      function renderHowto(){
+        $t('howto-title').textContent=STEPS[step].t; $t('howto-body').innerHTML=STEPS[step].h;
+        $t('howto-dots').innerHTML=STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
+        $t('howto-back').style.visibility=step?'visible':'hidden';
+        $t('howto-next').textContent=step===STEPS.length-1?(afterHowto?"Let's play":'Got it'):'Next';
+      }
+      function openHowto(cb){ step=0; afterHowto=cb||null; renderHowto(); $t('howto').hidden=false; $t('howto-next').focus(); }
+      function closeHowto(){ $t('howto').hidden=true; try{ if($t('howto-hide').checked) localStorage.setItem('rps_hide_intro','1'); else localStorage.removeItem('rps_hide_intro'); }catch(_){} const cb=afterHowto; afterHowto=null; if(cb) cb(); }
+      $t('howto-next').addEventListener('click',()=>{ if(step<STEPS.length-1){step++; renderHowto();} else closeHowto(); });
+      $t('howto-back').addEventListener('click',()=>{ if(step>0){step--; renderHowto();} });
+      $t('howto-skip').addEventListener('click',closeHowto);
+      $t('help-btn').addEventListener('click',()=>openHowto(null)); $t('welcome-help-btn').addEventListener('click',()=>openHowto(null));
+      document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$t('howto').hidden) closeHowto(); if(!$t('teach').hidden) $t('teach-close').click(); } });
+      function setTheme(t){ document.documentElement.dataset.theme=t; try{localStorage.setItem('rps_theme',t);}catch(_){} $t('theme-btn').textContent=t==='light'?'Dark mode':'Light mode'; const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=t==='light'?'#ffffff':'#1c0329'; }
+      $t('theme-btn').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
+      setTheme(document.documentElement.dataset.theme||'dark');
+      // The guide opens every time the site is opened. "Skip" closes it; "Don't show this again" hides it on later visits.
+      let hideIntro=false; try{hideIntro=localStorage.getItem('rps_hide_intro')==='1';}catch(_){}
+      $t('howto-hide').checked=hideIntro;
+      if(!hideIntro) openHowto(null);
       window.addEventListener('beforeunload',cleanupResources);
 
       updateScoreUI(); updatePlayerCard('p1'); updatePlayerCard('p2'); updateHeaderAndControls();
