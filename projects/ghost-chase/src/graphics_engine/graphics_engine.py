@@ -965,7 +965,7 @@ class GraphicsEngine:
         )
 
         self._text(
-            getattr(self, "mode", "Ghost Chase").upper() + (" • SCRIPTED" if getattr(self,"scripted",False) else ""),
+            getattr(self, "mode", "Ghost Chase").upper() + " • " + getattr(self, "controller_label", ""),
             (18, self.header_height - 10),
             font="medium",
             anchor="bottomleft",
@@ -1301,7 +1301,7 @@ class GraphicsEngine:
         )
 
         self._text(
-            "SCRIPTED DEMO" if getattr(self, "scripted", False) else "FROZEN DQN POLICIES",
+            getattr(self, "controller_label", ""),
             (center_x, self.height - 12),
             color=self.graphics.secondary_text_color,
             font="small",

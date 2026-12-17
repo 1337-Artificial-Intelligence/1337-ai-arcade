@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .passages import geometry_features
 from .physics import PursuitPlan, clamp, get_effective_speed, plan_pursuit
 from src.config import Config, DEFAULT_CONFIG
 from .environment import EntityObservation
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
     import numpy as np
 
 # Observation layout
-OBSERVATION_VERSION = 5
+OBSERVATION_VERSION = 6
 
 OWN_FEATURES = 9
 
@@ -59,7 +60,8 @@ ESCAPE_FEATURES = (
     "escape_enabled", "absolute_survival_remaining", "challenge_duration", "door_present",
     "door_dx", "door_dy", "door_height", "door_open", "escape_remaining", "other_escaped", "at_gate",
 )
-OBSERVATION_SIZE = ESCAPE_OFFSET + len(ESCAPE_FEATURES)
+GEOMETRY_OFFSET = ESCAPE_OFFSET + len(ESCAPE_FEATURES)
+OBSERVATION_SIZE = GEOMETRY_OFFSET + 49
 OBSERVATION_SHAPE = (OBSERVATION_SIZE,)
 
 OBSERVATION_LOW = -1.0
@@ -586,6 +588,7 @@ def encode_observation(
 
     ]
 
+    features.extend(geometry_features(observation, config, pursuit))
     result = np.asarray(
         features,
         dtype=np.float32,

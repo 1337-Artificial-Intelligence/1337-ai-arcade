@@ -110,7 +110,8 @@ def test_hysteresis_is_visible_and_releases_for_a_better_interception():
     assert locked[6] == -1
     assert encode_observation(env.get_observation(near.entity_id))[9 + 7] == -1
     assert encode_observation(env.get_observation(far.entity_id))[9 + 7] == 1
-    assert np.array_equal(own[9:], locked[9:])
+    assert np.array_equal(own[9:102], locked[9:102])
+    assert own[-1] < 0 < locked[-1]
     env._state = replace(env.state, runners=(near, replace(far, position=Vector2(300, 690))))
     assert plan(env).target_id == near.entity_id
 
@@ -132,8 +133,8 @@ def test_signed_velocity_and_reverse_apples_in_both_observer_roles():
                 env.config.physics.ghost_reverse_speed) * env.config.physics.max_speed_multiplier
     own = encode_observation(env.get_observation(before.entity_id))
     other = encode_observation(env.get_observation("runner_0"))[9:17]
-    assert OBSERVATION_VERSION == 5
-    assert own.shape == (102,) and own.dtype == np.float32
+    assert OBSERVATION_VERSION == 6
+    assert own.shape == (151,) and own.dtype == np.float32
     assert own[1] * scale == pytest.approx(chosen.next_vx)
     assert own[2] * scale == pytest.approx(before.velocity.x)
     assert other[3] == own[2] < 0

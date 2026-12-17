@@ -331,6 +331,8 @@ def test_strict_and_budget_modes(tmp_path, runner):
         runner,
         "--set",
         'training.ghost_stages=["G1"]',
+        "--set", "physics.ghost_base_speed=20.0",
+        "--set", "training.gate_practice_probability=0.0",
         "--set",
         "training.assess_mastery=true",
     ]
@@ -362,7 +364,7 @@ def test_end_to_end_release_and_game(tmp_path, runner, monkeypatch):
     release = root / "release"
     manifest = verify_files(release)
     assert (
-        manifest["observation_version"] == 5 and manifest["verification"]["cpu_reload"]
+        manifest["observation_version"] == observations.OBSERVATION_VERSION and manifest["verification"]["cpu_reload"]
     )
     assert (
         manifest["held_out"]["mirror"]["rows"][0]["seed"]
@@ -421,7 +423,7 @@ def test_end_to_end_release_and_game(tmp_path, runner, monkeypatch):
         verify_files(release)
 
 
-def test_competitive_paired_slots_and_v5(runner, tmp_path):
+def test_competitive_paired_slots_and_schema(runner, tmp_path):
     cfg = tiny().config
     p = snapshot(runner, "runner")
     state_before = digest(p)
@@ -432,7 +434,7 @@ def test_competitive_paired_slots_and_v5(runner, tmp_path):
         (2, 0),
         (2, 1),
     ]
-    assert digest(p) == state_before and observations.OBSERVATION_SIZE == 102
+    assert digest(p) == state_before and observations.OBSERVATION_SIZE == 151
 
 
 def test_custom_evaluation_without_models(tmp_path):

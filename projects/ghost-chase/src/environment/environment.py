@@ -22,6 +22,7 @@ from .entities import (
     Obstacle,
     Runner,
     TerminationReason,
+    SpeedModifier,
     Vector2,
 )
 
@@ -321,7 +322,7 @@ class GhostChaseEnvironment:
     def reset(
         self,
         seed: int | None = None,
-        *, gate_practice: bool = False,
+        *, gate_practice: bool = False, varied_gate: bool = False,
     ) -> GameState:
         """
         Reset the environment and generate the initial world.
@@ -371,7 +372,7 @@ class GhostChaseEnvironment:
                 raise ValueError("Gate practice requires escape mechanics.")
             door = prepare_exit(self.config, self._state)
             # A practice reset begins in the clear approach, under the ordinary
-            # movement, pursuit and entry rules. No live entity changes position.
+            # movement, pursuit and entry rules.
             practice = random.Random(f"gate/{world_seed}")
             def start_runner(r):
                 x = door.x - practice.uniform(r.radius, self.config.escape.approach_length-r.radius)
@@ -383,9 +384,22 @@ class GhostChaseEnvironment:
                 ghost = replace(ghost, position=Vector2(max(ghost.radius,min(r.x for r in runners)-gap),
                                                         practice.uniform(ghost.radius,self.config.world.height-ghost.radius)))
             lead = min(self.config.escape.preview_seconds, self.config.escape.approach_length/runners[0].base_speed)
+            tick = max(0, door.unlock_tick-self.config.game.seconds_to_ticks(lead))
+            if varied_gate:
+                variant = world_seed % 4
+                physics = self.config.physics
+                if variant == 1:
+                    runners = tuple(replace(r, position=Vector2(door.x, r.y)) for r in runners)
+                elif variant == 2:
+                    door = unlock_window(door, runners, self.config)
+                    tick = max(door.unlock_tick, door.deadline_tick-self.config.game.seconds_to_ticks(3))
+                    runners = tuple(replace(r, penalty=SpeedModifier(physics.obstacle_speed_multiplier,
+                        tick+self.config.game.seconds_to_ticks(physics.obstacle_penalty_duration))) for r in runners)
+                elif variant == 3:
+                    runners = tuple(replace(r, boost=SpeedModifier(physics.apple_speed_multiplier,
+                        tick+self.config.game.seconds_to_ticks(physics.apple_boost_duration))) for r in runners)
             self._generator.finish()
-            self._state = replace(self._state, runners=runners, ghost=ghost, door=door,
-                                  tick=max(0,door.unlock_tick-self.config.game.seconds_to_ticks(lead)))
+            self._state = replace(self._state, runners=runners, ghost=ghost, door=door, tick=tick)
         elif (self.config.escape.enabled and self.config.game.seconds_to_ticks(self.config.escape.preview_seconds)
               >= self.config.game.match_duration_ticks):
             self._state = replace(self._state, door=prepare_exit(self.config, self._state))

@@ -10,9 +10,10 @@ from src.environment import GhostChaseEnvironment
 from .policies import controller, digest
 
 
-def match(config, runners, ghost, seed, slot, device="cpu"):
-    env = GhostChaseEnvironment(config, runner_count=len(runners), include_ghost=True)
-    state = env.reset(seed=seed)
+def match(config, runners, ghost, seed, slot, device="cpu", *, practice=False, varied_gate=False, strength=1.0):
+    env = GhostChaseEnvironment(config, runner_count=len(runners), include_ghost=ghost is not None)
+    state = env.reset(seed=seed, gate_practice=practice, varied_gate=varied_gate)
+    start_tick = state.tick
     # Index zero in the caller's runner list is the policy under assessment.
     specs = list(runners)
     if slot:
@@ -23,13 +24,14 @@ def match(config, runners, ghost, seed, slot, device="cpu"):
         )
         for i, spec in enumerate(specs)
     }
-    agents["ghost_0"] = controller(ghost, "ghost", config, seed + 2, device=device)
+    if ghost is not None:
+        agents["ghost_0"] = controller(ghost, "ghost", config, seed + 2, device=device, strength=strength)
     actions = {key: [0, 0, 0] for key in agents}
     inference_ns = Counter()
     apples, hits = Counter(), Counter()
     over = passes = switches = decisions = 0
-    early = set()
-    at_gate = set()
+    at_gate = {r.entity_id for r in state.runners if state.door and r.x >= state.door.x}
+    early = set(at_gate) if state.door and state.tick < state.door.unlock_tick else set()
     samples = Counter()
     previous_target = None
     missed_at, recovered_seconds = {}, []
@@ -47,8 +49,8 @@ def match(config, runners, ghost, seed, slot, device="cpu"):
             actions[key][chosen[key]] += 1
         decisions += 1
         acting = tuple(chosen)
-        for _ in range(config.game.ticks_per_decision):
-            target = env.pursuit.target_id
+        for _ in range(config.game.ticks_per_decision - state.tick % config.game.ticks_per_decision):
+            target = env.pursuit.target_id if env.pursuit else None
             switches += (
                 target is not None
                 and previous_target is not None
@@ -60,7 +62,7 @@ def match(config, runners, ghost, seed, slot, device="cpu"):
             hits.update(e.entity_id for e in events.obstacle_collisions)
             over += len(events.overtakes)
             passes += len(events.runners_passing_ghost)
-            reverse_ticks += state.ghost.velocity.x < 0
+            reverse_ticks += bool(state.ghost and state.ghost.velocity.x < 0)
             for e in events.overtakes:
                 missed_at[e.object_id] = state.tick
             for e in (*events.runners_passing_ghost, *events.captures):
@@ -82,6 +84,8 @@ def match(config, runners, ghost, seed, slot, device="cpu"):
             if runner.entity_id not in acting:
                 continue
             samples[i] += 1
+            if not state.ghost:
+                continue
             d = hypot(state.ghost.x - runner.x, state.ghost.y - runner.y)
             distances[i] += d
             minima[i] = min(minima[i], d)
@@ -90,20 +94,22 @@ def match(config, runners, ghost, seed, slot, device="cpu"):
         seed=seed,
         slot=slot,
         reason=result.reason.value,
-        seconds=result.elapsed_seconds,
+        seconds=result.elapsed_seconds - start_tick / state.simulation_hz,
         challenge_seconds=config.game.match_duration_seconds,
+        door_visible=state.door is not None,
         unlock_reached=bool(state.door and result.elapsed_seconds >= state.door.unlock_tick/state.simulation_hz),
         escaped={r.entity_id: r.escaped_at / state.simulation_hz for r in state.runners if r.escaped},
         early_arrivals=sorted(early), gate_arrivals=sorted(at_gate),
         escape_window_seconds=(state.door.deadline_tick-state.door.unlock_tick)/state.simulation_hz if state.door else None,
         survival_seconds=(state.runners[slot].escaped_at / state.simulation_hz
-                          if state.runners[slot].escaped else result.elapsed_seconds),
+                          if state.runners[slot].escaped else result.elapsed_seconds) - start_tick / state.simulation_hz,
         captured=list(result.captured_runner_ids),
         outcome=result.outcome_for_runner(f"runner_{slot}").value,
         decisions=decisions,
-        ticks=state.tick,
+        ticks=state.tick - start_tick,
+        active_decisions=samples[slot],
         distance_mean=distances[slot] / samples[slot],
-        distance_min=minima[slot],
+        distance_min=minima[slot] if state.ghost else None,
         apples=dict(apples),
         hits=dict(hits),
         actions=actions,
@@ -131,10 +137,10 @@ def duration_panel(exp, runners, ghost, seeds, *, device="cpu"):
     return pooled
 
 
-def panel(config, runners, ghost, seeds, *, device="cpu"):
+def panel(config, runners, ghost, seeds, *, device="cpu", **scenario):
     start, cpu = perf_counter(), process_time()
     rows = [
-        match(config, runners, ghost, seed, slot, device)
+        match(config, runners, ghost, seed, slot, device, **scenario)
         for seed in seeds
         for slot in range(len(runners))
     ]
@@ -154,6 +160,8 @@ def summarize(rows, runner_count, wall, cpu_seconds):
 
     unlock_to_entry = [r["escaped"][runner(r)] - r["challenge_seconds"] for r in rows if runner(r) in r["escaped"]]
     count = sum(r["decisions"] for r in rows)
+    active_seconds = sum(r["survival_seconds"] for r in rows)
+    active_count = sum(r["active_decisions"] for r in rows)
     result = dict(
         episodes=len(rows),
         win_rate=rate(lambda r: r["outcome"] == "win"),
@@ -161,6 +169,7 @@ def summarize(rows, runner_count, wall, cpu_seconds):
         draw_rate=rate(lambda r: r["outcome"] == "draw"),
         first_capture_rate=rate(lambda r: runner(r) in r["captured"]),
         capture_rate=len(captured) / len(rows),
+        field_capture_rate=rate(lambda r: bool(r["captured"]) and not r["door_visible"]),
         unlock_reached_rate=rate(lambda r: r["unlock_reached"]),
         no_capture_rate=rate(lambda r: not r["captured"]),
         escape_rate=rate(lambda r: runner(r) in r["escaped"]),
@@ -168,6 +177,9 @@ def summarize(rows, runner_count, wall, cpu_seconds):
         capture_during_escape_rate=rate(lambda r: r["captured"] and r["unlock_reached"]),
         escape_failure_rate=rate(lambda r: r["reason"] == "escape_expired" and runner(r) not in r["escaped"]),
         survival_seconds_mean=mean(r["survival_seconds"] for r in rows),
+        survival_seconds_median=median(r["survival_seconds"] for r in rows),
+        normalized_survival=mean(min(1., r["survival_seconds"]/r["challenge_seconds"]) for r in rows),
+        gate_arrival_rate=rate(lambda r: runner(r) in r["gate_arrivals"]),
         unlock_to_escape_mean=mean(unlock_to_entry) if unlock_to_entry else None,
         early_arrival_rate=rate(lambda r: runner(r) in r["early_arrivals"]),
         door_approach_failures=sum(r["reason"] == "escape_expired" and runner(r) not in r["gate_arrivals"] for r in rows),
@@ -181,13 +193,13 @@ def summarize(rows, runner_count, wall, cpu_seconds):
         seconds_max=max(seconds),
         capture_mean=mean(captured) if captured else None,
         capture_median=median(captured) if captured else None,
-        apples_min=60 * sum(r["apples"].get(runner(r), 0) for r in rows) / sum(seconds),
+        apples_min=60 * sum(r["apples"].get(runner(r), 0) for r in rows) / active_seconds,
         penalties_min=60
         * sum(r["hits"].get(runner(r), 0) for r in rows)
-        / sum(seconds),
+        / active_seconds,
         ghost_apples=sum(r["apples"].get("ghost_0", 0) for r in rows),
-        distance_mean=sum(r["distance_mean"] * r["decisions"] for r in rows) / count,
-        distance_min=min(r["distance_min"] for r in rows),
+        distance_mean=sum(r["distance_mean"] * r["active_decisions"] for r in rows) / active_count,
+        distance_min=min((r["distance_min"] for r in rows if r["distance_min"] is not None), default=None),
         decisions_s=count / wall,
         ticks_s=sum(r["ticks"] for r in rows) / wall,
         cpu_process_seconds=cpu_seconds,
@@ -203,7 +215,7 @@ def summarize(rows, runner_count, wall, cpu_seconds):
     for name in ("runner", "ghost"):
         result[name + "_actions"] = [
             sum(
-                r["actions"][runner(r) if name == "runner" else "ghost_0"][i]
+                r["actions"].get(runner(r) if name == "runner" else "ghost_0", [0,0,0])[i]
                 for r in rows
             )
             for i in range(3)
@@ -214,8 +226,8 @@ def summarize(rows, runner_count, wall, cpu_seconds):
 def rank(role, metrics):
     if role == "runner":
         return (
-            metrics["win_rate"],
-            metrics["seconds_mean"],
+            metrics["escape_rate"],
+            metrics["normalized_survival"],
             -metrics["penalties_min"],
             metrics["apples_min"],
         )

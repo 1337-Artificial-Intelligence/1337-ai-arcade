@@ -85,6 +85,7 @@ class OptimizationResult:
     gradient_norm: float
     decisions: int
     updates: int
+    distributions: dict | None = None
 
 
 def resolve_device(preference: str | torch.device) -> torch.device:
@@ -117,7 +118,7 @@ def _q_values(model: QNetwork, device: torch.device, observations) -> np.ndarray
 
 
 def bellman_targets(online: QNetwork, target: QNetwork, batch: ReplayBatch,
-                    gamma: float, double_dqn: bool = True) -> torch.Tensor:
+                    gamma: float, double_dqn: bool = True, *, ceiling=None) -> torch.Tensor:
     """Bootstrap through external truncation, never through true termination."""
     with torch.no_grad():
         target_q = target(batch.next_observations)
@@ -126,32 +127,38 @@ def bellman_targets(online: QNetwork, target: QNetwork, batch: ReplayBatch,
             next_q = target_q.gather(1, greedy).squeeze(1)
         else:
             next_q = target_q.max(dim=1).values
-        return batch.rewards + gamma * (~batch.terminated).float() * next_q
+        values = batch.rewards + gamma * (~batch.terminated).float() * next_q
+        return values if ceiling is None else values.clamp_max(ceiling)
 
 
-def migrate_v4(payload, role):
-    """Return v5 inference weights; incompatible training state is deliberately discarded."""
-    from src.environment.observations import ESCAPE_OFFSET, OBSERVATION_SIZE, OBSERVATION_VERSION
+def migrate_inputs(payload, role):
+    """Append zero columns to the unchanged V4/V5 prefix. Only weights cross schemas."""
+    from src.environment.observations import ESCAPE_OFFSET, GEOMETRY_OFFSET, OBSERVATION_SIZE, OBSERVATION_VERSION
 
-    if payload.get("observation_version") != 4:
+    version = payload.get("observation_version")
+    if version not in (4, 5):
         return payload
     if payload.get("role") != role:
         raise ValueError("Checkpoint role mismatch.")
-    if payload.get("observation_size") != ESCAPE_OFFSET or payload.get("action_size") != 3:
-        raise ValueError("Invalid v4 observation_size or action_size.")
+    old_size = ESCAPE_OFFSET if version == 4 else GEOMETRY_OFFSET
+    if payload.get("observation_size") != old_size or payload.get("action_size") != 3:
+        raise ValueError("Invalid legacy observation_size or action_size.")
     source = payload["online"]
     key = "network.0.weight"
     first = source[key]
-    if tuple(first.shape) != (payload["settings"]["hidden_layers"][0], ESCAPE_OFFSET):
+    if tuple(first.shape) != (payload["settings"]["hidden_layers"][0], old_size):
         raise ValueError("Invalid v4 input architecture.")
     expanded = first.new_zeros(first.shape[0], OBSERVATION_SIZE)
-    expanded[:, :ESCAPE_OFFSET] = first
+    expanded[:, :old_size] = first
     return {
         **{k: payload[k] for k in ("role", "checkpoint_version", "settings", "action_size")},
         "observation_size": OBSERVATION_SIZE, "observation_version": OBSERVATION_VERSION,
         "online": {**source, key: expanded},
-        "provenance": {**payload.get("provenance", {}), "migration": "v4 to v5, zero appended columns"},
+        "provenance": {**payload.get("provenance", {}), "migration": f"v{version} to v{OBSERVATION_VERSION}, zero appended columns"},
     }
+
+
+migrate_v4 = migrate_inputs  # Historical public function.
 
 
 class FrozenPolicy:
@@ -223,8 +230,8 @@ class FrozenPolicy:
                 observation_size = schema.OBSERVATION_SIZE
             if observation_version is None:
                 observation_version = schema.OBSERVATION_VERSION
-        if observation_version == 5:
-            payload = migrate_v4(payload, role)
+        if observation_version == 6:
+            payload = migrate_inputs(payload, role)
         expected = dict(
             checkpoint_version=CHECKPOINT_VERSION,
             role=role,
@@ -310,6 +317,9 @@ class DQNAgent:
         self.loss_function = nn.SmoothL1Loss()
         self.replay = ReplayBuffer(settings.replay_capacity, observation_size, action_size, seed=seed + 1)
         self.decisions = 0
+        self.return_ceiling = None
+        self.diagnostic_interval = 0
+        self.last_exploratory = False
         self.updates = 0
         self.target_syncs = 0
         self.exploration_origin = 0
@@ -334,6 +344,8 @@ class DQNAgent:
         count = array.shape[0]
         result = np.empty(count, dtype=np.int64)
         random_mask = self._rng.random(count) < self.epsilon if explore else np.zeros(count, dtype=bool)
+        if count == 1:
+            self.last_exploratory = bool(random_mask[0])
         if random_mask.any():
             result[random_mask] = self._rng.integers(self.action_size, size=int(random_mask.sum()))
         if (~random_mask).any():
@@ -361,16 +373,33 @@ class DQNAgent:
             return None
         batch = self.replay.sample(s.batch_size, self.device)
         self.online.train()
-        q = self.online(batch.observations).gather(1, batch.actions.unsqueeze(1)).squeeze(1)
-        expected = bellman_targets(self.online, self.target, batch, s.gamma, s.double_dqn)
+        predictions = self.online(batch.observations)
+        q = predictions.gather(1, batch.actions.unsqueeze(1)).squeeze(1)
+        expected = bellman_targets(self.online, self.target, batch, s.gamma, s.double_dqn, ceiling=self.return_ceiling)
         loss = self.loss_function(q, expected)
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
         norm = nn.utils.clip_grad_norm_(self.online.parameters(), s.gradient_clip, error_if_nonfinite=True)
+        details = None
+        if self.diagnostic_interval and (self.updates + 1) % self.diagnostic_interval == 0:
+            with torch.no_grad():
+                values = predictions.detach()
+                def stats(tensor):
+                    x = tensor.cpu().numpy()
+                    return dict(min=float(x.min()), mean=float(x.mean()), max=float(x.max()),
+                                abs_max=float(np.abs(x).max()), p05=float(np.quantile(x,.05)),
+                                median=float(np.median(x)), p95=float(np.quantile(x,.95)))
+                details = dict(q=stats(q), all_q=stats(values), target=stats(expected),
+                    td_error=stats(expected-q), replay_reward=stats(batch.rewards),
+                    action_q={str(i): stats(values[:,i]) for i in range(self.action_size)},
+                    disagreement=stats((values-self.target(batch.observations)).abs()),
+                    parameter_norm=float(torch.linalg.vector_norm(torch.stack(
+                        [p.norm() for p in self.online.parameters()]))),
+                    learning_rate=self.optimizer.param_groups[0]["lr"], nonfinite=0)
         self.optimizer.step()
         self.updates += 1
         metrics = torch.stack((loss.detach(), q.detach().mean(), expected.mean(), norm.detach())).cpu().tolist()
-        return OptimizationResult(*metrics, self.decisions, self.updates)
+        return OptimizationResult(*metrics, self.decisions, self.updates, details)
 
     def observe(self, observation, action: int, reward: float, next_observation,
                 terminated: bool, truncated: bool = False) -> OptimizationResult | None:
@@ -417,8 +446,8 @@ class DQNAgent:
     def restore(self, payload: dict, *, resume: bool = True) -> None:
         """Validate metadata and restore training state or start fresh from weights."""
         expected = self._metadata()
-        if not resume and self.observation_version == 5:
-            payload = migrate_v4(payload, self.role)
+        if not resume and self.observation_version == 6:
+            payload = migrate_inputs(payload, self.role)
         for key in ('checkpoint_version', 'role', 'observation_size', 'observation_version', 'action_size'):
             if payload.get(key) != expected[key]:
                 raise ValueError(f'Checkpoint {key} mismatch.')
@@ -431,6 +460,8 @@ class DQNAgent:
         # Load into temporary objects so a rejected checkpoint leaves this agent intact.
         online = copy.deepcopy(self.online)
         online.load_state_dict(payload['online'], strict=True)
+        if not all(torch.isfinite(p).all() for p in online.parameters()):
+            raise ValueError("Checkpoint contains nonfinite online weights.")
         target = copy.deepcopy(online).eval()
         target.requires_grad_(False)
         optimizer = torch.optim.Adam(online.parameters(), lr=self.settings.learning_rate)

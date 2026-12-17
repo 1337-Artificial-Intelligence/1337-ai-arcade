@@ -260,7 +260,7 @@ def calculate_reward_breakdowns(
         )
 
     decision_fraction = (
-        elapsed_ticks
+        (current.instant_tick - previous.tick)
         / config.game.ticks_per_decision
     )
 
@@ -383,3 +383,26 @@ def calculate_rewards(
         entity_id: breakdown.total
         for entity_id, breakdown in breakdowns.items()
     }
+
+def runner_return_ceiling(config, gamma):
+    """Conservative upper bound from section spacing, swept pickup reach and positive rewards."""
+    import math
+    if not 0 <= gamma < 1:
+        raise ValueError("A discounted ceiling requires gamma below one.")
+    world, physics, r = config.world, config.physics, config.rewards
+    spacing = world.section_spacing_min - (world.obstacle_width_max-world.obstacle_width_min)/2
+    if spacing <= 0:
+        # Leading edges are still separated by section_spacing_min. Inflate reach by the
+        # entire variation in apple center offsets when counting possible sections.
+        spacing = world.section_spacing_min
+        width_slack = (world.obstacle_width_max-world.obstacle_width_min)/2
+    else:
+        width_slack = 0.
+    pickup_span = 2*(physics.runner_radius+physics.apple_radius) + width_slack
+    dx = physics.runner_base_speed*physics.max_speed_multiplier/config.game.agent_decision_hz
+    block = max(1, math.ceil((spacing-pickup_span)/dx)-1)
+    sections = 1 + math.floor((block*dx+pickup_span)/spacing)
+    apples = sections*world.max_apples_per_section*r.runner_apple_reward if world.apple_probability else 0.
+    terminal = max(r.runner_escape_reward,r.runner_timeout_reward,r.runner_opponent_captured_reward,r.runner_draw_reward)
+    return ((r.runner_survival_reward+r.distance_reward_clip)/(1-gamma)
+            + apples/(1-gamma**block) + terminal + r.exit_progress_weight)

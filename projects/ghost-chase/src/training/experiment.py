@@ -29,17 +29,29 @@ class Schedule:
     evaluation_interval: int = 25000
     evaluation_episodes: int = 4
     checkpoint_interval: int = 25000
+    bound_runner_targets: bool = False
+    diagnostic_interval: int = 128  # Optimization updates per sampled distribution, zero disables.
+    diagnostic_window: int = 256
+    episode_log_interval: int = 1
     progress_interval: int = 2500
     progression: str = "budget"
     assess_mastery: bool = True
     runner_win_threshold: float = 0.6
     ghost_capture_threshold: float = 0.6
+    ghost_field_capture_threshold: float = 0.0
     pool_size: int = 3
     scripted_probability: float = 0.25
     historical_probability: float = 0.25
     replay: str = "reset"
     optimizer: str = "reset"
     restart_exploration: bool = True
+    runner_stages: tuple = ("hard",)
+    skill_max_penalties: float = 5.
+    skill_min_apples: float = 20.
+    skill_gate_rate: float = .95
+    weak_escape_rate: float = .4
+    moderate_survival: float = .7
+    full_survival_seconds: float = 40.
     ghost_curriculum: bool = True
     ghost_stages: tuple = ("G1", "G2", "G3", "G4")
     imitation_epochs: int = 0
@@ -77,17 +89,19 @@ class Schedule:
             raise ValueError("Unknown replay or optimizer policy.")
         if not 0 <= self.seed < 2**30:
             raise ValueError("Use a base seed in [0, 2**30).")
+        if self.diagnostic_interval < 0:
+            raise ValueError("Diagnostic interval must be nonnegative.")
         if self.imitation_epochs < 0:
             raise ValueError("imitation_epochs must be non-negative.")
         for f in fields(self):
             v = getattr(self, f.name)
-            if type(v) is int and f.name not in ("seed", "imitation_epochs") and v < 1:
+            if type(v) is int and f.name not in ("seed", "imitation_epochs", "diagnostic_interval") and v < 1:
                 raise ValueError(f"{f.name} must be positive.")
         for key in (
             "scripted_probability",
             "historical_probability",
             "runner_win_threshold",
-            "ghost_capture_threshold",
+            "ghost_capture_threshold", "ghost_field_capture_threshold",
             "target_timeout_rate",
             "teacher_probability", "gate_practice_probability",
         ):
@@ -95,6 +109,13 @@ class Schedule:
                 raise ValueError(f"{key} must be a probability.")
         if self.scripted_probability + self.historical_probability > 1:
             raise ValueError("Opponent probabilities exceed one.")
+        if (not self.runner_stages or len(set(self.runner_stages)) != len(self.runner_stages)
+                or any(v not in ("hard","R1","R2","R3","R4","R5","R6") for v in self.runner_stages)
+                or ("hard" in self.runner_stages and self.runner_stages != ("hard",))):
+            raise ValueError("Select distinct runner stages R1–R6 or the legacy hard block.")
+        if (min(self.skill_max_penalties, self.skill_min_apples, self.full_survival_seconds) <= 0
+                or any(not 0 < x <= 1 for x in (self.skill_gate_rate,self.weak_escape_rate,self.moderate_survival))):
+            raise ValueError("Invalid runner skill thresholds.")
         if not self.ghost_stages or any(
             v not in ("G1", "G2", "G3", "G4") for v in self.ghost_stages
         ):
@@ -116,15 +137,28 @@ class Schedule:
 
 
 @dataclass(frozen=True)
+class Controllers:
+    runner: str = "learned"
+    ghost: str = "learned"
+
+    def __post_init__(self):
+        if any(value not in ("learned", "scripted") for value in (self.runner, self.ghost)):
+            raise ValueError("Controllers must be learned or scripted.")
+
+
+@dataclass(frozen=True)
 class Experiment:
     config: Config
     runner: DQNSettings
     ghost: DQNSettings
     training: Schedule
 
+    controllers: Controllers = Controllers()
+
     def resolved(self):
         c = self.config
         return dict(
+            controllers=asdict(self.controllers),
             environment=dict(difficulty=c.difficulty.value, **asdict(c.game)),
             escape=asdict(c.escape), effects=asdict(c.effects),
             physics=asdict(c.physics),
@@ -163,7 +197,7 @@ def _update(obj, values):
 
 def resolve(data=None, overrides=()):
     groups = {
-        "environment", "escape", "effects",
+        "controllers", "environment", "escape", "effects",
         "physics",
         "world",
         "rewards",
@@ -200,6 +234,10 @@ def resolve(data=None, overrides=()):
         for k in ("runner", "ghost")
     }
     schedule = _update(Schedule(), tables["training"])
+    if "R3" in schedule.runner_stages and not c.escape.enabled:
+        raise ValueError("R3 gate practice requires escape mechanics.")
+    if schedule.bound_runner_targets and agents["runner"].gamma == 1:
+        raise ValueError("Bounded targets require runner.gamma below one.")
     if c.escape.enabled and c.escape.preview_seconds > min((*c.game.available_durations,
             *(schedule.durations if schedule.sample_durations else (c.game.match_duration_seconds,)))):
         raise ValueError("Escape preview exceeds a selectable duration.")
@@ -207,7 +245,7 @@ def resolve(data=None, overrides=()):
         longest = max((*c.game.available_durations, *(schedule.durations if schedule.sample_durations else ()),
                        c.game.match_duration_seconds))
         replace(c, game=replace(c.game, match_duration_seconds=longest))
-    return Experiment(c, **agents, training=schedule)
+    return Experiment(c, **agents, training=schedule, controllers=_update(Controllers(), tables["controllers"]))
 
 
 def load(path=None, overrides=()):

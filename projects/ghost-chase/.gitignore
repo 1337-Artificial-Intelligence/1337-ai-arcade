@@ -72,3 +72,6 @@ models/**/.trainer.lock
 
 !models/release-survival-m15/runner.pt
 !models/release-survival-m15/ghost.pt
+
+!models/event-m152/runner.pt
+!models/event-m152/ghost.pt

@@ -23,6 +23,16 @@ def evaluation_seeds(seed, count, split):
     return [offset + (seed + i) % SEED_SPAN for i in range(count)]
 
 
+def solo_navigation(config, seconds, apple_probability):
+    """Remove action-independent time and timeout rewards in solo navigation practice."""
+    return replace(
+        config,
+        game=replace(config.game, match_duration_seconds=seconds),
+        world=replace(config.world, apple_probability=apple_probability),
+        rewards=replace(config.rewards, runner_survival_reward=0., runner_timeout_reward=0.),
+    )
+
+
 def runner_config(stage, difficulty, variant=0, overrides=None):
     if difficulty not in DIFFICULTIES[stage] or variant not in (0, 1):
         raise ValueError("Invalid stage environment.")
@@ -31,13 +41,7 @@ def runner_config(stage, difficulty, variant=0, overrides=None):
         # In solo play time and timeout reward are identical for every policy.
         seconds = {"R1": 16, "R2": 24, "R3": 30}[stage]
         apples = 0.85 if stage == "R3" else 0.0
-        world = replace(config.world, apple_probability=apples)
-        config = replace(
-            config,
-            game=replace(config.game, match_duration_seconds=seconds),
-            world=world,
-            rewards=replace(config.rewards, runner_survival_reward=0.0, runner_timeout_reward=0.0),
-        )
+        config = solo_navigation(config, seconds, apples)
     if stage == "R5" and variant:
         config = replace(
             config,
@@ -72,3 +76,12 @@ def make_env(stage, difficulty, variant=0, max_decisions=None, *, overrides=None
         opponents=opponents,
         max_decisions=max_decisions,
     )
+
+
+def fair_skill_config(config, stage):
+    """Short, pursuit-free practice shares the legacy solo curriculum's reward rules."""
+    if stage not in ("R1", "R2"):
+        return config
+    config = replace(config, escape=replace(config.escape, enabled=False))
+    apples = 0. if stage == "R1" else config.world.apple_probability
+    return solo_navigation(config, 30, apples)

@@ -15,7 +15,7 @@ import zipfile
 import torch
 
 from src.environment.observations import ESCAPE_FEATURES, ESCAPE_OFFSET, OBSERVATION_SIZE, OBSERVATION_VERSION
-from .fair_trainer import json_file
+from .fair_trainer import json_file, runner_skills
 from .experiment import load
 from .match_evaluation import duration_panel
 from .policies import digest, lightweight, snapshot
@@ -53,6 +53,17 @@ def evaluate_pairs(exp, runners, ghosts, output):
         exp.training.seed, exp.training.evaluation_episodes, "validation"
     )
     pairs = []
+    eligible_runner, eligible_ghost = {}, {}
+    if exp.training.progression == "strict":
+        for candidate in runners:
+            score, _ = runner_skills(exp, candidate, ("R1","R2","R3","R4","R5","R6"), seeds)
+            eligible_runner[candidate["identity"]] = score[0] >= 1
+        for candidate in ghosts:
+            m = duration_panel(exp, ["scripted"], candidate, seeds)
+            eligible_ghost[candidate["identity"]] = all(
+                d["capture_rate"] >= exp.training.ghost_capture_threshold
+                and d["field_capture_rate"] >= exp.training.ghost_field_capture_threshold
+                for d in m["by_duration"].values())
     for runner in runners:
         for ghost in ghosts:
             mirror = duration_panel(
@@ -78,12 +89,20 @@ def evaluate_pairs(exp, runners, ghosts, output):
                 dict(
                     runner=runner["identity"],
                     ghost=ghost["identity"],
+                    runner_eligible=eligible_runner.get(runner["identity"]),
+                    ghost_eligible=eligible_ghost.get(ghost["identity"]),
                     score=event_score(exp.training, mirror, proxy),
                     mirror=mirror,
                     proxy=proxy,
                 )
             )
-    selected = max(pairs, key=lambda p: p["score"])
+    deployable = [p for p in pairs if all(
+        getattr(exp.controllers, role) == "scripted" or p[role+"_eligible"] is not False
+        for role in ("runner","ghost"))]
+    if not deployable:
+        json_file(output, dict(pairs=pairs, seeds=seeds, selected=None))
+        raise ValueError("No eligible pair for the configured runtime controllers. Evaluate a scripted fallback.")
+    selected = max(deployable, key=lambda p: p["score"])
     runner = next(r for r in runners if r["identity"] == selected["runner"])
     ghost = next(g for g in ghosts if g["identity"] == selected["ghost"])
     checks = {
@@ -94,6 +113,7 @@ def evaluate_pairs(exp, runners, ghosts, output):
         "runner_vs_ghost": ([runner], ghost),
     }
     report = dict(
+        selection_version=2,
         seeds=seeds,
         resolved=exp.resolved(),
         pairs=pairs,
@@ -131,7 +151,7 @@ def verify_files(root):
         raw = torch.load(path, map_location="cpu", weights_only=True)
         if (raw.get("observation_version") != OBSERVATION_VERSION or raw.get("observation_size") != OBSERVATION_SIZE
                 or any(k in raw for k in ("replay", "optimizer", "target"))):
-            raise ValueError(f"Release {role} must contain native v5 inference weights.")
+            raise ValueError(f"Release {role} must contain native current-schema inference weights.")
         data = snapshot(path, role)
         if (
             data["identity"] != item["identity"]
@@ -242,6 +262,9 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
                 ("runner_vs_ghost", [r], g),
             )
         }
+        runtime_runner = "scripted" if exp.controllers.runner == "scripted" else r
+        runtime_ghost = "scripted" if exp.controllers.ghost == "scripted" else g
+        held["event"] = duration_panel(exp, [runtime_runner, "scripted"], runtime_ghost, seeds)
         rendering = graphic_check(root)
         from src.training.release_checks import verify_outcomes
 
@@ -255,11 +278,16 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
             format_version=2,
             observation_version=OBSERVATION_VERSION,
             observation_size=OBSERVATION_SIZE,
-            observation_extension=dict(offset=ESCAPE_OFFSET, features=list(ESCAPE_FEATURES)),
+            escape_extension=dict(offset=ESCAPE_OFFSET, features=list(ESCAPE_FEATURES)),
+            geometry_extension=dict(offset=ESCAPE_OFFSET+len(ESCAPE_FEATURES), size=49,
+                sections=2, passages_per_section=3, passage_fields=["present","low_dy","high_dy","center_dy",
+                "reach_margin","apple_present","apple_dy"], per_section_prefix="time_to_contact",
+                tail=["door_low_dy","door_high_dy","door_center_dy","intercept_dy","target_dy"]),
             supported_durations=list(exp.config.game.available_durations),
             evaluation_durations=list(exp.training.durations) if exp.training.sample_durations else [exp.config.game.match_duration_seconds],
             actions=["MOVE_UP", "STAY", "MOVE_DOWN"],
             policies=policies,
+            event_controllers=exp.resolved()["controllers"],
             environment={
                 k: exp.resolved()[k]
                 for k in ("environment", "physics", "world", "rewards", "escape", "effects")
@@ -286,9 +314,10 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
         verify_files(root)
         summary = (
             f"Ghost Chase | {exp.config.difficulty.value} | {exp.config.game.match_duration_seconds}s\n"
-            f"Held-out competitive matches: {held['mirror']['episodes']}\n"
-            f"Capture rate: {held['mirror']['capture_rate']:.1%}\n"
-            f"Median duration: {held['mirror']['seconds_median']:.1f}s\n"
+            f"Competitor {exp.controllers.runner} | Ghost {exp.controllers.ghost} | scripted human proxy\n"
+            f"Held-out competitive matches: {held['event']['episodes']}\n"
+            f"Capture rate: {held['event']['capture_rate']:.1%}\n"
+            f"Median duration: {held['event']['seconds_median']:.1f}s\n"
             "Human playtesting pending. See manifest.json for seeds, provenance and measurements.\n"
         )
         (root / "summary.txt").write_text(summary)
@@ -310,6 +339,7 @@ def package(exp, runner, ghost, validation, destination, *, assessment_seed=None
             archive.writestr(
                 "PLAY.txt",
                 "Python 3.12. Install requirements-play.txt, then run python -m src.main --play.\n"
+                f"Competitor: {exp.controllers.runner}. Ghost: {exp.controllers.ghost}. Use --scripted for both scripted.\n"
                 "Choose difficulty with Left/Right, mode with Up/Down and duration with Tab.\n"
                 "Survive until unlock, then enter the green gate. Steer vertically while waiting.\n"
                 "Press Enter to start. Arrows/W/S move, P pauses, R restarts, Esc ends the match.\n",

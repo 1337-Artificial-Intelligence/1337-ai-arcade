@@ -1,5 +1,0 @@
-Ghost Chase | hard | 180s
-Held-out competitive matches: 16
-Capture rate: 100.0%
-Median duration: 13.8s
-Human playtesting pending. See manifest.json for seeds, provenance and measurements.

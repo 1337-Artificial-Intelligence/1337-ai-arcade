@@ -1,18 +1,59 @@
-# Omitted physics, world and rewards inherit the validated difficulty preset.
+# Hard event gameplay and bounded, mastery-gated recovery training.
+
 [environment]
 difficulty = "hard"
-match_duration_seconds = 180
-available_durations = [60, 120, 180]
 simulation_hz = 60
 agent_decision_hz = 15
+match_duration_seconds = 180
+available_durations = [60, 120, 180]
+countdown_seconds = 3
+initial_ghost_distance = 200.0
+ghost_spawn_x = 100.0
+runner_spawn_vertical_separation = 100.0
 
-[runner]
-epsilon_start = 0.35
-gamma = 0.995
+[physics]
+runner_base_speed = 250.0
+ghost_base_speed = 273.0
+ghost_reverse_speed = 120.0
+ghost_acceleration = 400.0
+ghost_braking = 600.0
+pursuit_response_seconds = 0.24
+pursuit_switch_margin_seconds = 0.3
+runner_vertical_speed = 300.0
+ghost_vertical_speed = 300.0
+runner_radius = 16.0
+ghost_radius = 18.0
+apple_radius = 10.0
+ghost_capture_radius = 18.0
+apple_speed_multiplier = 1.35
+apple_boost_duration = 1.15
+obstacle_speed_multiplier = 0.6
+obstacle_penalty_duration = 1.5
+obstacle_collision_cooldown = 0.25
+min_speed_multiplier = 0.35
+max_speed_multiplier = 1.5
 
-[ghost]
-epsilon_start = 1.0
-gamma = 0.99
+[world]
+height = 720.0
+section_spacing_min = 220.0
+section_spacing_max = 300.0
+obstacle_width_min = 24.0
+obstacle_width_max = 44.0
+min_obstacle_height = 24.0
+min_passages = 2
+max_passages = 3
+min_passage_height = 80
+safe_spawn_distance = 800.0
+generation_lookahead = 1600.0
+cleanup_distance = 300.0
+apple_probability = 0.6
+max_apples_per_section = 2
+stationary_window = 4
+generation_attempts = 24
+boundary_probability = 0.85
+apple_detour_probability = 0.4
+runner_clearance = 3.0
+apple_obstacle_clearance = 12.0
 
 [escape]
 enabled = true
@@ -37,20 +78,110 @@ screen_shake = true
 final_countdown = true
 sound = true
 
+[rewards]
+runner_survival_reward = 0.01
+runner_apple_reward = 1.0
+runner_obstacle_penalty = -1.0
+runner_capture_penalty = -20.0
+runner_escape_reward = 20.0
+runner_escape_failure_penalty = -20.0
+ghost_escape_failure_penalty = -20.0
+exit_progress_weight = 0.0
+runner_timeout_reward = 20.0
+runner_opponent_captured_reward = 20.0
+ghost_time_penalty = -0.01
+ghost_apple_reward = 0.03
+ghost_capture_reward = 20.0
+ghost_timeout_penalty = -20.0
+runner_draw_reward = 0.0
+runner_distance_weight = 0.1
+ghost_distance_weight = 0.1
+distance_normalization = 100.0
+distance_reward_clip = 0.25
+
+[runner]
+hidden_layers = [128, 128]
+learning_rate = 0.0001
+gamma = 0.995
+batch_size = 256
+replay_capacity = 50000
+warmup_steps = 5000
+epsilon_start = 0.10
+epsilon_min = 0.05
+epsilon_decay_steps = 20000
+target_update_interval = 5000
+optimization_interval = 4
+gradient_clip = 10.0
+double_dqn = true
+
+[ghost]
+hidden_layers = [128, 128]
+learning_rate = 0.0003
+gamma = 0.99
+batch_size = 128
+replay_capacity = 50000
+warmup_steps = 5000
+epsilon_start = 0.10
+epsilon_min = 0.05
+epsilon_decay_steps = 20000
+target_update_interval = 1000
+optimization_interval = 4
+gradient_clip = 10.0
+double_dqn = true
+
 [training]
-sample_durations = true
-durations = [60, 120, 180]
-duration_weights = [0.25, 0.25, 0.50]
-gate_practice_probability = 0.10
+seed = 42
 device = "cpu"
 threads = 4
-progression = "budget"
-runner_steps = 200000
-ghost_steps = 200000
-# Steps in each alternating phase are per learner per round.
-adversarial_rounds = 2
-adversarial_runner_steps = 100000
-adversarial_ghost_steps = 100000
-competitive_rounds = 2
-competitive_runner_steps = 100000
-competitive_ghost_steps = 100000
+runner_steps = 150000
+ghost_steps = 50000
+adversarial_rounds = 1
+adversarial_runner_steps = 25000
+adversarial_ghost_steps = 25000
+competitive_rounds = 1
+competitive_runner_steps = 25000
+competitive_ghost_steps = 25000
+max_episodes = 1000000
+evaluation_interval = 12500
+evaluation_episodes = 8
+checkpoint_interval = 12500
+progress_interval = 5000
+progression = "strict"
+assess_mastery = true
+runner_win_threshold = 0.6
+ghost_capture_threshold = 0.6
+ghost_field_capture_threshold = 0.25
+pool_size = 3
+scripted_probability = 0.25
+historical_probability = 0.25
+replay = "reset"
+optimizer = "reset"
+restart_exploration = true
+ghost_curriculum = true
+ghost_stages = ["G3", "G4"]
+runner_stages = ["R1", "R2", "R3", "R4", "R5", "R6"]
+skill_max_penalties = 5.0
+skill_min_apples = 20.0
+skill_gate_rate = 0.95
+weak_escape_rate = 0.4
+moderate_survival = 0.7
+full_survival_seconds = 40.0
+diagnostic_interval = 128
+diagnostic_window = 256
+episode_log_interval = 1
+imitation_epochs = 0
+teacher_probability = 0.8
+durations = [60, 120, 180]
+duration_weights = [0.25, 0.25, 0.5]
+sample_durations = true
+gate_practice_probability = 0.25
+pursuit_strengths = [0.25, 0.5, 0.75, 1.0]
+runner_opponents = []
+ghost_opponents = []
+tensorboard = true
+target_match_seconds = 60.0
+target_timeout_rate = 0.25
+
+[controllers]
+runner = "learned"
+ghost = "learned"

@@ -66,8 +66,8 @@ def opponent_slot(
 class TestObservationFormat:
 
     def test_observation_size(self):
-        assert OBSERVATION_SIZE == 102
-        assert OBSERVATION_SHAPE == (102,)
+        assert OBSERVATION_SIZE == 151
+        assert OBSERVATION_SHAPE == (151,)
 
     @pytest.mark.parametrize(
         ("runner_count", "include_ghost"),
@@ -95,7 +95,7 @@ class TestObservationFormat:
                 env.get_observation(agent_id)
             )
 
-            assert observation.shape == (102,)
+            assert observation.shape == (151,)
             assert observation.dtype == np.float32
 
             assert np.isfinite(observation).all()
@@ -402,7 +402,7 @@ class TestWorldFeatures:
 
         encoded = encode(observation)
 
-        assert encoded.shape == (102,)
+        assert encoded.shape == (151,)
 
         slots = encoded[
             OBSTACLE_OFFSET:APPLE_OFFSET

@@ -113,8 +113,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--duration", type=int)
     parser.add_argument("--set", action="append", default=[], metavar="GROUP.FIELD=VALUE")
-    parser.add_argument("--runner-weights", default="models/release/runner.pt")
-    parser.add_argument("--ghost-weights", default="models/release/ghost.pt")
+    for role in ("runner", "ghost"):
+        parser.add_argument(f"--{role}-controller", choices=("learned", "scripted"))
+    from pathlib import Path
+    bundle = Path("models/event-m152")
+    if not (bundle / "manifest.json").is_file():
+        bundle = Path("models/release")
+    parser.add_argument("--runner-weights", default=str(bundle / "runner.pt"))
+    parser.add_argument("--ghost-weights", default=str(bundle / "ghost.pt"))
     parser.add_argument(
         "--scripted", action="store_true", help="Use labeled scripted demo opponents."
     )
@@ -216,6 +222,7 @@ def main(
         return run_game(
             difficulty=args.difficulty, seed=args.seed, mode=args.mode, profile=profile,
             duration=args.duration, settings=args.set, runner_weights=args.runner_weights, ghost_weights=args.ghost_weights,
+            runner_controller=args.runner_controller, ghost_controller=args.ghost_controller,
             scripted=args.scripted, device=device, verify=args.verify_game, playtest_log=args.playtest_log,
         )
 

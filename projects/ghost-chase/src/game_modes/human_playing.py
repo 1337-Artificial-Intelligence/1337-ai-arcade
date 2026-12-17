@@ -303,6 +303,8 @@ def run_game(
     runner_weights="models/release/runner.pt",
     ghost_weights="models/release/ghost.pt",
     scripted=False,
+    runner_controller=None,
+    ghost_controller=None,
     device="cpu",
     verify=False,
     playtest_log=None,
@@ -325,7 +327,14 @@ def run_game(
     overrides = [*(assignment(x) for x in settings), *overrides]
     if difficulty is not None:
         overrides.append(("environment.difficulty", difficulty))
-    config = load(profile, overrides).config
+    if scripted:
+        overrides.extend((f"controllers.{role}", "scripted") for role in ("runner", "ghost"))
+    for role, kind in (("runner", runner_controller), ("ghost", ghost_controller)):
+        if kind is not None:
+            overrides.append((f"controllers.{role}", kind))
+    experiment = load(profile, overrides)
+    kinds = experiment.controllers
+    config = experiment.config
     selected_duration = config.game.match_duration_seconds
     selected_mode = GameMode(mode)
     selected_difficulty = config.difficulty
@@ -343,7 +352,7 @@ def run_game(
     simulation_clock = FixedStepClock(config.game.delta_time)
 
     with GraphicsEngine(config) as gfx:
-        gfx.scripted = scripted
+        gfx.controller_label = f"Runner {kinds.runner} • Ghost {kinds.ghost}"
         recorded = False
 
         def record_match(*, abort=False):
@@ -376,7 +385,8 @@ def run_game(
                 escaped={r.entity_id: r.escaped_at / session.state.simulation_hz for r in session.state.runners if r.escaped},
                 escape_seconds=max(0, session.state.elapsed_seconds-session.config.game.match_duration_seconds),
                 stats=session.stats,
-                scripted=scripted,
+                scripted=kinds.runner == kinds.ghost == "scripted",
+                runner_controller=kinds.runner, ghost_controller=kinds.ghost,
                 runner_weights=str(runner_weights),
                 ghost_weights=str(ghost_weights),
             )
@@ -400,12 +410,12 @@ def run_game(
                  ("environment.match_duration_seconds", selected_duration)],
             ).config
             runner = ghost = None
-            if not scripted:
+            if kinds.ghost == "learned":
                 ghost = match_policy(ghost_weights, "ghost", match_config, device)
-                if selected_mode is not GameMode.SOLO:
-                    runner = match_policy(
-                        runner_weights, "runner", match_config, device
-                    )
+            if kinds.runner == "learned" and selected_mode is not GameMode.SOLO:
+                runner = match_policy(runner_weights, "runner", match_config, device)
+            gfx.controller_label = (f"Ghost {kinds.ghost}" if selected_mode is GameMode.SOLO
+                                    else f"Runner {kinds.runner} • Ghost {kinds.ghost}")
             gfx.mode = selected_mode.value
 
             session = MatchSession(

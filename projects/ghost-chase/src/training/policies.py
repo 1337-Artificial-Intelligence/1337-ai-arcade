@@ -66,13 +66,13 @@ def snapshot(path, role):
 
 def policy_snapshot(data, path, role):
     """Normalize both file-backed policies and historical entries from a full run."""
-    from src.agents.dqn import migrate_v4
+    from src.agents.dqn import migrate_inputs
     origin = data
-    data = migrate_v4(data, role)
+    data = migrate_inputs(data, role)
     FrozenPolicy.from_state(data, role=role)
     provenance = {"source": str(path), **data.get("provenance", {})}
     if origin is not data:
-        provenance.update(original_identity=digest(origin), original_checkpoint=str(path), original_schema=4)
+        provenance.update(original_identity=digest(origin), original_checkpoint=str(path), original_schema=origin["observation_version"])
     for key in ("seed", "decisions", "updates"):
         if key in origin:
             provenance[key] = origin[key]

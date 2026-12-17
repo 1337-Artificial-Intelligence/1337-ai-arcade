@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import copy
 import json
 import random
@@ -20,10 +21,10 @@ from src.agents import DQNAgent
 from src.agents.dqn import atomic_save
 from src.environment.multi_agent_wrapper import GhostChaseSingleAgentEnv
 from .experiment import resolve
-from .match_evaluation import duration_panel, rank
+from .match_evaluation import duration_panel, panel, rank
 from .metrics import MetricLog
 from .policies import controller, digest, lightweight
-from .runner_env import SEED_SPAN, evaluation_seeds
+from .runner_env import SEED_SPAN, evaluation_seeds, fair_skill_config
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,10 @@ class Block:
 def blocks(exp, phase):
     t = exp.training
     if phase == "runner":
-        return [Block("runner", "hard", 1, t.runner_steps)]
+        if t.runner_steps < len(t.runner_stages):
+            raise ValueError("Runner budget must cover every stage.")
+        return [Block("runner", stage, 1, t.runner_steps // len(t.runner_stages) + (i < t.runner_steps % len(t.runner_stages)))
+                for i, stage in enumerate(t.runner_stages)]
     if phase == "ghost":
         stages = t.ghost_stages if t.ghost_curriculum else ("mixed",)
         if t.ghost_steps < len(stages):
@@ -100,6 +104,10 @@ def stage_opponents(stage, state):
 def opponents(exp, phase, block, state, rng, learner):
     t = exp.training
     if phase == "runner":
+        if block.stage in ("R1","R2","R3"):
+            return {}
+        if block.stage in ("R5","R6") and state["pools"]["ghost"] and rng.random() < .25:
+            return {"ghost_0": rng.choice(state["pools"]["ghost"])}
         return {"ghost_0": "scripted"}
     if phase == "ghost":
         stage = rng.choice(t.ghost_stages) if block.stage == "mixed" else block.stage
@@ -114,11 +122,49 @@ def opponents(exp, phase, block, state, rng, learner):
     }
 
 
+def skill_score(t, stage, m):
+    safe = t.skill_max_penalties / max(.01, m["penalties_min"])
+    apples = m["apples_min"] / t.skill_min_apples
+    if stage == "R1":
+        return safe
+    if stage == "R2":
+        return min(safe, apples)
+    if stage == "R3":
+        return m["escape_rate"] / t.skill_gate_rate
+    if stage == "R4":
+        return (m["escape_rate"] + m["timeout_rate"]) / t.weak_escape_rate
+    if stage == "R5":
+        return m["normalized_survival"] / t.moderate_survival
+    return min(safe, apples, m["survival_seconds_median"] / t.full_survival_seconds)
+
+
+def runner_skills(exp, candidate, stages, seeds):
+    panels, scores = [], []
+    for stage in stages:
+        if stage == "R3" and not exp.config.escape.enabled:
+            continue
+        config = fair_skill_config(exp.config, stage)
+        durations = (min(60, config.game.match_duration_seconds),)
+        if stage == "R6":
+            durations = exp.training.durations if exp.training.sample_durations else (config.game.match_duration_seconds,)
+        for d in durations:
+            cfg = replace(config, game=replace(config.game, match_duration_seconds=d))
+            m = panel(cfg, [candidate], None if stage in ("R1","R2","R3") else "scripted", seeds,
+                      practice=stage=="R3", varied_gate=stage=="R3", strength={"R4":.25,"R5":.5}.get(stage,1.))
+            m["skill"] = stage
+            panels.append(m)
+            scores.append(skill_score(exp.training, stage, m))
+    return [min(scores), scores[-1], panels[-1]["escape_rate"], panels[-1]["normalized_survival"]], panels
+
+
 def validate(exp, phase, block, candidate, state):
     seeds = evaluation_seeds(
         exp.training.seed, exp.training.evaluation_episodes, "validation"
     )
     champs = state["champions"]
+    if phase == "runner" and block.stage != "hard":
+        stages = exp.training.runner_stages
+        return runner_skills(exp, candidate, stages[:stages.index(block.stage)+1], seeds)
     if phase == "ghost":
         stages = exp.training.ghost_stages if block.stage == "mixed" else (block.stage,)
         rivals = [p for stage in stages for p in stage_opponents(stage, state)]
@@ -131,6 +177,23 @@ def validate(exp, phase, block, candidate, state):
             ghost = "scripted"
         runners = [runner, champs["runner"]] if phase == "competitive" else [runner]
         panels = [duration_panel(exp, runners, ghost, seeds)]
+    if phase in ("competitive", "adversarial") and block.role == "runner" and exp.training.assess_mastery:
+        skill, retained = runner_skills(exp, candidate, ("R1","R2","R3","R4","R5","R6"), seeds)
+        eligible = skill[0] >= 1
+        if phase == "competitive":
+            reference = duration_panel(exp, [candidate, "scripted"], "scripted", seeds)
+            panels.append(reference)
+            eligible &= reference["win_rate"] >= exp.training.runner_win_threshold
+        return [float(eligible), *rank("runner", panels[-1]), panels[0]["win_rate"], skill[0]], panels + retained
+    if block.role == "ghost":
+        if phase != "ghost" or block.stage in ("G4","mixed"):
+            panels.append(duration_panel(exp, ["scripted"], candidate, seeds))
+        scores = [rank("ghost", p) for p in panels]
+        weakest = min(m["capture_rate"] for p in panels for m in p["by_duration"].values())
+        if exp.training.ghost_field_capture_threshold:
+            field = min(m["field_capture_rate"] for p in panels for m in p["by_duration"].values())
+            weakest = min(weakest, field * exp.training.ghost_capture_threshold / exp.training.ghost_field_capture_threshold)
+        return [weakest, *np.mean(scores, axis=0).tolist()[1:]], panels
     scores = list(zip(*(rank(block.role, p) for p in panels)))
     return [sum(values) / len(values) for values in scores], panels
 
@@ -139,7 +202,7 @@ def context(exp, phase, block, state):
     """Only identical observation, reward and sampling distributions can share replay."""
     settings = exp.resolved()
     roles = {
-        "runner": (),
+        "runner": ("ghost",) if block.stage in ("R5", "R6") else (),
         "ghost": ("runner",) if block.stage in ("mixed", "G4") else (),
         "adversarial": ("ghost",) if block.role == "runner" else ("runner",),
         "competitive": ("runner", "ghost") if block.role == "runner" else ("runner",),
@@ -253,6 +316,16 @@ def json_file(path, data):
         tmp = Path(directory) / "record"
         tmp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
         tmp.replace(path)
+
+
+def recent_metrics(samples, clip):
+    losses, norms = np.asarray(samples).T
+    return dict(window=len(losses), loss_mean=float(losses.mean()), loss_median=float(np.median(losses)),
+                loss_p95=float(np.quantile(losses,.95)), loss_p99=float(np.quantile(losses,.99)),
+                gradient_mean=float(norms.mean()), gradient_max=float(norms.max()),
+                gradient_p95=float(np.quantile(norms,.95)),
+                gradient_after_clip_mean=float(np.minimum(norms, clip).mean()),
+                clipped_fraction=float((norms>clip).mean()))
 
 
 class PhaseTrainer:
@@ -420,9 +493,12 @@ class PhaseTrainer:
             duration_rng = random.Random(f"duration/{t.seed}/{self.phase}/{s['index']}/{a['episodes']}")
             seconds = duration_rng.choices(t.durations, weights=t.duration_weights)[0]
             config = replace(config, game=replace(config.game, match_duration_seconds=seconds))
+        config = fair_skill_config(config, block.stage)
         counts = a.setdefault("duration_counts", {})
         seconds = str(config.game.match_duration_seconds)
         counts[seconds] = counts.get(seconds, 0) + 1
+        if block.stage in ("R4","R5","R6"):
+            strength = {"R4":.25,"R5":rng.choice((.25,.5,1.)), "R6":1.}[block.stage]
         frozen = {
             key: controller(
                 spec,
@@ -437,7 +513,7 @@ class PhaseTrainer:
             config,
             learner_id=learner,
             runner_count=1 + (self.phase == "competitive"),
-            include_ghost=True,
+            include_ghost=bool("ghost_0" in frozen or block.role=="ghost"),
             opponents=frozen,
             max_decisions=remaining,
         )
@@ -447,14 +523,29 @@ class PhaseTrainer:
             else None
         )
         examples, labels = [], []
+        report_episode = (a["episodes"] + 1) % t.episode_log_interval == 0
+        actions = [0, 0, 0]
+        rewards = Counter()
+        hits = apples = random_actions = overrides = 0
+        discount, discounted, separation = 1., 0., 0.
+        arrived = False
+        self.agent.diagnostic_interval = t.diagnostic_interval
+        if t.bound_runner_targets and block.role == "runner":
+            from src.environment.rewards import runner_return_ceiling
+            self.agent.return_ceiling = runner_return_ceiling(config, self.agent.settings.gamma)
         start = perf_counter()
         try:
             practice = (config.escape.enabled and self.phase in ("runner", "ghost")
                         and random.Random(f"gate-practice/{seed}").random() < t.gate_practice_probability)
+            if block.stage.startswith("R"):
+                practice = block.stage == "R3"
             a["practice_episodes"] = a.get("practice_episodes", 0) + int(practice)
-            obs, _ = env.reset(seed=seed, options={"world_seed": seed, "gate_practice": practice})
+            obs, reset_info = env.reset(seed=seed, options={"world_seed": seed, "gate_practice": practice, "varied_gate": block.stage == "R3"})
+            initial = env.simulation.state
+            arrived = bool(block.role == "runner" and initial.door and initial.get_runner(learner).x >= initial.door.x)
             while True:
                 action = self.agent.select_action(obs)
+                overridden = False
                 if teacher:
                     label = teacher.select_action(
                         env.simulation.get_observation(learner)
@@ -463,12 +554,40 @@ class PhaseTrainer:
                     labels.append(int(label))
                     if rng.random() < t.teacher_probability:
                         action = label
-                nxt, reward, done, cut, _ = env.step(action)
-                update = self.agent.observe(obs, action, reward, nxt, done, cut)
+                        overridden = True
+                nxt, reward, done, cut, info = env.step(action)
+                if report_episode:
+                    actions[action] += 1
+                    random_actions += self.agent.last_exploratory and not overridden
+                    overrides += overridden
+                    rewards.update(info["reward_breakdown"])
+                    hits += info["obstacles_hit"]
+                    apples += info["apples_collected"]
+                    discounted += discount * reward
+                    discount *= self.agent.settings.gamma
+                    arrived |= any(e.entity_id == learner for tick in env.parallel_env.last_events for e in tick.gate_arrivals)
+                    state = env.simulation.state
+                    if state.ghost:
+                        separation += min(r.position.distance_to(state.ghost.position) for r in (
+                            (state.get_runner(learner),) if block.role == "runner" else state.active_runners or state.runners))
+                try:
+                    update = self.agent.observe(obs, action, reward, nxt, done, cut)
+                except RuntimeError as exc:
+                    if "non-finite" in str(exc).lower() or "nonfinite" in str(exc).lower():
+                        self.log.write("optimization_failure", s["total_steps"] + env.parallel_env.decision_count,
+                                       nonfinite=1, seed=seed, learner=learner, error=str(exc))
+                    raise
                 if update:
                     for key in ("loss", "mean_q", "gradient_norm", "mean_target"):
                         a["sums"][key] = a["sums"].get(key, 0.0) + getattr(update, key)
                     a["updates"] += 1
+                    recent = a.setdefault("recent", [])
+                    recent.append((update.loss, update.gradient_norm))
+                    if len(recent) > t.diagnostic_window:
+                        del recent[0]
+                    if update.distributions:
+                        self.log.write("optimization", s["total_steps"] + env.parallel_env.decision_count,
+                                       **update.distributions, **recent_metrics(recent, self.agent.settings.gradient_clip))
                 obs = nxt
                 if done or cut:
                     break
@@ -477,6 +596,15 @@ class PhaseTrainer:
         if examples:
             self.imitate(examples, labels, rng)
         count = env.parallel_env.decision_count
+        if report_episode:
+            self.log.write("episode", s["total_steps"] + count, seed=seed, learner=learner, stage=block.stage,
+                           practice=practice, reason=info["termination_reason"], apples=apples, obstacles=hits,
+                           elapsed=info["elapsed_seconds"]-reset_info["tick"]/config.game.simulation_hz,
+                           return_sum=rewards["total"], discounted_return=discounted, components=dict(rewards),
+                           separation=separation/count if state.ghost else None, arrived=arrived,
+                           escaped=info["termination_reason"]=="escaped" and block.role=="runner",
+                           actions=dict(zip(("up","stay","down"), actions)), exploratory=random_actions/count,
+                           teacher_fraction=overrides/count, epsilon=self.agent.epsilon)
         a["seconds"] += perf_counter() - start
         a["steps"] += count
         a["episodes"] += 1
@@ -517,6 +645,8 @@ class PhaseTrainer:
     def finish_block(self, block, mastered):
         a, s, t = self.s["active"], self.s, self.exp.training
         best = a["best"]
+        if block.stage.startswith("R"):
+            atomic_save(best, self.root / "stages" / block.stage / "best.pt")
         s["champions"][block.role] = best
         s["carry"][block.role] = a["best_carry"]
         s["pools"][block.role] = add_history(s["pools"][block.role], best, t.pool_size)
@@ -612,6 +742,8 @@ class PhaseTrainer:
                             if block.role == "runner"
                             else t.ghost_capture_threshold
                         )
+                        if block.stage.startswith("R") or (block.role=="runner" and self.phase in ("competitive","adversarial")):
+                            threshold = 1.
                         mastered = (
                             a["score"][0] >= threshold if t.assess_mastery else None
                         )

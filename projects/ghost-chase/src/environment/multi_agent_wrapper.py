@@ -204,7 +204,8 @@ class GhostChaseParallelEnv(ParallelEnv):
             )
 
         state = self.simulation.reset(
-            seed=self.episode_seed, gate_practice=bool(options and options.get("gate_practice"))
+            seed=self.episode_seed, gate_practice=bool(options and options.get("gate_practice")),
+            varied_gate=bool(options and options.get("varied_gate"))
         )
 
         self.agents = list(

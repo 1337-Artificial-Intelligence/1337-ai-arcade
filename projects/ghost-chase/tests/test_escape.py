@@ -145,7 +145,7 @@ def test_individual_parallel_termination_and_reward(config, slot):
     assert infos[winner]["reward_breakdown"]["terminal"]==config.rewards.runner_escape_reward
     assert infos[other]["reward_breakdown"]["terminal"]==0
     assert env.pursuit.target_id == other and winner not in wrapper.agents
-    assert obs[other][-2] == 1 and obs["ghost_0"][-2] == 1
+    assert obs[other][ESCAPE_OFFSET+9] == 1 and obs["ghost_0"][ESCAPE_OFFSET+9] == 1
     env._state = replace(env.state,tick=env.state.door.deadline_tick-1)
     _,rewards,done,trunc,infos=wrapper.step(actions(env))
     assert winner not in rewards and all(done.values()) and not any(trunc.values())
@@ -208,7 +208,7 @@ def test_absolute_time_and_gate_features(config):
         views.append(x)
     assert views[0][ESCAPE_OFFSET+1] < views[1][ESCAPE_OFFSET+1]
     d=staged(env,[(0,-200),(-100,0)],0)
-    tail=encode_observation(env.get_observation("runner_0"),cfg)[ESCAPE_OFFSET:]
+    tail=encode_observation(env.get_observation("runner_0"),cfg)[ESCAPE_OFFSET:102]
     assert tail[3]==tail[7]==tail[-1]==1 and tail[4]==0 and tail[5]>0 and tail[8]>0
 
 
@@ -217,7 +217,7 @@ def test_absolute_time_and_gate_features(config):
 def test_original_v4_weight_transfer(config,role,device):
     if device=="cuda" and not torch.cuda.is_available():
         pytest.skip("CUDA unavailable")
-    p=Path("models/release-survival-m15")/f"{role}.pt"
+    p=Path("tests/fixtures/release-survival-m15")/f"{role}.pt"
     data=torch.load(p,weights_only=True,map_location="cpu")
     manifest=json.loads((p.parent/"manifest.json").read_text())
     assert hashlib.sha256(p.read_bytes()).hexdigest()==manifest["policies"][role]["sha256"]
@@ -229,7 +229,8 @@ def test_original_v4_weight_transfer(config,role,device):
     current=FrozenPolicy.from_state(migrated,role=role,device=device)
     x=np.random.default_rng(18).uniform(-1,1,(32,OBSERVATION_SIZE)).astype("f")
     a,b=old.q_values(x[:,:ESCAPE_OFFSET]),current.q_values(x)
-    np.testing.assert_allclose(a,b,rtol=5e-6,atol=1e-5)
+    # CUDA selects a different GEMM tile for the wider zero-padded matrix.
+    np.testing.assert_allclose(a,b,rtol=5e-6,atol=2e-5 if device=="cuda" else 1e-5)
     np.testing.assert_array_equal(a.argmax(1),b.argmax(1))
     agent=DQNAgent(role=role,device=device,config=config)
     agent.restore(data,resume=False)

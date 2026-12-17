@@ -8,8 +8,8 @@ from src.config import DEFAULT_CONFIG, Config
 from src.environment import (
     Action,
     EntityObservation,
-    Obstacle,
 )
+from src.environment.passages import next_section, safe_intervals
 from src.environment.physics import get_effective_speed, plan_pursuit
 
 
@@ -128,66 +128,8 @@ class ScriptedRunnerController:
     ) -> None:
         self.config = config
 
-    @staticmethod
-    def _next_section(
-        observation: EntityObservation,
-        runner=None,
-    ) -> tuple[Obstacle, ...]:
-        runner = runner or observation.entity
-
-        upcoming = [
-            obstacle
-            for obstacle in observation.obstacles
-            if obstacle.right >= runner.left
-        ]
-
-        if not upcoming:
-            return ()
-
-        first_x = min(obstacle.x for obstacle in upcoming)
-
-        return tuple(
-            sorted(
-                (obstacle for obstacle in upcoming if abs(obstacle.x - first_x) < 1e-6),
-                key=lambda obstacle: obstacle.top,
-            )
-        )
-
-    @staticmethod
-    def _safe_intervals(
-        obstacles: tuple[Obstacle, ...],
-        world_height: float,
-        radius: float,
-        margin: float,
-    ) -> tuple[tuple[float, float], ...]:
-        """
-        Calculate valid runner-center intervals.
-
-        Clearance includes the runner's physical radius
-        and an additional navigation margin.
-        """
-
-        clearance = radius + margin
-
-        intervals = []
-        cursor = 0.0
-
-        for obstacle in obstacles:
-            minimum = cursor + clearance
-            maximum = obstacle.top - clearance
-
-            if minimum <= maximum:
-                intervals.append((minimum, maximum))
-
-            cursor = max(cursor, obstacle.bottom)
-
-        minimum = cursor + clearance
-        maximum = world_height - clearance
-
-        if minimum <= maximum:
-            intervals.append((minimum, maximum))
-
-        return tuple(intervals)
+    _next_section = staticmethod(next_section)
+    _safe_intervals = staticmethod(safe_intervals)
 
     def select_action(
         self,

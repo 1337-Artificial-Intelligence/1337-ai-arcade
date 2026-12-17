@@ -1,0 +1,6 @@
+Ghost Chase | hard | 180s
+Competitor learned | Ghost learned | scripted human proxy
+Held-out competitive matches: 48
+Capture rate: 29.2%
+Median duration: 90.6s
+Human playtesting pending. See manifest.json for seeds, provenance and measurements.

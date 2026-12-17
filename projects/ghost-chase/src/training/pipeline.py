@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 
 from .experiment import assignment, load, resolve
-from .fair_trainer import PhaseTrainer, add_history, blocks, json_file
+from .fair_trainer import PhaseTrainer, add_history, blocks, json_file, runner_skills
 from .match_evaluation import duration_panel, select_initial
 from .policies import candidates, snapshot, policy_snapshot
 from .release import evaluate_pairs, package, sha256
@@ -116,7 +116,7 @@ def initial(exp, phase, args, root, folder):
         path = (
             prior[-1] if prior and (args.phase == "all" or not explicit) else explicit
         )
-        if phase == "runner" and role == "ghost":
+        if phase == "runner" and role == "ghost" and not exp.training.ghost_opponents:
             continue
         if (
             not path
@@ -127,6 +127,11 @@ def initial(exp, phase, args, root, folder):
             continue
         if path:
             policy = snapshot(path, role)
+        elif phase == "runner" and role == "ghost":
+            path = Path(exp.training.ghost_opponents[0])
+            policy = snapshot(path, role)
+        elif role == "runner" and phase == "runner" and not any(Path("models/runner").rglob("*.pt")) and not Path("models/release/runner.pt").exists():
+            continue  # Fresh seeded DQN initialization in PhaseTrainer.begin.
         elif role == "runner":
             policy, comparison = legacy_selection(exp)
             json_file(folder / "initialization.json", comparison)
@@ -161,9 +166,9 @@ def initial(exp, phase, args, root, folder):
         ):
             raw = torch.load(path, weights_only=True, map_location="cpu")
             agent = raw.get("agent", raw)
-            if agent.get("observation_version") == 4:
+            if agent.get("observation_version") != policy["observation_version"]:
                 if exp.training.optimizer == "restore":
-                    raise ValueError("Reset the optimizer when migrating v4 input weights.")
+                    raise ValueError("Reset the optimizer when migrating input weights.")
             elif agent and "optimizer" in agent:
                 carry[role] = {
                     **{k: agent[k] for k in ("optimizer", "replay")},
@@ -196,6 +201,18 @@ def training(exp, phase, args, root, resume):
         champs, pools, carry = (
             ({}, {}, {}) if resume else initial(exp, phase, args, root, folder)
         )
+        if (not resume and phase in ("competitive","adversarial") and exp.training.assess_mastery
+                and exp.training.progression=="strict"):
+            seeds = evaluation_seeds(exp.training.seed, exp.training.evaluation_episodes, "validation")
+            runner_score, skills = runner_skills(exp, champs["runner"], ("R1","R2","R3","R4","R5","R6"), seeds)
+            ghost = duration_panel(exp, ["scripted"], champs["ghost"], seeds)
+            eligible = runner_score[0] >= 1 and all(
+                m["capture_rate"] >= exp.training.ghost_capture_threshold
+                and m["field_capture_rate"] >= exp.training.ghost_field_capture_threshold
+                for m in ghost["by_duration"].values())
+            json_file(folder / "independent-validation.json", dict(eligible=eligible, runner=skills,ghost=ghost))
+            if not eligible:
+                return "unmastered"
         trainer = PhaseTrainer(
             exp, phase, folder, champs, pools, carry=carry, resume=resume
         )
@@ -369,7 +386,8 @@ def execute(args):
                     report = json.loads(report_file.read_text())
                     expected = {p["identity"]: p["source"] for p in [*runners, *ghosts]}
                     if (
-                        report["resolved"] == json.loads(json.dumps(exp.resolved()))
+                        report.get("selected") and report.get("selection_version") == 2
+                        and report.get("resolved") == json.loads(json.dumps(exp.resolved()))
                         and report["candidates"] == expected
                     ):
                         winner = report["selected"]
