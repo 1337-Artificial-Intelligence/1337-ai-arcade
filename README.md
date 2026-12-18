@@ -1,217 +1,96 @@
-# Project Rules
-
-To maintain a clean, stable, and collaborative repository, all contributors must follow these rules:
-
-- Never push directly to `main` (except the `Project Assignments` part in the README).
-- Never force-push to `main`.
-- Always work on a separate development branch.
-- Use clear and descriptive branch names and commit messages.
-- Submit changes through a pull request targeting `main`.
-- Request a review and wait for approval.
-- Only designated maintainers are allowed to merge pull requests into `main`.
-- Coordinate with members working on the same project to avoid conflicts and duplicated work.
-- Keep your development branch up to date with the latest changes from `main`.
-- Never commit credentials, API keys, secrets, or unnecessary generated files.
-- Document your project's dependencies, installation process, and execution instructions in its `README.md`.
-
-## Contribution Workflow
-
-All contributors work directly within the shared repository using separate development branches. Forking the repository is not required.
-
-### 1. Clone the Repository
-
-Once you have accepted the repository invitation, clone it using SSH:
-
-```bash
-git clone --recurse-submodules git@github.com:1337-Artificial-Intelligence/1337-ai-arcade.git
-cd 1337-ai-arcade
-```
-
-### 2. Create a Development Branch
-
-Make sure your local `main` branch is up to date before creating a new branch:
-
-```bash
-git switch main
-git pull --ff-only origin main
-git switch -c feature/project-name
-```
-
-Use descriptive, lowercase branch names, such as:
-
-- `feature/flappy-bird`
-- `feature/leaderboard/admin-dashboard`
-- `fix/hack-the-ai/prompt`
-- `docs/project-assignments`
-
-If a development branch already exists for your task, coordinate with its contributors before creating another one.
-
-To work on an existing branch:
-
-```bash
-git fetch origin
-git switch --track origin/feature/project-name
-```
-
-### 3. Implement and Commit Your Changes
-
-Work within the directory corresponding to your project.
-
-```bash
-git add projects/project-name/
-git commit -m "feat: implement project functionality"
-```
-
-Keep commits focused, meaningful, and related to the task being implemented.
-
-### 4. Push Your Development Branch
-
-```bash
-git push -u origin feature/project-name
-```
-
-For subsequent commits on the same branch:
-
-```bash
-git push
-```
-
-### 5. Keep Your Branch Updated
-
-Regularly synchronize your development branch with the latest changes from `main`:
-
-```bash
-git fetch origin
-git merge origin/main
-```
-
-Resolve any merge conflicts before continuing development or submitting a pull request.
-
-### 6. Open a Pull Request
-
-Once your changes are ready for review:
-
-- Open the repository on GitHub.
-- Navigate to **Pull requests** and click **New pull request**.
-- Select `main` as the base branch.
-- Select your development branch as the compare branch.
-- Provide a clear title and description of your changes.
-- Request a review from a maintainer.
-- Address any requested changes.
-- Wait for a designated maintainer to approve and merge your pull request.
-
-Do not merge your own pull request into `main`.
-
-### 7. Synchronize After Merging
-
-Once your pull request has been merged, update your local repository:
-
-```bash
-git switch main
-git pull --ff-only origin main
-```
-
-If your development branch is no longer needed and is not being used by other contributors, you may delete it.
-
-## Collaboration Guidelines
-
-Multiple members are welcome to work on the same project.
-
-- Add your name to the **Project Assignments** table before starting development.
-- Coordinate responsibilities and communicate progress with your teammates.
-- Use shared development branches or separate task-specific branches depending on your team's needs.
-- Avoid modifying unrelated projects without consulting their contributors.
-- Keep project-specific dependencies, configurations, models, and assets within their respective project directories.
-- Ensure your project can be installed and executed independently.
-- Test your changes before submitting a pull request.
-
-If you have a new project idea you'd like to implement, add it to the **Project Assignments** table and create a corresponding directory under `projects/` with a `README.md` describing the idea, its objectives, and how it is expected to work.
-
-## Project Assignments
-
-Club members interested in working on a project should add
-full name and/or login to the corresponding row.
-
-Multiple members may work on the same project, and members
-may contribute to more than one project.
-
-If you have a new project idea you'd like to implement, add it to the table below and create a corresponding directory under `projects/`.
-
-| Project | Full name | login | Status |
-|---|---|---|---|
-| Chess Arena | khalil sohail | ksohail- | Testing |
-| Snake Duel | khalil sohail | ksohail- | Ready |
-| Pose Challenge | — | — | Planned |
-| Drawing Challenge | — | — | Planned |
-| Hack the AI | Abderrahmane Chahid | abchahid | Planned |
-| Flappy Bird | khalil sohail | ksohail- | Planned |
-| Human or AI | — | — | Planned |
-| AI Fruit Ninja | — | — | Planned |
-| Arcade Launcher | — | — | Planned |
-| Leaderboard | ayoub soudani | asoudani | Testing |
-| Rock, Paper, Scissors | Youssef Ennajar | yousenna | Planned |
-| Guess the Secret Word | Mohamed Aqlil | [mohamedaqlil](https://github.com/mohamedaqlil) | Testing |
-
-### Project Status
-
-- **Planned:** Project has been proposed.
-- **In Progress:** Active development has started.
-- **Testing:** Core functionality is ready for testing.
-- **Ready:** Project is ready for the event.
-- **On Hold:** Development is temporarily paused.
-
 # 1337 AI Arcade
 
 > Beat the Machine.
 
-1337 AI Arcade is a collaborative collection of interactive
-AI-powered games, experiments, and challenges developed by
-members of the 1337 AI Club.
+**1337 AI Arcade** is a collection of interactive AI-powered games, experiments, and challenges developed by the [1337 AI Club](https://github.com/1337-Artificial-Intelligence).
 
-Originally created for the Club Fair, the initiative aims to
-make artificial intelligence accessible, entertaining, and
-interactive through hands-on experiences.
+Originally created for the 1337 Club Fair, the arcade serves as an evolving showcase of the club's projects, creativity, and technical expertise, bringing artificial intelligence beyond theory through interactive, competitive, and educational experiences.
 
-Participants can compete against AI agents, interact with
-intelligent systems, and discover different fields of
-artificial intelligence.
+From competing against reinforcement learning agents to challenging chess engines and interacting with computer vision systems, visitors can discover, experiment with, and experience the club's work in a fun and accessible way.
 
 ## Projects
 
-| Project | Description | AI Domain |
-|---|---|---|
-| [Chess Arena](projects/chess-arena) | Challenge a chess engine | Search & Optimization |
-| [Snake Duel](projects/snake-duel) | Compete against a trained Snake agent | Reinforcement Learning |
-| [Pose Challenge](projects/pose-challenge) | Reproduce poses evaluated by AI | Computer Vision |
-| [Drawing Challenge](projects/drawing-challenge) | Draw objects for an AI to recognize | Deep Learning |
-| [Hack the AI](projects/hack-the-ai) | Challenge an AI to reveal a fictional secret | LLMs & AI Security |
-| [Flappy Bird](projects/flappy-bird) | Compete against an AI-trained bird | Reinforcement Learning & Neuroevolution |
-| [Ghost Chase](projects/ghost-chase) | Escape an AI ghost while competing against another runner using webcam-based head controls | Multi-Agent Reinforcement Learning & Computer Vision |
-| [Human or AI](projects/human-or-ai) | Distinguish authentic content from AI-generated content | Classification & Generative AI |
-| [AI Fruit Ninja](projects/ai-fruit-ninja) | Slice virtual fruits using hand gestures | Computer Vision & Hand Tracking |
-| [Guess the Secret Word](projects/guess-secret-word) | Find the hidden word before a browser-local search agent; see its README for setup and AI details | Semantic Embeddings & Search |
+| Project | Description | AI Domain | Status | Contributors |
+|---|---|---|---|---|
+| [Chess Arena](projects/chess-arena) | Challenge a chess engine in a game of strategy and calculation. | Search & Optimization | Playable | [Khalil Sohail](https://github.com/khalil-sohail) |
+| [Snake Duel](projects/snake-duel) | Compete against a trained AI agent in the classic Snake game. | Reinforcement Learning | Playable | [Khalil Sohail](https://github.com/khalil-sohail) |
+| [Rock Paper Scissors](projects/rock-paper-scissors) | — | — | Playable | [Youssef Ennajar](https://github.com/youssenna) |
+| [Ghost Chase](projects/ghost-chase) | Escape an AI-controlled ghost while competing against an autonomous runner. | Multi-Agent Reinforcement Learning | In Development | [Khalil Sohail](https://github.com/khalil-sohail) |
+| [Guess the Secret Word](projects/guess-secret-word) | Discover a hidden word before a browser-local AI search agent. | Semantic Embeddings & Search | In Development | [Mohamed Aqlil](https://github.com/mohamedaqlil) |
+| [Hack the AI](projects/hack-the-ai) | Challenge a language model to reveal a protected fictional secret. | Large Language Models & AI Security | Planned | [Abderrahmane Chahid](https://github.com/abchahid) |
+| [Pose Challenge](projects/pose-challenge) | Reproduce physical poses evaluated by an AI system. | Computer Vision | Planned | — |
+| [Drawing Challenge](projects/drawing-challenge) | Draw objects and challenge an AI to recognize them. | Deep Learning & Image Recognition | Planned | — |
+| [Human or AI](projects/human-or-ai) | Distinguish human-created content from AI-generated content. | Classification & Generative AI | Planned | — |
+| [AI Fruit Ninja](projects/ai-fruit-ninja) | Slice virtual fruits using hand gestures. | Computer Vision & Hand Tracking | Planned | — |
 
 ## Infrastructure
 
-| Component | Description |
-|---|---|
-| [Arcade Launcher](launcher) | Centralized interface for accessing arcade projects |
-| [Leaderboard](leaderboard) | Participant registration, scoring, and competition rankings |
+The arcade includes shared components designed to provide a unified experience across its projects.
+
+| Component | Description | Status | Contributors |
+|---|---|---|---|
+| [Arcade Launcher](launcher) | Centralized interface for discovering and launching arcade experiences. | In Development | [Abderrahmane Chahid](https://github.com/abchahid) |
+| [Leaderboard](leaderboard) | Participant registration, score management, and competition rankings. | Available | [Ayoub Soudani](https://github.com/Seraph919) |
+
+**Project statuses:**
+
+- **Playable** — Available to play and explore.
+- **In Development** — Actively being developed.
+- **Planned** — Proposed for a future release.
+
+Each implemented project is self-contained, with its own documentation, dependencies, configuration, and execution instructions.
+
+## Getting Started
+
+### Prerequisites
+
+- Git
+- Project-specific dependencies documented in each project's README.
+
+### Clone the Repository
+
+Clone the repository along with its Git submodules:
+
+```bash
+git clone --recurse-submodules https://github.com/1337-Artificial-Intelligence/1337-ai-arcade.git
+cd 1337-ai-arcade
+```
+
+If the repository was cloned without its submodules, initialize them using:
+
+```bash
+git submodule update --init --recursive
+```
+
+### Run a Project
+
+Navigate to the desired project directory:
+
+```bash
+cd projects/<project-name>
+```
+
+Follow the installation, configuration, and execution instructions provided in the corresponding project's `README.md`.
+
+Projects may use different programming languages, frameworks, AI models, and runtime environments.
 
 ## Repository Structure
 
 ```text
 1337-ai-arcade/
 ├── projects/
-│   ├── chess-arena/
-│   ├── snake-duel/
-│   ├── pose-challenge/
-│   ├── drawing-challenge/
-│   ├── hack-the-ai/
-│   ├── flappy-ghost-chase/
-│   ├── human-or-ai/
 │   ├── ai-fruit-ninja/
-│   └── guess-secret-word/
+│   ├── arcade/
+│   ├── arcade-launcher/
+│   ├── chess-arena/
+│   ├── drawing-challenge/
+│   ├── ghost-chase/
+│   ├── guess-secret-word/
+│   ├── hack-the-ai/
+│   ├── human-or-ai/
+│   ├── pose-challenge/
+│   ├── rock-paper-scissors/
+│   └── snake-duel/
 ├── launcher/
 ├── leaderboard/
 ├── shared/
@@ -221,47 +100,67 @@ artificial intelligence.
 └── README.md
 ```
 
+## Areas of Artificial Intelligence
+
+The arcade explores a growing range of AI disciplines, including reinforcement learning, multi-agent systems, search and optimization, computer vision, deep learning, large language models, semantic embeddings, and generative AI.
+
+These techniques are explored through practical, interactive applications that connect theoretical concepts with real-world implementation.
+
 ## Vision
 
-Beyond the Club Fair, 1337 AI Arcade aims to become an
-evolving AI playground where club members can:
+1337 AI Arcade aims to become a continuously evolving, open-source showcase of the 1337 AI Club's work, bringing together artificial intelligence, engineering, education, and entertainment.
 
-- Experiment with different AI techniques and architectures.
-- Develop interactive and entertaining AI applications.
-- Collaborate on educational and experimental projects.
-- Introduce newcomers to artificial intelligence.
-- Organize competitions, demonstrations, and challenges.
+The initiative seeks to:
+
+- Showcase the club's projects, experiments, and technical achievements.
+- Make artificial intelligence accessible through interactive experiences.
+- Encourage experimentation with AI algorithms, models, and architectures.
+- Bridge the gap between theoretical concepts and practical applications.
+- Promote collaborative learning and open-source development.
+- Provide a platform for AI competitions, demonstrations, and educational activities.
+
+## Contributing
+
+Contributions are welcome from anyone interested in artificial intelligence, software engineering, and interactive applications.
+
+Whether you are introducing a new arcade experience, improving an existing project, fixing a bug, or enhancing documentation, your contributions are appreciated.
+
+To contribute:
+
+1. Fork the repository if you do not have write access.
+2. Create a development branch with a descriptive name.
+3. Implement and test your changes.
+4. Document any new dependencies or configuration requirements.
+5. Submit a pull request targeting `main`.
+
+All changes must be reviewed and approved before being merged by a maintainer.
+
+### Contribution Guidelines
+
+- Keep changes focused and relevant to the affected project.
+- Use clear branch names and descriptive commit messages.
+- Keep projects independently installable and executable.
+- Document installation, configuration, and usage instructions.
+- Test changes before submitting a pull request.
+- Never commit credentials, secrets, or unnecessary generated files.
+- Respect the licenses of third-party code, models, datasets, and assets.
 
 ## Contributors
 
 | Contributor | GitHub | Contributions |
 |---|---|---|
-| | | |
-| Mohamed Aqlil | [mohamedaqlil](https://github.com/mohamedaqlil) | Guess the Secret Word — Human vs AI |
-
-## Contributing
-
-All 1337 AI Club members are welcome to contribute.
-
-To start contributing:
-
-1. Choose an existing project or propose a new one.
-2. Add your name to the Project Assignments table.
-3. Read the corresponding project README.
-4. Coordinate with other members working on the same project.
-5. Create a development branch.
-6. Submit your changes through a pull request.
-
-Each project is independently maintained and may use its
-own programming languages, frameworks, dependencies,
-and AI models.
-
-New projects, improvements, experiments, documentation,
-and bug fixes are encouraged.
+| Khalil Sohail | [khalil-sohail](https://github.com/khalil-sohail) | Chess Arena, Snake Duel, Ghost Chase |
+| Youssef Ennajar | [yousenna](https://github.com/youssenna) | Rock Paper Scissors |
+| Mohamed Aqlil | [mohamedaqlil](https://github.com/mohamedaqlil) | Guess the Secret Word |
+| Ayoub Soudani | [Seraph919](https://github.com/Seraph919) | Leaderboard |
+| Abderrahmane Chahid | [abchahid](https://github.com/abchahid) | Hack the AI, Arcade Launcher |
 
 ## License
 
 This repository is licensed under the [MIT License](LICENSE).
 
-Third-party dependencies, datasets, models, and imported
-projects may be subject to their own licenses.
+Third-party dependencies, datasets, AI models, assets, and external projects may be subject to their respective licenses.
+
+---
+
+**1337 AI Club — Learn. Build. Experiment.**
