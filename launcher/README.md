@@ -1,79 +1,57 @@
-# Arcade Launcher
+# 1337AI Club Stand — Human vs Machine Arcade
 
-The central entry point for 1337 AI Arcade, providing participants
-with a unified interface to discover and access available games,
-experiments, and AI challenges.
+A no-scroll, single-screen modern arcade landing page for the **1337AI** club showcase at 1337 School.
 
-## Objectives
+## Quick Start (Laptop Stand Mode)
 
-- Provide a centralized interface for all arcade projects.
-- Display project descriptions, instructions, and availability.
-- Simplify access to individual games and challenges.
-- Maintain consistent 1337 AI Club branding.
-- Provide access to the arcade leaderboard.
+Double-click **`start.bat`** or run:
 
-## Project Integration
+```bash
+python server.py
+```
 
-Each project remains independent and may use its own programming
-languages, frameworks, dependencies, and execution environment.
+Then open `http://localhost:8000` in your browser (press `F11` for fullscreen kiosk mode on the stand laptop).
 
-The launcher should support multiple integration methods.
+> **Adding Developer Games:**
+> Drop each developer's `.json` file into the `games/` folder and any optional local cover image into `assets/games/`.
+> `server.py` automatically discovers every `.json` file in `games/` (ignoring `_template.json` and `index.json`), up to **6 games max**.
 
-### Web Applications
+---
 
-Projects implemented as standalone web applications, such as
-Next.js, React, or other web frameworks, can be accessed through
-their respective URLs.
+## JSON Schema for Game Developers
 
-The launcher can redirect participants to either a locally hosted
-application or an externally deployed website.
+Share `games/_template.json` or the specification below with every 1337AI developer. Each developer submits **one `.json` file** (e.g., `my-game.json`) and optionally an image file.
 
-### Native Applications
+```json
+{
+  "title": "Neon Pong RL",
+  "shortDescription": "1-2 short sentences shown on the back of the card when hovering.",
+  "detailedDescription": "Full explanation shown in the popup overlay when the card is clicked.",
+  "howToPlay": [
+    "Step 1: Controls (e.g., W/S or Arrow keys to move).",
+    "Step 2: Core objective.",
+    "Step 3: Win condition against the AI."
+  ],
+  "gameUrl": "http://localhost:3001",
+  "image": "assets/games/neon-pong.png",
+  "author": "Member Name / 1337 Login",
+  "aiType": "Deep Q-Network",
+  "genre": "Reflex Arcade",
+  "order": 1
+}
+```
 
-Projects using Python GUI libraries, Pygame, Qt, C++, or other
-native technologies may require their own execution process.
+### Field Reference
 
-Where possible, the launcher should communicate with a local
-process manager capable of starting and stopping these applications.
-
-Each project should document its installation requirements and
-startup commands.
-
-### Manual Execution
-
-If automatic execution is unavailable or impractical, a club
-member can manually launch the project on its designated machine.
-
-The launcher should still display the project, its description,
-instructions, and availability.
-
-## Initial Scope
-
-- Centralized arcade homepage.
-- Project selection interface.
-- Project descriptions and instructions.
-- External and local URL redirection.
-- Native application launch support where feasible.
-- Manual execution fallback.
-- Leaderboard access.
-
-## Future Directions
-
-- Automatic project discovery.
-- Standardized project configuration.
-- Local process management.
-- Application health monitoring.
-- Project availability indicators.
-- Multi-machine support.
-- Kiosk mode for public events.
-- Centralized session management.
-- Integration with the leaderboard.
-- Automatic score submission from supported projects.
-
-## Design Principles
-
-The launcher must remain optional infrastructure.
-
-Individual projects should be fully functional without the
-launcher and should not be required to adopt a specific framework,
-language, or communication protocol.
+| Field | Required | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `title` | **Yes** | `string` | Game title shown on the card front, back, and detail modal. |
+| `shortDescription` | **Yes** | `string` | Concise summary shown when hovering over the card (recommended: 80–150 characters). |
+| `detailedDescription` | **Yes** | `string` | Full description shown in the modal when the card is clicked. |
+| `howToPlay` | **Yes** | `string[]` or `string` | Array of step-by-step instructions (rendered as numbered arcade steps) or a newline-separated string. |
+| `gameUrl` | **Yes** | `string` | Local or remote URL opened in a new tab when clicking **INSERT COIN & PLAY**. |
+| `image` | Optional | `string` | Relative path to a local image (e.g. `assets/games/my-game.png` or `.jpg`/`.webp`/`.svg`). Leave `""` or omit to use automatic neon arcade artwork. |
+| `author` | Optional | `string` | Developer name or 1337 login (defaults to `"1337AI Member"`). |
+| `aiType` | Optional | `string` | AI technique badge, e.g. `"RL"`, `"Minimax"`, `"LLM"`, `"CNN"`. |
+| `genre` | Optional | `string` | Arcade category badge shown on the card front. |
+| `order` | Optional | `number` | Display order (`1`–`6`). |
