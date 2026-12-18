@@ -70,6 +70,12 @@ Use the root `requirements.txt` inside `source/`, not the alternate dependency s
 python src/main.py
 ```
 
+### Challenge Mode
+
+```bash
+python src/main.py --weights models/snake_sessions_10x10_BEST.pth -b 22 -f 10
+```
+
 This opens the graphical lobby. Select the desired game mode. Use the Human vs AI mode for the arcade challenge if it is available in the pinned `club-fair` revision.
 
 ### Watch the Trained Agent
