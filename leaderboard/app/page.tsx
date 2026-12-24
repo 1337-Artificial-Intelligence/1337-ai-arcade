@@ -14,24 +14,24 @@ import { useLeaderboard } from '@/hooks/useLeaderboard';
 import { useFullscreen } from '@/hooks/useFullscreen';
 
 export default function LeaderboardPage() {
-  const { data, loading, error, changedIds, lastSync } = useLeaderboard();
+  const { rankings, loading, error, changedIds, lastSync } = useLeaderboard();
   const { fullscreen, toggleFullscreen } = useFullscreen();
   const [query, setQuery] = useState('');
 
-  const players = data.players.filter(player =>
-    player.nickname.toLowerCase().includes(query.toLowerCase())
+  const departments = rankings.filter(department =>
+    department.name.toLowerCase().includes(query.toLowerCase())
   );
-  const maxPoints = Math.max(0, ...data.players.map(player => player.total));
+  const maxPoints = Math.max(0, ...rankings.map(department => department.points));
   const displayClass = fullscreen ? 'display-mode' : '';
   const fullscreenLabel = fullscreen ? 'Exit display' : 'Fullscreen';
-  const syncLabel = lastSync ? `Synced at ${lastSync}` : 'Refreshes every 5s';
+  const syncLabel = lastSync ? `Synced at ${lastSync}` : 'Waiting for rankings';
   let liveLabel = 'Live scoreboard';
   if (loading) liveLabel = 'Connecting';
   if (error) liveLabel = 'Offline';
 
-  let emptyMessage = 'No participants registered yet';
-  if (query) emptyMessage = 'No matching players';
-  if (loading) emptyMessage = 'Loading players…';
+  let emptyMessage = 'No departments registered yet';
+  if (query) emptyMessage = 'No matching departments';
+  if (loading) emptyMessage = 'Loading departments…';
 
   function handleSearch(event: ChangeEvent<HTMLInputElement>) {
     setQuery(event.target.value);
@@ -57,7 +57,7 @@ export default function LeaderboardPage() {
           <div className="hero-copy">
             <div className="eyebrow">1337 AI Arcade / Club Fair</div>
             <h1>Arcade leaderboard<span className="heading-dot">.</span></h1>
-            <p>See who is leading across games and AI challenges</p>
+            <p>Department standings across all arcade games</p>
           </div>
           <div className="hero-index">
             <Badge variant="outline" className="live">
@@ -68,21 +68,21 @@ export default function LeaderboardPage() {
           </div>
         </section>
 
-        <LeaderboardStats data={data} />
-        <Podium players={data.players} changedIds={changedIds} loading={loading} />
+        <LeaderboardStats rankings={rankings} />
+        <Podium departments={rankings} changedIds={changedIds} loading={loading} />
 
         <section className="section rankings">
           <div className="section-head">
-            <h2>Overall leaderboard <span className="heading-count">{data.players.length}</span></h2>
+            <h2>Department rankings <span className="heading-count">{rankings.length}</span></h2>
             <div className="ranking-tools">
               <label className="search">
                 <Search size={16} strokeWidth={1.5} />
-                <Input aria-label="Search players" placeholder="Search players" value={query} onChange={handleSearch} />
+                <Input aria-label="Search departments" placeholder="Search departments" value={query} onChange={handleSearch} />
               </label>
             </div>
           </div>
-          {error && <p role="alert" className="error">{error} — retrying automatically</p>}
-          <RankingTable players={players} totalPlayers={data.players.length} maxPoints={maxPoints} changedIds={changedIds} emptyMessage={emptyMessage} />
+          {error && <p role="alert" className="error">{error}</p>}
+          <RankingTable departments={departments} totalDepartments={rankings.length} maxPoints={maxPoints} changedIds={changedIds} emptyMessage={emptyMessage} />
         </section>
       </main>
       <Footer />

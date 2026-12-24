@@ -1,7 +1,12 @@
-import type { Participant, Challenge, Result } from '@/lib/types';
+import type { Participant, Challenge, Result, Game, Department } from '@/lib/types';
 
-export type AdminTab = 'overview' | 'participants' | 'challenges' | 'scores' | 'history';
+export type CompetitionTab = 'departments' | 'games' | 'sessions' | 'adjustments';
+export type AdminTab = CompetitionTab | 'overview' | 'participants' | 'challenges' | 'scores' | 'history';
 export type Editor =
+  | { kind: 'department'; item?: Department }
+  | { kind: 'game'; item?: Game }
+  | { kind: 'adjustment'; item?: Department }
+  | { kind: 'reset'; item?: never }
   | { kind: 'participant'; item?: Participant }
   | { kind: 'challenge'; item?: Challenge }
   | { kind: 'score'; item?: Result };

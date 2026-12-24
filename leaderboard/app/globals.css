@@ -609,7 +609,7 @@ tbody tr:last-child td {
   gap: 12px;
 }
 
-.player-cell:hover strong {
+a.player-cell:hover strong {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1434,6 +1434,7 @@ input[type=checkbox] {
 }
 
 .arcade-podium .avatar-large {
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border-radius: 10px;
@@ -1473,10 +1474,7 @@ input[type=checkbox] {
 .arcade-podium .podium-meta {
   margin: 8px 0 20px;
   align-items: center;
-}
-
-.arcade-podium .podium-meta svg {
-  margin-left: auto;
+  flex-wrap: wrap;
 }
 
 .podium-base {
@@ -1824,5 +1822,28 @@ progress.score-track.leading-bar::-moz-progress-bar {
 @media (max-width: 640px) {
   .club-logo {
     height: 28px;
+  }
+}
+.competition-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.adjustment-reason {
+  white-space: normal;
+  min-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.sidebar .side-link + .sidebar-heading {
+  margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+  .sidebar .side-link + .sidebar-heading {
+    margin-top: 0;
   }
 }

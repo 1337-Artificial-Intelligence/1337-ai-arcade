@@ -1,66 +1,57 @@
-import Link from 'next/link';
-import { ArrowRight, RefreshCw } from 'lucide-react';
+import { Radio } from 'lucide-react';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlayerAvatar } from '@/components/shared/PlayerAvatar';
 import { formatPoints, formatRank } from '@/lib/format';
-import type { Player } from '@/lib/types';
+import type { Ranking } from '@/lib/types';
 
 interface RankingRowProps {
-  player: Player;
+  department: Ranking;
   maxPoints: number;
   updated: boolean;
 }
 
-function RankingRow({ player, maxPoints, updated }: RankingRowProps) {
-  const rankClass = player.rank <= 3 ? player.rank : 0;
+function RankingRow({ department, maxPoints, updated }: RankingRowProps) {
+  const rankClass = department.rank <= 3 ? department.rank : 0;
   const rowClass = updated ? 'score-updated' : '';
-  const barClass = player.rank === 1 ? 'score-track leading-bar' : 'score-track';
-  const score = Math.max(0, player.total);
+  const barClass = department.rank === 1 ? 'score-track leading-bar' : 'score-track';
+  const score = Math.max(0, department.points);
 
   return (
     <TableRow className={rowClass}>
-      <TableCell><span className={`rank rank-${rankClass}`}>{formatRank(player.rank)}</span></TableCell>
+      <TableCell><span className={`rank rank-${rankClass}`}>{formatRank(department.rank)}</span></TableCell>
       <TableCell>
-        <Link className="player-cell" href={`/player/${player.id}`}>
-          <PlayerAvatar id={player.id} name={player.nickname} />
-          <strong>{player.nickname}</strong>
-        </Link>
+        <span className="player-cell">
+          <PlayerAvatar id={department.id} name={department.name} />
+          <strong>{department.name}</strong>
+        </span>
       </TableCell>
-      <TableCell className="numeric subtle">{player.completed}</TableCell>
-      <TableCell className="numeric subtle">{player.won}</TableCell>
+      <TableCell className="numeric subtle">{department.completed}</TableCell>
+      <TableCell className="numeric subtle">{department.won}</TableCell>
       <TableCell className="numeric">
         <div className="score-cell">
           <div>
-            <strong className="points">{formatPoints(player.total)}</strong>
+            <strong className="points">{formatPoints(department.points)}</strong>
             <span className="point-unit"> pts</span>
           </div>
           <progress className={barClass} value={score} max={Math.max(1, maxPoints)} aria-hidden="true" />
         </div>
-      </TableCell>
-      <TableCell>
-        <Button asChild size="icon" variant="ghost">
-          <Link aria-label={`View ${player.nickname}'s profile`} href={`/player/${player.id}`}>
-            <ArrowRight size={16} strokeWidth={1.5} />
-          </Link>
-        </Button>
       </TableCell>
     </TableRow>
   );
 }
 
 interface RankingTableProps {
-  players: Player[];
-  totalPlayers: number;
+  departments: Ranking[];
+  totalDepartments: number;
   maxPoints: number;
   changedIds: number[];
   emptyMessage: string;
 }
 
-export function RankingTable({ players, totalPlayers, maxPoints, changedIds, emptyMessage }: RankingTableProps) {
-  function renderPlayer(player: Player) {
-    return <RankingRow key={player.id} player={player} maxPoints={maxPoints} updated={changedIds.includes(player.id)} />;
+export function RankingTable({ departments, totalDepartments, maxPoints, changedIds, emptyMessage }: RankingTableProps) {
+  function renderDepartment(department: Ranking) {
+    return <RankingRow key={department.id} department={department} maxPoints={maxPoints} updated={changedIds.includes(department.id)} />;
   }
 
   return (
@@ -69,23 +60,22 @@ export function RankingTable({ players, totalPlayers, maxPoints, changedIds, emp
         <TableHeader>
           <TableRow>
             <TableHead>Rank</TableHead>
-            <TableHead>Player</TableHead>
+            <TableHead>Department</TableHead>
             <TableHead className="numeric">Completed</TableHead>
             <TableHead className="numeric">Won</TableHead>
             <TableHead className="numeric score-column">Total points</TableHead>
-            <TableHead><span className="sr-only">Profile</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {players.map(renderPlayer)}
-          {players.length === 0 && (
-            <TableRow><TableCell colSpan={6} className="empty">{emptyMessage}</TableCell></TableRow>
+          {departments.map(renderDepartment)}
+          {departments.length === 0 && (
+            <TableRow><TableCell colSpan={5} className="empty">{emptyMessage}</TableCell></TableRow>
           )}
         </TableBody>
       </Table>
       <div className="table-footer">
-        <span>{players.length} of {totalPlayers} players</span>
-        <span><RefreshCw size={13} strokeWidth={1.5} /> Refreshes every 5s</span>
+        <span>{departments.length} of {totalDepartments} departments</span>
+        <span><Radio size={13} strokeWidth={1.5} /> Automatic updates</span>
       </div>
     </Card>
   );

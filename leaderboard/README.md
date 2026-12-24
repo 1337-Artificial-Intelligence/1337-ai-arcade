@@ -1,10 +1,10 @@
-# 1337 AI Arcade — Leaderboard
+# 1337 AI Arcade leaderboard
 
-Responsive arcade layout using the club-inspired dark and magenta palette, shadcn/ui primitives, a top-three podium, competition statistics, relative score bars and individual participant profiles. Protected administration and persistent scoring from the previous milestone remain unchanged.
+The public display ranks departments across independent games. Players choose a department before playing. The game server reports the outcome and the leaderboard calculates the award.
 
 ## Run locally
 
-Requires Node.js 22.13+.
+Use Node.js 22.13 or later. For a new installation, run the following commands from `leaderboard/`.
 
 ```sh
 npm ci
@@ -12,144 +12,157 @@ cp .env.example .env.local
 node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 ```
 
-Set `SESSION_SECRET` to the generated value and configure `ADMIN_ACCOUNTS` with a password of at least 12 characters. Keep `.env.local` private. SQLite creates its database automatically.
+Set `SESSION_SECRET` to the generated value. Set `ADMIN_ACCOUNTS` to a JSON object mapping each administrator’s username to a strong password of at least 12 characters. Keep `.env.local` private. Set `APP_ORIGIN` to the exact public origin. Use HTTPS and `COOKIE_SECURE=true` in production.
 
 ```sh
 npm run dev
 ```
 
-Public: http://localhost:3000 · Admin: http://localhost:3000/admin
+Open the [leaderboard](http://localhost:3000) and [admin dashboard](http://localhost:3000/admin). For production, run `npm run build` followed by `npm start`. Use a persistent local disk for `DATABASE_PATH` and allow streaming responses through the reverse proxy. Disable response buffering for `/api/v1/rankings/stream`.
 
-Optional demo data: `npm run seed` on an empty database. Backend tests: `npm test`.
+## Set up a competition
 
-Click a player to open their individual challenge results. Public leaderboard updates still require a page refresh.
-# Arcade Leaderboard
+1. Sign in to the dashboard. Under **Departments**, add each participating department.
+2. Under **Games**, register a game and set its completion and victory points. Copy the one-time key into the game server’s secret storage. The dashboard lists the game ID. The key identifies that game on every request.
+3. Integrate the [game API](#game-api) below. Each game uses its own key. Registering another game requires no leaderboard code changes.
+4. Under **Sessions**, review active, expired and finished sessions. Under **Adjustments**, review signed point changes, reasons, administrators and resets. Use **Refresh** for the latest history.
 
-A centralized scoring and ranking platform for 1337 AI Arcade,
-designed to track participants and their achievements across
-the available games and AI challenges.
+Edit a department to disable it. It disappears from selection and standings. Sessions already registered can finish, and enabling the department again restores its current-period totals. Disabling a game blocks both registration and result submissions. Rotating its key immediately revokes the previous key. The new key can finish that game’s open sessions before expiry.
 
-## Objectives
+Use **Adjust points** to add or deduct 1–10,000 points with a reason. Totals can be negative. **Reset competition** requires typing `RESET`. It closes open sessions as abandoned and starts a new period with zero points, completions and wins across all departments. Both histories retain earlier periods.
 
-- Register participants.
-- Track challenge results.
-- Award points for completed or won challenges.
-- Display participant rankings.
-- Encourage friendly competition.
-- Simplify score management for club members.
+## Game API
 
-## Technology
+Use `/api/v1` relative to the leaderboard origin. Public reads require no key. Send both writes from a trusted game server using HTTPS, `Content-Type: application/json` and `Authorization: Bearer <game-key>`. The key is a 64-character hexadecimal secret. The leaderboard stores its SHA-256 digest.
 
-- Next.js
-- React
-- TypeScript
+| Method and path | Access | Success |
+| --- | --- | --- |
+| `GET /departments` | Public | 200, enabled departments |
+| `POST /sessions` | Game | 201, new session |
+| `POST /sessions/{sessionId}/outcome` | Same game | 200, final award |
+| `GET /rankings` | Public | 200, current standings |
+| `GET /rankings/stream` | Public | 200, server-sent events |
 
-The database, authentication system, and additional technologies
-will be determined during implementation.
+### Select a department
 
-## Public Interface
+Fetch `GET /departments` before starting a round. Display the names and retain the selected numeric ID.
 
-The public interface provides participants and spectators with
-access to the arcade rankings.
+```json
+{"departments":[{"id":1,"name":"Robotics"},{"id":2,"name":"Science"}]}
+```
 
-### Features
+If the list is empty, wait for an administrator to enable a department. If a selection becomes unavailable, fetch the list again.
 
-- Overall leaderboard.
-- Participant names or nicknames.
-- Total accumulated points.
-- Completed and won challenges.
-- Individual challenge scores.
-- Participant rankings.
-- Individual participant profiles.
-- Automatic leaderboard refresh.
-- Fullscreen display mode for the Club Fair.
+### Register the round
 
-## Administration Interface
+Send `POST /sessions` with exactly one field. The game key determines the game ID.
 
-A protected administration section allows authorized club
-members to manage participants and challenge results.
+```json
+{"departmentId":1}
+```
 
-### Participant Management
+Example response for a game with ID 3
 
-- Register new participants.
-- Edit participant information.
-- Search and filter participants.
-- View individual participant records.
-- Remove invalid or duplicate registrations.
+```json
+{"sessionId":"0ef2d1bf-75ad-41c7-84d0-85b9cdf41a12","gameId":3,"departmentId":1,"expiresAt":1798128000000}
+```
 
-### Challenge Management
+Store the session ID alongside the game’s own round record before starting play. Each registration creates a distinct session. The department and scoring rules are fixed at registration. The deadline is one hour later, expressed as Unix milliseconds. A disconnected round can resume before that deadline. An unfinished session expires automatically and earns zero points.
 
-- Add and configure challenges.
-- Define challenge point values.
-- Enable or disable challenges.
-- Record completed, won, or lost challenges.
+### Submit one outcome
 
-### Score Management
+Send `POST /sessions/0ef2d1bf-75ad-41c7-84d0-85b9cdf41a12/outcome` with exactly one field.
 
-- Award points to participants.
-- Deduct or correct incorrectly awarded points.
-- Associate points with specific challenges.
-- View individual scoring histories.
-- Prevent unintended duplicate point awards.
-- Record which administrator submitted each result.
+```json
+{"outcome":"won"}
+```
 
-## Scoring System
+| Outcome | Award | Completed count | Won count |
+| --- | --- | --- | --- |
+| `abandoned` | 0 | 0 | 0 |
+| `completed` | Completion points | 1 | 0 |
+| `won` | Victory points only | 1 | 1 |
 
-Each challenge may have its own scoring rules and point values.
+For a game configured with 6 completion points and 14 victory points, the response is
 
-Club members manually register challenge results through the
-administration interface.
+```json
+{"sessionId":"0ef2d1bf-75ad-41c7-84d0-85b9cdf41a12","gameId":3,"departmentId":1,"outcome":"won","points":14}
+```
 
-Participant rankings are calculated from their accumulated
-points across all registered challenges.
+If the response is lost, retry the same outcome with the same session ID. The server returns the original award without adding points again. A different outcome conflicts with the first accepted result. A retry after a reset can still return the historical award.
 
-Scoring rules should remain configurable to accommodate
-different types of games and competitions.
+### Read standings
 
-## Example Workflow
+`GET /rankings` returns the current period. Equal totals share a rank and the next rank skips the tied positions. Names break ties for display order.
 
-1. A club member registers a participant.
-2. The participant selects an arcade challenge.
-3. The participant completes the challenge.
-4. A club member records the challenge result.
-5. Points are awarded according to the challenge rules.
-6. The public leaderboard reflects the updated ranking.
+```json
+{"rankings":[{"id":1,"name":"Robotics","rank":1,"points":14,"completed":1,"won":1},{"id":2,"name":"Science","rank":2,"points":0,"completed":0,"won":0}]}
+```
 
-## Initial Scope
+For live updates, connect to `GET /rankings/stream` with `EventSource` on the leaderboard origin. Each message contains the complete rankings object. Replace the previous snapshot on every message, including after reconnecting. The stream sends an initial snapshot, updates when standings change and periodic keep-alive comments.
 
-- Public leaderboard.
-- Protected administration interface.
-- Participant registration and management.
-- Challenge configuration.
-- Manual score submission and correction.
-- Persistent storage.
-- Automatic ranking calculation.
-- Fullscreen leaderboard display.
+### Errors
 
-## Future Directions
+JSON errors have the shape `{"error":"Session expired."}`. Write bodies must be JSON objects of at most 4 KiB. Extra fields such as `points`, `gameId`, or a replacement department on an outcome are rejected.
 
-- QR code-based participant identification.
-- Participant registration through personal devices.
-- Automatic score submission from individual projects.
-- Real-time updates.
-- Achievement badges.
-- Individual challenge leaderboards.
-- Multiple competition modes.
-- Team-based competitions.
-- Event and season management.
-- Historical rankings.
-- Score audit logs.
-- Data export and event statistics.
-- Integration with the arcade launcher.
+| Status | Meaning |
+| --- | --- |
+| 400 | Invalid JSON, fields, ID or outcome |
+| 401 | Missing, invalid, revoked or disabled game key |
+| 404 | Unavailable department or session outside the authenticated game |
+| 409 | Different outcome already recorded or session closed by reset |
+| 410 | Unfinished session expired |
+| 413 | Body exceeds the size limit |
+| 415 | Expected JSON |
+| 500 | Server error. Retry the same result with bounded backoff. |
 
-## Design Principles
+## Integration example
 
-The leaderboard should operate independently of the individual
-arcade projects.
+Use this module on the game server. Set `LEADERBOARD_URL` to the leaderboard origin and `LEADERBOARD_GAME_KEY` to the registered secret. A browser game can call its own server for the department list and round registration. Bind the session ID to the game’s round and verify the outcome on the server. Keep the bearer key and outcome submission logic out of the browser bundle.
 
-Projects are not required to implement automatic score submission.
-Club members must always be able to register and manage results
-manually.
+```js
+const base = new URL('/api/v1/', process.env.LEADERBOARD_URL);
+const key = process.env.LEADERBOARD_GAME_KEY;
 
-The system should remain reusable for future club events,
-competitions, and exhibitions.git 
+async function request(path, body) {
+  const response = await fetch(new URL(path, base), {
+    method: body ? 'POST' : 'GET',
+    headers: body ? {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${key}`,
+    } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(5000),
+    redirect: 'error',
+  });
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status });
+  return data;
+}
+
+export async function listDepartments() {
+  return (await request('departments')).departments;
+}
+
+export async function startRound(departmentId) {
+  return request('sessions', { departmentId });
+}
+
+export async function finishRound(sessionId, outcome) {
+  return request(`sessions/${encodeURIComponent(sessionId)}/outcome`, { outcome });
+}
+
+export async function currentRankings() {
+  return (await request('rankings')).rankings;
+}
+```
+
+Call `listDepartments()` when the player opens the game. Pass their selection to `startRound(departmentId)`, save the returned session ID, and begin the round. On a verified win call `finishRound(sessionId, 'won')`. Use `'completed'` for a finished challenge without a win and `'abandoned'` for a quit. If the game server loses contact with the player, it can report abandonment or allow the session to expire. During a leaderboard outage, retain outstanding results for retry and avoid registering a replacement session for the same round.
+
+## Storage and verification
+
+Opening the SQLite store runs the additive [competition migration](lib/competition-schema.ts) inside a transaction. It creates departments, games, sessions, adjustments and resets. Existing participant, challenge, result and history records remain available under **Player records**. They have no department assignment, so the new competition starts empty. The existing `npm run seed` populates the original player demo only.
+
+Session awards and adjustments are the source of the standings. SQLite serializes outcome submissions and resets using immediate transactions. The stream uses a shared snapshot per process and checks for commits from other SQLite connections once per second.
+
+Run `npm test` for the store, authentication, API validation, concurrent submissions, expiry, history and live updates. Run `npm run typecheck` and `npm run build` before deployment.

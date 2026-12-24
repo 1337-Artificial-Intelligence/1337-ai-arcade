@@ -1,21 +1,23 @@
 import { Stat } from '@/components/shared/Stat';
 import { formatPoints } from '@/lib/format';
-import type { PublicData } from '@/lib/types';
+import type { Ranking } from '@/lib/types';
 
-export function LeaderboardStats({ data }: { data: PublicData }) {
+export function LeaderboardStats({ rankings }: { rankings: Ranking[] }) {
   let points = 0;
+  let completed = 0;
   let wins = 0;
 
-  for (const player of data.players) {
-    points += player.total;
-    wins += player.won;
+  for (const department of rankings) {
+    points += department.points;
+    completed += department.completed;
+    wins += department.won;
   }
 
   return (
     <div className="stats arcade-stats">
-      <Stat label="Participants" value={formatPoints(data.players.length)} />
-      <Stat label="Active challenges" value={formatPoints(data.challenges.length)} />
-      <Stat label="Points awarded" value={formatPoints(points)} />
+      <Stat label="Departments" value={formatPoints(rankings.length)} />
+      <Stat label="Challenges completed" value={formatPoints(completed)} />
+      <Stat label="Total points" value={formatPoints(points)} />
       <Stat label="Challenges won" value={formatPoints(wins)} />
     </div>
   );

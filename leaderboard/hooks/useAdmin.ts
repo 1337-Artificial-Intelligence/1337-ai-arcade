@@ -12,6 +12,7 @@ export function useAdmin() {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [credential, setCredential] = useState<{ key: string; gameId: number } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function load() {
@@ -53,7 +54,8 @@ export function useAdmin() {
     setError('');
     setNotice('');
     try {
-      await submitAction(body);
+      const result = await submitAction(body);
+      if (result.key && result.gameId) setCredential({ key: result.key, gameId: result.gameId });
       setEditor(null);
       setNotice(message);
       await load();
@@ -68,5 +70,5 @@ export function useAdmin() {
     }
   }
 
-  return { data, ready, editor, error, notice, busy, save, openEditor, closeEditor, clearNotice };
+  return { data, credential, clearCredential: () => setCredential(null), ready, editor, error, notice, busy, save, openEditor, closeEditor, clearNotice };
 }

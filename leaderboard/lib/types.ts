@@ -38,12 +38,8 @@ export type Player = {
     played: number;
     rank: number;
 };
-export type PublicData = {
-    players: Player[];
-    challenges: Challenge[];
-    updatedAt: string;
-};
 export type AdminData = {
+    competition: Competition;
     participants: Participant[];
     challenges: Challenge[];
     results: Result[];
@@ -73,3 +69,38 @@ export interface PlayerProfile {
         updated_at: string;
     }[];
 }
+
+export type Department = { id: number; name: string; active: number };
+export type Ranking = {
+  id: number;
+  name: string;
+  rank: number;
+  points: number;
+  completed: number;
+  won: number;
+};
+export type Game = Department & { completedPoints: number; wonPoints: number };
+export type Competition = {
+  departments: Department[];
+  games: Game[];
+  rankings: Ranking[];
+};
+export type SessionRecord = {
+  id: string;
+  department: string;
+  game: string;
+  startedAt: number;
+  endedAt: number | null;
+  outcome: string;
+  points: number | null;
+  period: number;
+};
+export type Adjustment = {
+  id: number;
+  department: string | null;
+  points: number | null;
+  reason: string;
+  admin: string;
+  createdAt: number;
+  period: number;
+};
