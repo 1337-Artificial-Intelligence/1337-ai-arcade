@@ -2,43 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Participant, Challenge, Result, Player, History, Status } from './types.ts';
-export class InputError extends Error {
-  status: number;
-
-  constructor(message: string, status = 400) {
-    super(message);
-    this.status = status;
-  }
-}
-
-function fail(message: string, status = 400): never {
-  throw new InputError(message, status);
-}
-
-function str(value: unknown, label: string, max = 80, optional = false): string {
-  if (typeof value !== 'string') return fail(`${label} is required.`);
-  const text = value.trim();
-  if ((!optional && !text) || text.length > max) {
-    return fail(`${label} must be ${optional ? 'at most' : 'between 1 and'} ${max} characters.`);
-  }
-  return text;
-}
-
-function num(value: unknown, label: string, min = 0, max = 1000000): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max) {
-    return fail(`${label} must be an integer from ${min} to ${max}.`);
-  }
-  return value;
-}
-
-function flag(value: unknown): number {
-  if (typeof value !== 'boolean') return fail('Invalid enabled status.');
-  return Number(value);
-}
-
-function id(value: unknown) {
-  return num(value, 'ID', 1, Number.MAX_SAFE_INTEGER);
-}
+import { fail, str, num, flag, id } from './validation.ts';
+import { createCompetition } from './competition.ts';
+export { InputError } from './validation.ts';
 
 function status(value: unknown): Status {
   if (value === 'won' || value === 'completed' || value === 'lost') return value;
@@ -76,6 +42,8 @@ export function openStore(path = process.env.DATABASE_PATH || './data/arcade.sql
     }
   }
   db.exec('CREATE INDEX IF NOT EXISTS idx_results_participant_challenge ON results(participant_id, challenge_id);');
+  const competition = createCompetition(db);
+
   function participants() {
     return db.prepare('SELECT * FROM participants ORDER BY active DESC, nickname COLLATE NOCASE').all() as Participant[];
   }
@@ -222,7 +190,7 @@ export function openStore(path = process.env.DATABASE_PATH || './data/arcade.sql
       throw e;
     }
   }
-  return { db, participants, challenges, results, history, leaderboard, publicData, profile, mutate };
+  return { db, competition, participants, challenges, results, history, leaderboard, publicData, profile, mutate };
 }
 let singleton: ReturnType<typeof openStore> | undefined;
 export function store() {

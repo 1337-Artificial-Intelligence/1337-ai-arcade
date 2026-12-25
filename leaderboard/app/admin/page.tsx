@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Header } from '@/components/shared/Header';
 import { AdminLogin } from '@/components/admin/AdminLogin';
 import { AdminSidebar, adminPages } from '@/components/admin/AdminSidebar';
+import { CompetitionPanel, GameKeyDialog } from '@/components/admin/CompetitionPanel';
 import { AdminOverview } from '@/components/admin/AdminOverview';
 import { AdminEditor } from '@/components/admin/AdminEditor';
 import { ParticipantTable } from '@/components/admin/ParticipantTable';
@@ -19,7 +20,7 @@ import type { Participant, Challenge, Result } from '@/lib/types';
 
 export default function AdminPage() {
   const admin = useAdmin();
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [tab, setTab] = useState<AdminTab>('departments');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
 
@@ -81,7 +82,7 @@ export default function AdminPage() {
   const participants = data.participants.filter(p => matches(`${p.name} ${p.nickname}`) && matchesActive(p.active));
   const challenges = data.challenges.filter(c => matches(c.name) && matchesActive(c.active));
   const results = data.results.filter(r => matches(`${r.participant_name} ${r.challenge_name}`) && (filter === 'all' || r.status === filter));
-  const showFilters = tab !== 'overview' && tab !== 'history';
+  const showFilters = tab === 'participants' || tab === 'challenges' || tab === 'scores';
 
   let actionLabel = 'Record result';
   if (tab === 'participants') actionLabel = 'Add participant';
@@ -105,11 +106,14 @@ export default function AdminPage() {
               <h1>{page?.label}</h1>
               <p>{page?.description}</p>
             </div>
-            <Button className="btn btn-primary" onClick={openNewRecord}><Plus size={16} strokeWidth={1.5} /> {actionLabel}</Button>
+            {showFilters && <Button className="btn btn-primary" onClick={openNewRecord}><Plus size={16} strokeWidth={1.5} /> {actionLabel}</Button>}
           </div>
           {admin.notice && <p role="status" className="notice">{admin.notice}</p>}
           {admin.error && !admin.editor && <p role="alert" className="error">{admin.error}</p>}
           {showFilters && <RecordFilters query={query} filter={filter} scores={tab === 'scores'} onQueryChange={setQuery} onFilterChange={setFilter} />}
+          {(tab === 'departments' || tab === 'games' || tab === 'sessions' || tab === 'adjustments') && (
+            <CompetitionPanel tab={tab} data={data.competition} open={admin.openEditor} save={admin.save} busy={admin.busy} />
+          )}
           {tab === 'overview' && <AdminOverview data={data} onOpen={admin.openEditor} onViewScores={showScores} />}
           {tab === 'participants' && <ParticipantTable participants={participants} results={data.results} onEdit={editParticipant} onArchive={archiveParticipant} />}
           {tab === 'challenges' && <ChallengeTable challenges={challenges} onEdit={editChallenge} />}
@@ -117,6 +121,7 @@ export default function AdminPage() {
           {tab === 'history' && <HistoryTable data={data} />}
         </main>
       </div>
+      {admin.credential && <GameKeyDialog gameId={admin.credential.gameId} apiKey={admin.credential.key} onClose={admin.clearCredential} />}
       {admin.editor && <AdminEditor key={`${admin.editor.kind}-${admin.editor.item?.id ?? 'new'}`} editor={admin.editor} data={data} busy={admin.busy} error={admin.error} onClose={admin.closeEditor} save={admin.save} />}
     </>
   );

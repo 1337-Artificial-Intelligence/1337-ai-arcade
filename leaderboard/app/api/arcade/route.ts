@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { readBody } from '@/lib/game-api';
 import { store, InputError } from '@/lib/db';
 import { checkCredentials, makeSession, readSession, cookieName, cookieOptions, sameOrigin } from '@/lib/auth';
 
@@ -72,6 +73,7 @@ export async function GET(request: NextRequest) {
       const database = store();
       return json({
         admin,
+        competition: database.competition.settings(),
         participants: database.participants(),
         challenges: database.challenges(),
         results: database.results(),
@@ -79,11 +81,23 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    if (view === 'sessions' || view === 'adjustments') {
+      if (!getAdmin(request)) return json({ error: 'Sign in required.' }, 401);
+      const page = Number(request.nextUrl.searchParams.get('page') ?? 0);
+      const competition = store().competition;
+      const rows = view === 'sessions'
+        ? competition.history('sessions', page)
+        : competition.history('adjustments', page);
+      return json({ rows: rows.slice(0, 50), more: rows.length > 50 });
+    }
+
     if (view === 'profile') {
       const id = Number(request.nextUrl.searchParams.get('id'));
+      if (!Number.isSafeInteger(id) || id < 1) return json({ error: 'Invalid player ID.' }, 400);
       return json(store().profile(id));
     }
 
+    if (view !== null) return json({ error: 'Unknown view.' }, 400);
     return json(store().publicData());
   } catch (error) {
     return errorResponse(error);
@@ -93,20 +107,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     if (!sameOrigin(request)) return json({ error: 'Invalid request origin.' }, 403);
-    if (!request.headers.get('content-type')?.includes('application/json')) {
-      return json({ error: 'JSON required.' }, 415);
-    }
-
-    const raw = await request.text();
-    if (raw.length > 16000) return json({ error: 'Request too large.' }, 413);
-
-    let body: Record<string, unknown>;
-    try {
-      body = JSON.parse(raw);
-      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error();
-    } catch {
-      return json({ error: 'Invalid JSON.' }, 400);
-    }
+    const body = await readBody(request, 16000);
 
     if (body.action === 'login') return login(body);
     if (body.action === 'logout') return logout();
@@ -115,6 +116,9 @@ export async function POST(request: NextRequest) {
     if (!admin) return json({ error: 'Sign in required.' }, 401);
     if (typeof body.action !== 'string') return json({ error: 'Action required.' }, 400);
 
+    if (['department.save', 'game.save', 'game.rotate', 'points.adjust', 'competition.reset'].includes(body.action)) {
+      return json({ ok: true, ...store().competition.mutate(body.action, body, admin) });
+    }
     store().mutate(body.action, body, admin);
     return json({ ok: true });
   } catch (error) {

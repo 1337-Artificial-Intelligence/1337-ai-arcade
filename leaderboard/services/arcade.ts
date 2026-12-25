@@ -1,4 +1,4 @@
-import type { AdminData, PlayerProfile, PublicData } from '@/lib/types';
+import type { AdminData, PlayerProfile, SessionRecord, Adjustment } from '@/lib/types';
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -27,8 +27,8 @@ async function request<T>(query = '', body?: Record<string, unknown>): Promise<T
   return data as T;
 }
 
-export function getLeaderboard() {
-  return request<PublicData>();
+export function getCompetitionHistory(view: 'sessions' | 'adjustments', page: number) {
+  return request<{ rows: (SessionRecord | Adjustment)[]; more: boolean }>(`?view=${view}&page=${page}`);
 }
 
 export function getAdminData() {
@@ -40,5 +40,5 @@ export function getPlayerProfile(id: string) {
 }
 
 export function submitAction(body: Record<string, unknown>) {
-  return request<{ ok: boolean }>('', body);
+  return request<{ ok: boolean; key?: string; gameId?: number }>('', body);
 }
